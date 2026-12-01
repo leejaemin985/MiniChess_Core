@@ -54,10 +54,10 @@ namespace MiniChess.Core.Presets
                 {
                     RequiredTurnStartCount = 2,
                     ActiveFromStart = true,
+                    // 사용자 확정: 기본 공격 화상 보상(BasicAttackStatusReward + StatusLibrary.Burn(1, 2))은 꺼 두고 보호막 보상만 준다.
                     RewardPool = new List<CaptureReward>
                     {
                         new ShieldReward(amount: 2, regenerate: true),
-                        new BasicAttackStatusReward(StatusLibrary.Burn(damagePerTrigger: 1, triggers: 2)),
                     },
                 },
                 // 사용자 확정: 8 라운드부터 매 턴 종료 시 전체 피해 1, 라운드마다 +1.
