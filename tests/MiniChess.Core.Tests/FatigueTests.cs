@@ -181,7 +181,7 @@ namespace MiniChess.Core.Tests
         {
             GameController game = OnlineMatch.Create(42);
             foreach (Team team in new[] { Team.Player1, Team.Player2 })
-                Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, team, new Random((int)team + 42))).Success);
+                Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, team, new SeededRandomSource((int)team + 42))).Success);
             while (game.State.TurnNumber < 15)
                 Assert.True(game.EndTurn(new EndTurnRequest(game.State.CurrentTeam)).Success);
             var result = game.EndTurn(new EndTurnRequest(game.State.CurrentTeam));

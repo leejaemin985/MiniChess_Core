@@ -35,12 +35,15 @@ namespace MiniChess.Core.Common
     /// </summary>
     public sealed class SeededRandomSource : IRandomSource
     {
-        private readonly long _seed;
+        private readonly byte[] _input = new byte[16];
         private long _count;
+
+        // 처음 뽑을 때 만든다. 봇은 경기를 많이 복사하는데, 복사본 대부분은 무작위를 쓰지 않는다.
+        private SHA256 _sha;
 
         public SeededRandomSource(long seed)
         {
-            _seed = seed;
+            BinaryPrimitives.WriteInt64LittleEndian(_input.AsSpan(0, 8), seed);
         }
 
         public int Next(int maxExclusive)
@@ -48,13 +51,9 @@ namespace MiniChess.Core.Common
             if (maxExclusive < 0)
                 throw new ArgumentOutOfRangeException(nameof(maxExclusive), maxExclusive, "0 이상이어야 함");
 
-            var input = new byte[16];
-            BinaryPrimitives.WriteInt64LittleEndian(input.AsSpan(0, 8), _seed);
-            BinaryPrimitives.WriteInt64LittleEndian(input.AsSpan(8, 8), _count++);
-
-            byte[] hash;
-            using (SHA256 sha = SHA256.Create())
-                hash = sha.ComputeHash(input);
+            BinaryPrimitives.WriteInt64LittleEndian(_input.AsSpan(8, 8), _count++);
+            _sha ??= SHA256.Create();
+            byte[] hash = _sha.ComputeHash(_input);
 
             if (maxExclusive == 0)
                 return 0;

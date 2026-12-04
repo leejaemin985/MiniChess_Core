@@ -24,25 +24,35 @@ namespace MiniChess.Protocol
 
         /// <summary>
         /// 무작위 배치: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터를 무작위로 골라 무작위 시작 칸에 둔다.
-        /// 서버가 경기 시드로 만든 random 을 넘기면 같은 경기는 같은 결과가 나온다.
+        /// random 은 경기의 무작위 흐름과 따로 둔다. 같은 흐름을 쓰면 배치 결과로 이후 토큰 위치와 점령 보상을 짐작할 수 있다.
         /// </summary>
-        public static PlaceUnitsRequest RandomPlacement(GameController game, Team team, Random random)
+        public static PlaceUnitsRequest RandomPlacement(GameController game, Team team, IRandomSource random)
         {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+
             int count = game.State.Rules.Match.UnitsPerTeam;
-            List<string> lineup = game.GetCharacters()
-                .Where(character => character.GetMissingFields().Count == 0)
-                .OrderBy(_ => random.Next())
+            List<string> lineup = Shuffle(game.GetCharacters().Where(character => character.GetMissingFields().Count == 0), random)
                 .Take(count)
                 .Select(character => character.Id)
                 .ToList();
-            List<Position> cells = game.GetPlacementCells(team)
-                .OrderBy(_ => random.Next())
-                .ToList();
+            List<Position> cells = Shuffle(game.GetPlacementCells(team), random);
 
             if (lineup.Count < count || cells.Count < count)
                 throw new InvalidOperationException($"{team} 무작위 배치 불가: 캐릭터 {lineup.Count}, 시작 칸 {cells.Count}, 필요 {count}");
 
             return new PlaceUnitsRequest(team, lineup.Select((id, i) => new UnitPlacement(id, cells[i])).ToList());
+        }
+
+        private static List<T> Shuffle<T>(IEnumerable<T> items, IRandomSource random)
+        {
+            List<T> list = items.ToList();
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+
+            return list;
         }
 
         public static GameConfig CreateConfig(long? seed = null)

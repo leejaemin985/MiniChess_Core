@@ -40,12 +40,12 @@ namespace MiniChess.Core.Tests
         {
             GameController game = NewGame();
 
-            PlaceUnitsRequest first = OnlineMatch.RandomPlacement(game, Team.Player2, new Random(3));
-            PlaceUnitsRequest again = OnlineMatch.RandomPlacement(game, Team.Player2, new Random(3));
+            PlaceUnitsRequest first = OnlineMatch.RandomPlacement(game, Team.Player2, new SeededRandomSource(3));
+            PlaceUnitsRequest again = OnlineMatch.RandomPlacement(game, Team.Player2, new SeededRandomSource(3));
 
             Assert.Equal(first.Placements, again.Placements);
             Assert.True(game.PlaceUnits(first).Success);
-            Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, Team.Player1, new Random(4))).Success);
+            Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, Team.Player1, new SeededRandomSource(4))).Success);
             Assert.Equal(GamePhase.Battle, game.State.Phase);
         }
 
