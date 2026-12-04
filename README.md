@@ -115,7 +115,7 @@
 3. `Characters/SkillTuning.cs` 에 `{이름}Tuning` 속성 추가
 4. `Presets/PrototypeTestPreset.cs`: `CreateCharacters` 에 능력치, `CreateSkillTuning` 에 스킬 수치
 5. `GAME_DESIGN.md` 8장에 규칙과 수치 근거
-6. 테스트: `CharacterSkillTests`
+6. 테스트: `CharacterSkillTests.{이름}.cs` 를 새로 만든다(캐릭터별 partial 파일. 공용 도우미는 `CharacterSkillTests.cs`)
 
 - 수치는 Piece 파일에 직접 쓰지 않는다. `{이름}Tuning` 으로 받고 프리셋에서 채운다. 값이 비면 그 스킬은 설정 누락(`ConfigMissing`)으로 쓸 수 없다.
 - 기존 부품으로 안 되면 새 부품을 만든다: 지정(`Skills/Targeting`), 범위(`Skills/Areas`), 효과(`Skills/Effects`), 조건(`Skills/Conditions`), 상태이상(`Statuses/Library` + `StatusLibrary`), 칸 효과(`Effects/Zones` + `CellEffectKinds`).
