@@ -108,14 +108,13 @@ namespace MiniChess.Core.Tests
         }
 
         /// <summary>
-        /// 비교용 스냅샷. 이벤트 번호는 뺀다(복원한 경기는 이벤트 기록이 비어 있다).
+        /// 비교용 스냅샷.
         /// 상태와 장판의 SourceId 가 스냅샷에 없는 유닛(죽은 유닛)을 가리키거나 비어 있으면 뺀다. 스냅샷에는 살아 있는 유닛만 있어
         /// 복원하면 건 유닛이 비고, 클라이언트는 이때 팀 기준으로 표시한다. 살아 있는 유닛을 가리키는 SourceId 는 비교한다.
         /// </summary>
         private static JObject Comparable(GameSnapshot snapshot)
         {
             JObject json = JObject.FromObject(snapshot, Serializer);
-            json.Remove(nameof(GameSnapshot.LastEventSequence));
 
             var living = new HashSet<int>(snapshot.Units.Select(unit => unit.Id));
             foreach (JObject value in json.SelectTokens("Units[*].Statuses[*]").Concat(json.SelectTokens("CellEffects[*]")).OfType<JObject>())

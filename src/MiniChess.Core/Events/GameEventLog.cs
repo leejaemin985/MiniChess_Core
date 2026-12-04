@@ -24,7 +24,6 @@ namespace MiniChess.Core.Events
         {
             if (gameEvent == null) throw new ArgumentNullException(nameof(gameEvent));
 
-            gameEvent.Sequence = _events.Count;
             _events.Add(gameEvent);
         }
 

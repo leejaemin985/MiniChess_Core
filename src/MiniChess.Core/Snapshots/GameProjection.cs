@@ -28,7 +28,7 @@ namespace MiniChess.Core.Snapshots
             bool hidePlacement = BeforeBattle(state);
 
             return new GameSnapshot(
-                full.Viewer, full.Phase, full.CurrentTeam, full.TurnNumber, full.Winner, full.EndReason, full.LastEventSequence,
+                full.Viewer, full.Phase, full.CurrentTeam, full.TurnNumber, full.Winner, full.EndReason,
                 full.BoardWidth, full.BoardHeight, full.Cells, full.Players,
                 full.Units.Where(unit => !hidePlacement || unit.Team == viewer).ToList(),
                 full.CellEffects.Where(effect => !IsHiddenEffect(effect.Kind, effect.OwnerTeam, viewer)).ToList(),
@@ -53,7 +53,7 @@ namespace MiniChess.Core.Snapshots
 
                 // 상대 배치는 전투가 시작될 때까지 숨긴다(이 묶음에서 전투가 시작되었으면 그대로 공개).
                 if (gameEvent is UnitsPlacedEvent placed && placed.Team != viewer && BeforeBattle(state))
-                    gameEvent = new UnitsPlacedEvent(placed.Team, Array.Empty<UnitSnapshot>()) { Sequence = placed.Sequence };
+                    gameEvent = new UnitsPlacedEvent(placed.Team, Array.Empty<UnitSnapshot>());
 
                 visible.Add(gameEvent);
             }
@@ -103,13 +103,10 @@ namespace MiniChess.Core.Snapshots
             return false;
         }
 
-        /// <summary>시전자와 스킬만 남기고 지정 칸과 범위를 비운 사본(순번은 그대로).</summary>
+        /// <summary>시전자와 스킬만 남기고 지정 칸과 범위를 비운 사본.</summary>
         private static SkillUsedEvent WithoutTargets(SkillUsedEvent used)
         {
-            return new SkillUsedEvent(used.CasterId, used.SkillId, Array.Empty<Position>(), AreaRotation.R0, Array.Empty<Position>())
-            {
-                Sequence = used.Sequence,
-            };
+            return new SkillUsedEvent(used.CasterId, used.SkillId, Array.Empty<Position>(), AreaRotation.R0, Array.Empty<Position>());
         }
     }
 }

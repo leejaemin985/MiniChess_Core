@@ -25,9 +25,6 @@ namespace MiniChess.Core.Snapshots
         /// <summary>경기가 끝난 사유. 진행 중이면 null.</summary>
         public GameEndReason? EndReason { get; }
 
-        /// <summary>이 스냅샷에 반영된 마지막 이벤트 순번. 이벤트가 없으면 -1.</summary>
-        public int LastEventSequence { get; }
-
         public int BoardWidth { get; }
         public int BoardHeight { get; }
         public IReadOnlyList<CellSnapshot> Cells { get; }
@@ -45,7 +42,7 @@ namespace MiniChess.Core.Snapshots
         public TokenSnapshot Token { get; }
 
         public GameSnapshot(
-            Team viewer, GamePhase phase, Team currentTeam, int turnNumber, Team? winner, GameEndReason? endReason, int lastEventSequence,
+            Team viewer, GamePhase phase, Team currentTeam, int turnNumber, Team? winner, GameEndReason? endReason,
             int boardWidth, int boardHeight, IReadOnlyList<CellSnapshot> cells, IReadOnlyList<PlayerSnapshot> players,
             IReadOnlyList<UnitSnapshot> units, IReadOnlyList<CellEffectSnapshot> cellEffects, IReadOnlyList<StrikeSnapshot> strikes,
             CaptureSnapshot capture, TokenSnapshot token)
@@ -57,7 +54,6 @@ namespace MiniChess.Core.Snapshots
             TurnNumber = turnNumber;
             Winner = winner;
             EndReason = endReason;
-            LastEventSequence = lastEventSequence;
             BoardWidth = boardWidth;
             BoardHeight = boardHeight;
             Cells = cells;

@@ -58,9 +58,6 @@ namespace MiniChess.Protocol
     /// <summary>이벤트 한 건. Payload 는 Type 이름의 이벤트 클래스(EventTypes.Find)로 읽는다.</summary>
     public class EventEnvelope
     {
-        /// <summary>경기 이벤트 로그의 순번.</summary>
-        public int Sequence { get; set; }
-
         /// <summary>이벤트 클래스 이름(예: "UnitMovedEvent").</summary>
         public string Type { get; set; }
 

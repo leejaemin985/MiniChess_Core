@@ -40,7 +40,7 @@ namespace MiniChess.Protocol
         /// <summary>이벤트를 봉투로 감싼다. 본문은 이벤트의 실제 클래스로 직렬화된다.</summary>
         public static EventEnvelope Wrap(GameEvent gameEvent)
         {
-            return new EventEnvelope { Sequence = gameEvent.Sequence, Type = EventTypes.NameOf(gameEvent), Payload = gameEvent };
+            return new EventEnvelope { Type = EventTypes.NameOf(gameEvent), Payload = gameEvent };
         }
 
         /// <summary>이벤트 봉투의 본문을 코어 이벤트로 읽는다. 모르는 종류이거나 읽을 수 없으면 null.</summary>

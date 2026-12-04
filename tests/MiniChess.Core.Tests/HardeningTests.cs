@@ -96,17 +96,11 @@ namespace MiniChess.Core.Tests
 
             Assert.Equal(json, ProtocolJson.Encode(new StateUpdateMessage
             {
-                Events = back.Events.Select(envelope => ProtocolJson.Wrap(WithSequence(ProtocolJson.ReadEvent(envelope), envelope.Sequence))).ToList(),
+                Events = back.Events.Select(envelope => ProtocolJson.Wrap(ProtocolJson.ReadEvent(envelope))).ToList(),
                 Snapshot = back.Snapshot,
                 TurnTimeLeftMs = back.TurnTimeLeftMs,
             }));
             Assert.DoesNotContain("\\u", json); // 한글이 \uXXXX 로 바뀌지 않는다.
-        }
-
-        private static GameEvent WithSequence(GameEvent gameEvent, int sequence)
-        {
-            typeof(GameEvent).GetProperty(nameof(GameEvent.Sequence))!.SetValue(gameEvent, sequence);
-            return gameEvent;
         }
 
         [Fact]
@@ -169,6 +163,44 @@ namespace MiniChess.Core.Tests
             Assert.Empty(game.GetSnapshot(Team.Player2).Units);
             Assert.Empty(game.GetVisibleEvents(Team.Player2, game.State.Events.All).OfType<UnitsPlacedEvent>().Single().Units);
             Assert.Equal(4, game.GetSnapshot(Team.Player1).Units.Count);
+        }
+
+        #endregion
+
+        #region No trace of hidden events
+
+        // 상대가 받는 메시지로는 숨긴 이벤트가 몇 건인지 알 수 없다(이벤트 순번을 보내지 않는다).
+        // Player1 이 두 번째 덫을 새 칸에 놓을 때(숨긴 이벤트 1건: 설치)와 자기 덫 위에 다시 놓을 때(2건: 덮어쓴 덫 제거, 설치)
+        // Player2 가 받는 상태 갱신이 같아야 한다.
+        [Fact]
+        public void OpponentUpdate_IsTheSame_WhetherATrapIsNewOrReplacesOne()
+        {
+            (string fresh, int freshHidden) = SecondTrapAsSeenByPlayer2(new Position(2, 2));
+            (string replaced, int replacedHidden) = SecondTrapAsSeenByPlayer2(new Position(1, 2));
+
+            Assert.Equal((1, 2), (freshHidden, replacedHidden));
+            Assert.Equal(fresh, replaced);
+        }
+
+        /// <summary>Player1 이 (1,2)에 덫을 놓고 한 바퀴 뒤 secondTrap 에 덫을 놓을 때 Player2 가 받는 상태 갱신과, 숨긴 이벤트 수.</summary>
+        private static (string Update, int Hidden) SecondTrapAsSeenByPlayer2(Position secondTrap)
+        {
+            GameController game = StartedGame();
+            int chemist = game.State.Board.GetCell(new Position(0, 1)).Occupant.Id;
+            Assert.True(game.UseSkill(new UseSkillRequest(Team.Player1, chemist, ChemistPiece.RootTrapId, new Position(1, 2))).Success);
+            Assert.True(game.EndTurn(new EndTurnRequest(Team.Player1)).Success);
+            Assert.True(game.EndTurn(new EndTurnRequest(Team.Player2)).Success);
+
+            var second = game.UseSkill(new UseSkillRequest(Team.Player1, chemist, ChemistPiece.RootTrapId, secondTrap));
+            Assert.True(second.Success, second.Reason.ToString());
+
+            IReadOnlyList<GameEvent> visible = game.GetVisibleEvents(Team.Player2, second.Events);
+            string update = ProtocolJson.Encode(new StateUpdateMessage
+            {
+                Events = visible.Select(ProtocolJson.Wrap).ToList(),
+                Snapshot = game.GetSnapshot(Team.Player2),
+            });
+            return (update, second.Events.Count - visible.Count);
         }
 
         #endregion

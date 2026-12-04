@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using MiniChess.Core.Actions;
 using MiniChess.Core.Characters.Pieces;
 using MiniChess.Core.Common;
@@ -80,7 +79,6 @@ namespace MiniChess.Core.Tests
             Assert.DoesNotContain(theirs, e => e is CellEffectPlacedEvent);
             var used = Assert.IsType<SkillUsedEvent>(Assert.Single(theirs));
             Assert.Equal(ChemistPiece.RootTrapId, used.SkillId);
-            Assert.Equal(mine[0].Sequence, used.Sequence);
             Assert.Empty(used.Targets);
             Assert.Empty(used.AffectedCells);
 
@@ -203,10 +201,9 @@ namespace MiniChess.Core.Tests
             }
         }
 
-        /// <summary>복원한 경기에는 이벤트 기록이 없으므로 마지막 이벤트 순번은 비교하지 않는다.</summary>
         private static string Comparable(GameSnapshot snapshot)
         {
-            return Regex.Replace(JsonSerializer.Serialize(snapshot, Json), "\"LastEventSequence\":-?\\d+", string.Empty);
+            return JsonSerializer.Serialize(snapshot, Json);
         }
 
         /// <summary>서버가 보낸 것처럼 JSON 을 거친 스냅샷.</summary>

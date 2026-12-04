@@ -194,15 +194,6 @@ namespace MiniChess.Core.Tests
                 e => Assert.Equal((Team.Player2, 2), (((TurnStartedEvent)e).Team, ((TurnStartedEvent)e).TurnNumber)));
         }
 
-        [Fact]
-        public void EventSequence_IsAssignedInOrder()
-        {
-            var (state, u) = new TestGame().Place(Team.Player1, 0, 0).Place(Team.Player2, 6, 6).Start();
-            new MoveAction(u[0], new Position(0, 2)).Execute(state);
-
-            Assert.Equal(Enumerable.Range(0, state.Events.Count), state.Events.All.Select(e => e.Sequence));
-        }
-
         #endregion
 
         private class FuncInterceptor : IDamageInterceptor

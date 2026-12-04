@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using MiniChess.Core.Actions;
 using MiniChess.Core.Characters.Pieces;
 using MiniChess.Core.Common;
@@ -217,8 +216,7 @@ namespace MiniChess.Core.Tests
                 object back = JsonSerializer.Deserialize(json, gameEvent.GetType(), Json);
                 string again = JsonSerializer.Serialize(back, gameEvent.GetType(), Json);
 
-                // 순번은 로그가 정하므로(전송은 메시지 봉투가 담당) 비교에서 뺀다.
-                Assert.Equal(WithoutSequence(json), WithoutSequence(again));
+                Assert.Equal(json, again);
             }
 
             GameSnapshot snapshot = game.GetSnapshot(Team.Player1);
@@ -226,8 +224,6 @@ namespace MiniChess.Core.Tests
             string snapshotAgain = JsonSerializer.Serialize(JsonSerializer.Deserialize<GameSnapshot>(snapshotJson, Json), Json);
             Assert.Equal(snapshotJson, snapshotAgain);
         }
-
-        private static string WithoutSequence(string json) => Regex.Replace(json, "\"Sequence\":-?\\d+,?", string.Empty);
 
         #endregion
 
@@ -244,7 +240,6 @@ namespace MiniChess.Core.Tests
             Assert.Equal(Team.Player2, snapshot.Viewer);
             Assert.Equal(state.TurnNumber, snapshot.TurnNumber);
             Assert.Equal(state.CurrentTeam, snapshot.CurrentTeam);
-            Assert.Equal(state.Events.Count - 1, snapshot.LastEventSequence);
             Assert.Equal(state.Board.Width * state.Board.Height, snapshot.Cells.Count);
             foreach (Unit unit in state.AllUnits().Where(unit => unit.IsAlive))
             {

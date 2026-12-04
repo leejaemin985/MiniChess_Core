@@ -14,16 +14,12 @@ namespace MiniChess.Core.Tests
     /// </summary>
     public class ForkTests
     {
-        /// <summary>양 팀 시점 스냅샷(이벤트 번호 제외). 복사본은 이벤트 기록이 비어 시작하므로 번호만 다르다.</summary>
+        /// <summary>양 팀 시점 스냅샷.</summary>
         private static string Dump(GameController game)
         {
             var dump = new JObject();
             foreach (Team team in new[] { Team.Player1, Team.Player2 })
-            {
-                JObject snapshot = JObject.FromObject(game.GetSnapshot(team));
-                snapshot.Remove("LastEventSequence");
-                dump[team.ToString()] = snapshot;
-            }
+                dump[team.ToString()] = JObject.FromObject(game.GetSnapshot(team));
 
             return dump.ToString(Formatting.None);
         }

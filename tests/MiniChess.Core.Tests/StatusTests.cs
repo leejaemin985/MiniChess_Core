@@ -149,7 +149,7 @@ namespace MiniChess.Core.Tests
             var damaged = state.Events.All.OfType<UnitDamagedEvent>().Single();
             var removed = state.Events.All.OfType<StatusRemovedEvent>().Single();
             Assert.Equal(DamageType.DoT, damaged.Type);
-            Assert.True(damaged.Sequence < removed.Sequence);
+            Assert.True(state.Events.All.ToList().IndexOf(damaged) < state.Events.All.ToList().IndexOf(removed));
         }
 
         [Fact]
