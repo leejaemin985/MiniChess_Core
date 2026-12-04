@@ -1,4 +1,5 @@
 using MiniChess.Core.Actions;
+using MiniChess.Core.Combat;
 using MiniChess.Core.Common;
 using MiniChess.Core.Data;
 using MiniChess.Core.Effects;
@@ -338,6 +339,29 @@ namespace MiniChess.Core.Tests
             Assert.Contains(state.Events.All, e => e is CellEffectRemovedEvent removed && removed.Reason == CellEffectRemoveReason.Consumed);
         }
 
+        // 효과 도중 시전자가 죽으면 경기가 이어져도 남은 효과는 실행하지 않는다
+        [Fact]
+        public void CasterDyingMidSkill_SkipsTheRemainingEffects()
+        {
+            const string doomed = "DOOMED";
+            var skill = new SkillDefinition(
+                doomed, "doomed", 1,
+                new UnitTargeting(TargetFilter.Enemy, 1), PatternArea.SingleCell,
+                new SkillEffect[] { new KillCasterEffect(), new DamageEffect(5) });
+            var (state, u) = new TestGame()
+                .WithSkills(skill)
+                .Place(Team.Player1, 0, 0, Caster(doomed))
+                .Place(Team.Player1, 6, 0)
+                .Place(Team.Player2, 0, 1, TestGame.Stats(hp: 10))
+                .Start();
+
+            new UseSkillAction(u[0], doomed, new Position(0, 1)).Execute(state);
+
+            Assert.False(u[0].IsAlive);
+            Assert.False(state.IsGameOver);
+            Assert.Equal(10, u[2].Stats.CurrentHp);
+        }
+
         #endregion
 
         #region Queries
@@ -375,6 +399,12 @@ namespace MiniChess.Core.Tests
         private class NeverCondition : SkillCondition
         {
             public override bool IsMet(GameState state, Unit caster) => false;
+        }
+
+        private class KillCasterEffect : SkillEffect
+        {
+            public override void Apply(SkillContext context) =>
+                DamageSystem.Apply(context.State, new DamageRequest(null, context.Caster, context.Caster.Stats.CurrentHp, DamageType.Direct));
         }
     }
 }

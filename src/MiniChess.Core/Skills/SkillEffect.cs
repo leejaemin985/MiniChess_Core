@@ -20,12 +20,12 @@ namespace MiniChess.Core.Skills
             return filter.GetUnits(context.State.Board, context.AffectedCells, context.Caster);
         }
 
-        /// <summary>효과 목록을 순서대로 실행한다. 도중에 경기가 끝나면 나머지는 실행하지 않는다.</summary>
+        /// <summary>효과 목록을 순서대로 실행한다. 도중에 경기가 끝나거나 시전자가 보드에서 사라지면(사망 등) 나머지는 실행하지 않는다.</summary>
         internal static void ApplyAll(IReadOnlyList<SkillEffect> effects, SkillContext context)
         {
             foreach (SkillEffect effect in effects)
             {
-                if (context.State.IsGameOver)
+                if (context.State.IsGameOver || !context.Caster.IsOnBoard)
                     return;
 
                 effect.Apply(context);

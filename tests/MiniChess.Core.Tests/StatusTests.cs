@@ -173,6 +173,28 @@ namespace MiniChess.Core.Tests
             Assert.DoesNotContain(events, e => e is TurnEndedEvent || e is TurnStartedEvent);
         }
 
+        // 같은 단계에서 발동과 감소가 겹칠 때, 발동으로 경기가 끝나면 감소(만료 기록)는 하지 않는다
+        [Fact]
+        public void Trigger_EndingTheGame_SkipsTheDecrementInTheSameStep()
+        {
+            var (state, u) = new TestGame()
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 6, 6, TestGame.Stats(hp: 1))
+                .Start();
+            var behavior = new TestStatusBehavior
+            {
+                Triggered = c => DamageSystem.Apply(c.State, new DamageRequest(null, u[1], 5, DamageType.DoT)),
+            };
+            var sameStep = new StatusTiming(TurnStep.EndDurationTick, TimingOwner.TargetOwner, includeApplicationTurn: true);
+            StatusEffect status = StatusSystem.Apply(state, Def(duration: 1, decrement: sameStep, trigger: sameStep, behavior: behavior), u[0], u[0]);
+
+            new EndTurnAction(Team.Player1).Execute(state);
+
+            Assert.True(state.IsGameOver);
+            Assert.Equal(1, status.Remaining);
+            Assert.IsType<GameEndedEvent>(state.Events.All.Last());
+        }
+
         #endregion
 
         #region Behavior hooks

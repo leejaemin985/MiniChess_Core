@@ -30,7 +30,7 @@
 1. **진입점은 `GameController` 하나다.** 외부(클라이언트, 서버, 봇)는 명령과 조회만 쓰고 `State` 는 읽기만 한다. 상태를 바꾸는 setter 와 시스템 메서드는 `internal` 이다(테스트는 `InternalsVisibleTo` 로 접근). 스킬 효과, 상태이상, 칸 효과의 훅은 파생 클래스를 위해 공개되어 있지만, 훅에 넘길 실행 문맥(`SkillContext`, `StatusContext`, `CellEffectContext`, `TurnContext`)과 `DamageRequest` 를 밖에서 만들 수 없어 부를 수 없다.
 2. **실패한 명령은 상태를 바꾸지 않는다.** 모든 명령은 `XxxAction.Validate` 로 먼저 검사하고 통과했을 때만 `Execute` 한다. 네트워크에서 온 잘못된 요청은 예외가 아니라 실패 사유로 돌려준다(서버는 명령 처리 중 예외가 나면 경기를 무효 처리한다). `MalformedCommandTests` 가 무작위 경기에 잘못된 명령을 넣어 확인한다.
 3. **같은 설정, 시드, 명령 순서면 결과가 같다.** 무작위는 `GameState.Random`(`IRandomSource`)만 쓴다. 시드는 경기마다 `GameRandom.NewSeed` 로 만들고, 무작위 흐름은 경기마다 따로 둔다(경기끼리, 원본과 복사본끼리 나눠 쓰지 않는다).
-4. **일어난 일은 이벤트로 남긴다**(`state.Events.Record`). 이동, 피해, 상태이상, 칸 효과, 턴 진행 같은 변화가 이벤트이고, 클라이언트 연출의 원본이다. AP 와 유닛의 이번 턴 행동 기록은 이벤트 없이 바뀌며 스냅샷으로 전달된다. 연출이 필요한 새 변화를 만들면 이벤트도 같이 만든다.
+4. **일어난 일은 이벤트로 남긴다**(`state.Events.Record`). 이동, 피해, 상태이상, 칸 효과, 턴 진행 같은 변화가 이벤트이고, 클라이언트 연출의 원본이다. AP 와 유닛의 이번 턴 행동 기록은 이벤트 없이 바뀌며 스냅샷으로 전달된다. 연출이 필요한 새 변화를 만들면 이벤트도 같이 만든다. 경기가 끝나면(`GameEndedEvent`) 진행 중이던 처리를 그 자리에서 멈추므로, 대상이나 단계를 차례로 처리하는 코드는 반복마다 `IsGameOver` 를 확인한다.
 5. **정해진 경로로만 바꾼다.** 유닛의 HP 나 위치를 직접 바꾸면 이벤트, 사망 처리, 칸 효과 발동이 빠진다.
    - 피해, 회복, 보호막: `DamageSystem`
    - 사망, 경기 종료: `DeathSystem`
@@ -78,7 +78,7 @@
 ### 명령 하나 (스킬 사용 예)
 1. `GameController.UseSkill(request)`: 요청 형식 검사(`IsWellFormed`), 유닛과 팀 확인
 2. `UseSkillAction.Validate`: 단계, 차례, 보드 위인지, 보유 여부, 설정 누락, 이번 턴 사용 여부, 상태이상 막힘, 사용 조건, AP
-3. `UseSkillAction.Execute`: 범위 계산(`SkillArea.GetCells`) → `SkillUsedEvent` → AP 차감 → 사용 기록 → `SkillEffect.ApplyAll`(효과 목록 순서) → 필요하면 행동 종료
+3. `UseSkillAction.Execute`: 범위 계산(`SkillArea.GetCells`) → `SkillUsedEvent` → AP 차감 → 사용 기록 → `SkillEffect.ApplyAll`(효과 목록 순서. 경기가 끝나거나 시전자가 보드에서 사라지면 나머지는 건너뜀) → 필요하면 행동 종료
 4. `GameResponse`: 결과와 이번 명령의 이벤트(`Events.Since(시작 위치)`)
 
 다른 명령(배치, 이동, 기본 공격, 장애물 공격, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
@@ -88,7 +88,7 @@
 여러 대상에게 한 번에 주는 피해는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다.
 
 ### 이동 (`MovementResolver.Resolve`)
-경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 다 가면 점령 상태를 갱신한다.
+경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 유닛이 죽거나 경기가 끝나면 그 칸에서 멈춘다. 이동이 끝나면 점령 상태를 갱신한다(경기가 끝났으면 하지 않는다).
 걷기(`MoveAction`), 돌진, 워프, 연속 베기, 밀려남(`Knockback`)이 모두 이 경로를 쓰고, 자리 교환은 `ResolveSwap` 을 쓴다.
 
 ### 턴 (`TurnSystem`)

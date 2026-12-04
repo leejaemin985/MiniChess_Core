@@ -178,6 +178,27 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new Position(0, 2), result.Events.OfType<UnitDiedEvent>().Single().Position);
         }
 
+        // 칸 효과가 이동하는 유닛이 아닌 유닛을 쓰러뜨려 경기가 끝나도 그 칸에서 멈추고, 그 뒤에는 아무 이벤트도 남기지 않는다
+        [Fact]
+        public void Move_StopsWhereTheGameEnds_EvenIfTheMoverSurvives()
+        {
+            var (state, u) = new TestGame()
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 6, 6, TestGame.Stats(hp: 1))
+                .Start();
+            CellEffectSystem.Place(state, new Position(0, 2), new TestCellEffect
+            {
+                Entered = c => DamageSystem.Apply(c.State, new DamageRequest(null, u[1], 5, DamageType.Area)),
+            });
+
+            MovementResult result = new MoveAction(u[0], new Position(0, 4)).Execute(state);
+
+            Assert.True(state.IsGameOver);
+            Assert.True(u[0].IsAlive);
+            Assert.Equal(new Position(0, 2), result.StoppedAt);
+            Assert.IsType<GameEndedEvent>(state.Events.All.Last());
+        }
+
         #endregion
 
         #region Turn events

@@ -119,6 +119,10 @@ namespace MiniChess.Core.Statuses
                     if (status.Matches(status.Definition.Trigger, context))
                         status.Definition.Behavior?.OnTrigger(new StatusContext(state, status));
 
+                    // 발동으로 경기가 끝났으면 감소(만료 기록)도 하지 않는다.
+                    if (state.IsGameOver)
+                        return;
+
                     if (unit.HasStatus(status) && status.Matches(status.Definition.Decrement, context))
                         Decrement(state, status);
                 }

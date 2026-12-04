@@ -24,6 +24,7 @@ namespace MiniChess.Core.Movement
         ///   - 다음 칸에 들어갈 수 없음(벽/유닛/장애물/범위 밖) → 들어가기 전 칸에서 멈춤
         ///   - 칸 효과가 Stop 을 반환 → 그 칸에서 멈춤 (ignoreStopRequests 면 계속 진행)
         ///   - 칸 효과로 유닛이 사망 → 그 칸에서 멈춤
+        ///   - 칸 효과로 경기가 끝남 → 그 칸에서 멈추고 점령 상태도 갱신하지 않음
         /// </summary>
         /// <param name="initiator">이동을 일으킨 유닛. 자신이면 자발적 이동이다. 자발적 일반 경로 이동(MoveKind.Path)만 이번 턴 이동 칸 수에 누적한다.</param>
         /// <param name="kind">이동 방식(이벤트 기록 및 정책 판정용).</param>
@@ -53,7 +54,7 @@ namespace MiniChess.Core.Movement
                 cellsMoved++;
 
                 bool stopRequested = TriggerEnter(state, unit) && !ignoreStopRequests;
-                if (stopRequested || !unit.IsAlive)
+                if (stopRequested || !unit.IsAlive || state.IsGameOver)
                     break;
             }
 
@@ -61,7 +62,7 @@ namespace MiniChess.Core.Movement
             if (cellsMoved > 0 && kind == MoveKind.Path && MovementControl.IsVoluntary(unit, initiator))
                 unit.TurnState.AddVoluntaryCellsMoved(cellsMoved);
 
-            if (cellsMoved > 0)
+            if (cellsMoved > 0 && !state.IsGameOver)
                 CaptureSystem.OnOccupancyChanged(state);
 
             bool wasInterrupted = cellsMoved < path.Count;
@@ -94,10 +95,11 @@ namespace MiniChess.Core.Movement
                 TriggerEnter(state, unit);
             }
 
-            CaptureSystem.OnOccupancyChanged(state);
+            if (!state.IsGameOver)
+                CaptureSystem.OnOccupancyChanged(state);
         }
 
-        /// <summary>현재 칸의 모든 효과에 OnEnter 를 호출한 뒤 그 칸의 토큰을 먹는다. 하나라도 Stop 이면 true.</summary>
+        /// <summary>현재 칸의 모든 효과에 OnEnter 를 호출한 뒤 그 칸의 토큰을 먹는다. 하나라도 Stop 이면 true. 유닛이 죽거나 경기가 끝나면 남은 효과는 건너뛴다.</summary>
         private static bool TriggerEnter(GameState state, Unit unit)
         {
             CellEffectContext context = CreateContext(state, unit);
@@ -110,7 +112,7 @@ namespace MiniChess.Core.Movement
                 if (effect.OnEnter(context) == CellEnterResult.Stop)
                     stopRequested = true;
 
-                if (!unit.IsAlive)
+                if (!unit.IsAlive || state.IsGameOver)
                     break;
             }
 
