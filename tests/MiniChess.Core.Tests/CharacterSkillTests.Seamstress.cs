@@ -173,6 +173,43 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.None, Warp(u[0], (1, 0), (2, 0)).Validate(state));
         }
 
+        // 도착 칸으로 벽과 장애물은 고를 수 없다
+        [Fact]
+        public void Warp_DestinationCannotBeWallOrObstacle()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", ".......", ".......", "..#....", ".......")
+                .Place(Team.Player1, 0, 0, With(SeamstressPiece.WarpId))
+                .Place(Team.Player1, 1, 1)
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            CellEffectSystem.Place(state, new Position(1, 2), new Obstacle(new FieldZone(null, u[2], 99, state.TurnNumber), 4));
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Warp(u[0], (1, 1), (2, 1)).Validate(state));
+            Assert.Equal(SkillFailReason.InvalidTarget, Warp(u[0], (1, 1), (1, 2)).Validate(state));
+            Assert.Equal(SkillFailReason.None, Warp(u[0], (1, 1), (2, 2)).Validate(state));
+        }
+
+        // 이동 거리 제한이나 기절에 걸린 아군도 옮길 수 있다(외부 이동). 봉인된 아군은 고를 수 없다
+        [Fact]
+        public void Warp_MovesLimitedOrStunnedAlly_ButNotSealedAlly()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, With(SeamstressPiece.WarpId))
+                .Place(Team.Player1, 1, 1)
+                .Place(Team.Player1, 2, 0)
+                .Place(Team.Player1, 0, 2)
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            Statuses.StatusSystem.Apply(state, StatusLibrary.DistanceLimit(1, 1), u[1], u[4]);
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Stunned(1), u[2], u[4]);
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Sealed(), u[3], u[4]);
+
+            Assert.Equal(SkillFailReason.None, Warp(u[0], (1, 1), (3, 3)).Validate(state));
+            Assert.Equal(SkillFailReason.None, Warp(u[0], (2, 0), (3, 3)).Validate(state));
+            Assert.Equal(SkillFailReason.InvalidTarget, Warp(u[0], (0, 2), (3, 3)).Validate(state));
+        }
+
         #endregion
 
         #region Obstacle
@@ -508,6 +545,27 @@ namespace MiniChess.Core.Tests
             action.Execute(state);
 
             Assert.Equal(new[] { new Position(x, y) }, state.Board.AllCells().Where(c => c.HasObstacle).Select(c => c.Position));
+        }
+
+        // 기준 칸으로 벽이나 장애물이 있는 칸은 고를 수 없다. 옆 칸에 다른 장애물이 있으면 그 칸만 건너뛴다
+        [Fact]
+        public void Obstacle_BaseCannotBeWallOrObstacle_SideSkipsExistingObstacle()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", ".......", ".#.....", ".......", ".......")
+                .Place(Team.Player1, 0, 0, With(SeamstressPiece.ObstacleId))
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            var existing = new Obstacle(new FieldZone(null, u[1], 99, state.TurnNumber), 4);
+            CellEffectSystem.Place(state, new Position(3, 2), existing);
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], SeamstressPiece.ObstacleId, 1, 2)); // 벽
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], SeamstressPiece.ObstacleId, 3, 2)); // 장애물
+
+            Use(state, u[0], SeamstressPiece.ObstacleId, 2, 2); // 옆 칸 (3,2) 은 기존 장애물
+
+            Assert.NotNull(ObstacleAt(state, 2, 2));
+            Assert.Same(existing, ObstacleAt(state, 3, 2));
         }
 
         #endregion

@@ -118,6 +118,22 @@ namespace MiniChess.Core.Tests
                 u[2].Statuses.Where(s => s.Definition.Id == StatusLibrary.DistanceLimitId).Select(s => s.Source));
         }
 
+        // 볼라의 이동 거리 제한은 속박과 따로 함께 걸린다
+        [Fact]
+        public void Bola_CoexistsWithRoot()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, With(ArcherPiece.BolaId))
+                .Place(Team.Player2, 2, 2)
+                .Start();
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Root(1, false), u[1], u[0]);
+
+            Use(state, u[0], ArcherPiece.BolaId, 2, 2);
+
+            Assert.NotNull(u[1].FindStatus(StatusLibrary.RootId));
+            Assert.NotNull(u[1].FindStatus(StatusLibrary.DistanceLimitId));
+        }
+
         #endregion
     }
 }

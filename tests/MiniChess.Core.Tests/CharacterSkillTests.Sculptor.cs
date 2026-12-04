@@ -224,6 +224,94 @@ namespace MiniChess.Core.Tests
             Assert.True(state.GetPlayer(Team.Player1).Ap.Current < apBefore);
         }
 
+        // 봉인된 유닛은 외부 이동도 받지 않고, 범위 효과(독가스의 중독)에서 빠지며, 칸은 계속 차지해 이동을 막는다. 아군에게도 걸 수 있다
+        [Fact]
+        public void Sealed_IgnoresExternalMovesAndAreaEffects_ButStillBlocksMovement()
+        {
+            var (state, u) = Game()
+                .WithRules(r => { r.Ap.MaxAp = 12; r.Ap.StartAp = 12; })
+                .Place(Team.Player1, 0, 0, With(ChemistPiece.PoisonGasId))
+                .Place(Team.Player1, 2, 0, Sculptor())
+                .Place(Team.Player2, 2, 2)
+                .Place(Team.Player1, 4, 0)
+                .Start();
+            Assert.Equal(SkillFailReason.None, Check(state, u[1], SculptorPiece.SealId, 4, 0)); // 아군
+            Seal(state, u[2], u[1]);
+
+            Use(state, u[0], ChemistPiece.PoisonGasId, 2, 2); // (2..3, 2..3)
+
+            Assert.Null(u[2].FindStatus(StatusLibrary.PoisonId));
+            Assert.Null(Knockback.PushToward(state, u[2], u[1], (0, 1), 1));
+            Assert.Equal(new Position(2, 2), u[2].Position);
+            Assert.Equal(MoveFailReason.PathBlocked, new MoveAction(u[1], new Position(2, 3)).Validate(state));
+        }
+
+        // 봉인 중에는 예약 포격 피해도 받지 않는다(자기 턴에 아군을 봉인하면 상대 포격이 떨어지는 다음 상대 턴 시작까지 이어진다)
+        [Fact]
+        public void Sealed_TakesNoStrikeDamage()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Mortar())
+                .Place(Team.Player2, 3, 4, TestGame.Stats(hp: 20))
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            Use(state, u[0], MortarPiece.BombardId, 3, 4);
+            EndTurn(state);
+            Seal(state, u[1], u[2]);
+
+            EndTurn(state); // P1 턴 시작: 착탄
+
+            Assert.Contains(state.Events.All, e => e is StrikeLandedEvent);
+            Assert.Equal(20, u[1].Stats.CurrentHp);
+        }
+
+        // 봉인된 유닛이 이미 쏜 포격은 그대로 떨어진다. 다른 상태의 지속시간은 그대로 줄어든다
+        [Fact]
+        public void Sealed_UnitsStrikeStillLands_AndOtherStatusesCountDown()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Mortar())
+                .Place(Team.Player2, 3, 4, TestGame.Stats(hp: 20))
+                .Start();
+            Use(state, u[0], MortarPiece.BombardId, 3, 4);
+            Seal(state, u[0], u[1]);
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Burn(1, 2), u[0], u[1]);
+
+            EndTurn(state);
+            EndTurn(state); // P1 턴 시작: 봉인 중인 박격포의 포격이 떨어진다
+            Assert.Equal(20 - 5, u[1].Stats.CurrentHp);
+            Assert.NotNull(u[0].FindStatus(StatusLibrary.SealedId));
+
+            EndTurn(state); // P1 턴 종료: 화상 2 → 1, 봉인 해제
+            Assert.Equal(1, u[0].FindStatus(StatusLibrary.BurnId).Remaining);
+            Assert.Null(u[0].FindStatus(StatusLibrary.SealedId));
+        }
+
+        // 밀리며 지나는 칸의 덫이 발동한다. 유닛 쪽 방향을 고르면 밀리지 않고 피해만 들어간다
+        [Fact]
+        public void Correction_TriggersTrapOnTheWay_AndTowardUnitOnlyDamages()
+        {
+            var (state, u) = Game()
+                .WithRules(r => { r.Ap.MaxAp = 12; r.Ap.StartAp = 12; })
+                .Place(Team.Player1, 3, 3, Sculptor())
+                .Place(Team.Player2, 3, 5)
+                .Place(Team.Player1, 0, 0, Sculptor())
+                .Place(Team.Player2, 1, 1)
+                .Place(Team.Player2, 2, 1)
+                .Start();
+            var zone = new FieldZone(ChemistPiece.RootTrapId, u[0], 99, state.TurnNumber);
+            CellEffectSystem.Place(state, new Position(4, 5), new RootTrap(zone, 2, StatusLibrary.Root(1, false), singleUse: true));
+
+            Correction(u[0], new Position(3, 5), new Position(5, 5)).Execute(state);
+            Correction(u[2], new Position(1, 1), new Position(2, 1)).Execute(state);
+
+            Assert.Equal(new Position(4, 5), u[1].Position);
+            Assert.Equal(10 - 2 - 2, u[1].Stats.CurrentHp);
+            Assert.NotNull(u[1].FindStatus(StatusLibrary.RootId));
+            Assert.Equal(new Position(1, 1), u[3].Position);
+            Assert.Equal(8, u[3].Stats.CurrentHp);
+        }
+
         #endregion
     }
 }

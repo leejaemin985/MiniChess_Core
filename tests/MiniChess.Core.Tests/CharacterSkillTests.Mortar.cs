@@ -143,6 +143,25 @@ namespace MiniChess.Core.Tests
             Assert.False(condition.IsMet(state, u[0]));
         }
 
+        // 착탄은 같은 칸의 장판을 덮어쓰지 않는다
+        [Fact]
+        public void Bombard_LandingDoesNotOverwriteFieldOnTheCell()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Mortar())
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            var field = new TestTurnCellEffect();
+            CellEffectSystem.Place(state, new Position(3, 3), field);
+            Use(state, u[0], MortarPiece.BombardId, 3, 3);
+
+            EndTurn(state);
+            EndTurn(state); // P1 턴 시작: 착탄
+
+            Assert.Contains(state.Events.All, e => e is StrikeLandedEvent);
+            Assert.Same(field, state.Board.GetCell(new Position(3, 3)).GetEffect(CellEffectLayer.AreaEffect));
+        }
+
         #endregion
 
         #region Mortar - Uninstall

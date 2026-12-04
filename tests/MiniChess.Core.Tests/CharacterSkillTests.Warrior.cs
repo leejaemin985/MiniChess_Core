@@ -111,6 +111,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(6, u[0].Stats.CurrentHp);
             Assert.NotNull(u[0].FindStatus(StatusLibrary.RootId));
             Assert.Equal(7, u[2].Stats.CurrentHp);
+            Assert.Equal(MoveFailReason.Rooted, new MoveAction(u[0], new Position(1, 3)).Validate(state)); // 돌진 중 걸린 속박은 이후 행동에 적용
         }
 
         [Fact]
@@ -166,6 +167,32 @@ namespace MiniChess.Core.Tests
 
                 Assert.Equal(SkillFailReason.BlockedByStatus, Check(state, u[0], WarriorPiece.DashId, 0, 3));
             }
+        }
+
+        // 길에 벽이 있으면 그 너머로 돌진할 수 없다. 전방이 아군이나 벽이면 공격 없이 이동만 한다
+        [Fact]
+        public void Dash_CannotPassWall_AndAllyOrWallAheadIsNotHit()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", "......#", ".......", "#......", ".......")
+                .WithRules(r => { r.Ap.MaxAp = 12; r.Ap.StartAp = 12; })
+                .Place(Team.Player1, 0, 0, With(WarriorPiece.DashId))
+                .Place(Team.Player1, 3, 0, With(WarriorPiece.DashId))
+                .Place(Team.Player1, 3, 3)
+                .Place(Team.Player1, 6, 0, With(WarriorPiece.DashId))
+                .Place(Team.Player2, 5, 5)
+                .Start();
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], WarriorPiece.DashId, 0, 2)); // (0,1) 벽
+
+            SkillResult towardAlly = Use(state, u[1], WarriorPiece.DashId, 3, 2); // 전방 (3,3) 아군
+            SkillResult towardWall = Use(state, u[3], WarriorPiece.DashId, 6, 2); // 전방 (6,3) 벽
+
+            Assert.Equal(new Position(3, 2), u[1].Position);
+            Assert.Equal(new Position(6, 2), u[3].Position);
+            Assert.Equal(10, u[2].Stats.CurrentHp);
+            Assert.DoesNotContain(towardAlly.Events, e => e is UnitDamagedEvent);
+            Assert.DoesNotContain(towardWall.Events, e => e is UnitDamagedEvent);
         }
 
         #endregion

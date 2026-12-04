@@ -128,6 +128,44 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new Position(4, 6), u[2].Position); // 대각선은 세로 차이 >= 가로 차이 규칙으로 위쪽
         }
 
+        // 봉인된 아군은 대상이 될 수 없어 정화할 수 없다. 나쁜 상태가 없어도 쓸 수 있다(효과 없음)
+        [Fact]
+        public void Purify_CannotTargetSealedAlly_AndWorksWithoutBadStatus()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 3, Inquisitor())
+                .Place(Team.Player1, 3, 4)
+                .Place(Team.Player1, 2, 3)
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Sealed(), u[1], u[3]);
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], InquisitorPiece.PurifyId, 3, 4));
+            SkillResult result = Use(state, u[0], InquisitorPiece.PurifyId, 2, 3);
+            Assert.DoesNotContain(result.Events, e => e is StatusRemovedEvent);
+        }
+
+        // 장판이 건 상태는 설치한 쪽 팀이 건 것으로 보므로 정화된다
+        [Fact]
+        public void Purify_RemovesPoisonPickedUpFromEnemyField()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 3, Inquisitor())
+                .Place(Team.Player1, 3, 4)
+                .Place(Team.Player2, 6, 6, With(ChemistPiece.PoisonGasId))
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            EndTurn(state);
+            Use(state, u[2], ChemistPiece.PoisonGasId, 4, 4); // (4..5, 4..5)
+            EndTurn(state);
+
+            new MoveAction(u[1], new Position(4, 4)).Execute(state);
+            Assert.Equal(Team.Player2, u[1].FindStatus(StatusLibrary.PoisonId).SourceTeam);
+
+            Use(state, u[0], InquisitorPiece.PurifyId, 4, 4);
+            Assert.Null(u[1].FindStatus(StatusLibrary.PoisonId));
+        }
+
         #endregion
     }
 }

@@ -197,6 +197,40 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.ConditionNotMet, CheckChain(state, u[0], new Position(2, 2), new Position(2, 3)));
         }
 
+        // 첫 대상은 사거리 안이어야 한다
+        [Fact]
+        public void ChainSlash_FirstTargetMustBeInRange()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, Assassin())
+                .Place(Team.Player2, 4, 4)
+                .Start();
+
+            Assert.DoesNotContain(new Position(4, 4), ChainCandidates(state, u[0]));
+            Assert.Equal(SkillFailReason.InvalidTarget, CheckChain(state, u[0], new Position(4, 4), new Position(4, 3)));
+        }
+
+        // 지정한 순서대로 베고, 착지 칸의 덫이 발동한다
+        [Fact]
+        public void ChainSlash_HitsInChosenOrder_AndLandingTriggersTrap()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, Assassin())
+                .Place(Team.Player2, 2, 2, TestGame.Stats(hp: 10))
+                .Place(Team.Player2, 3, 3, TestGame.Stats(hp: 10))
+                .Start();
+            var trapZone = new FieldZone(ChemistPiece.RootTrapId, u[2], 99, state.TurnNumber);
+            CellEffectSystem.Place(state, new Position(4, 3), new RootTrap(trapZone, 2, StatusLibrary.Root(1, false), singleUse: true));
+
+            SkillResult result = UseChain(state, u[0], new Position(2, 2), new Position(3, 3), new Position(4, 3));
+
+            List<int> hitOrder = result.Events.OfType<UnitDamagedEvent>().Where(d => d.TargetId != u[0].Id).Select(d => d.TargetId).ToList();
+            Assert.Equal(new[] { u[1].Id, u[2].Id }, hitOrder);
+            Assert.Equal(new Position(4, 3), u[0].Position);
+            Assert.Equal(9 - 2, u[0].Stats.CurrentHp);
+            Assert.NotNull(u[0].FindStatus(StatusLibrary.RootId));
+        }
+
         #endregion
     }
 }

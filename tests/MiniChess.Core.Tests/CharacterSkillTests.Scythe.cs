@@ -67,6 +67,22 @@ namespace MiniChess.Core.Tests
             Assert.Equal(10, u[2].Stats.CurrentHp);
         }
 
+        // 중심 칸으로 벽은 고를 수 없다. 범위 안에 벽이 있어도 그 너머의 적을 벤다
+        [Fact]
+        public void Slash_CenterCannotBeWall_AndWallInsideTheLineDoesNotBlock()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", ".......", "....#..", ".......", ".......")
+                .Place(Team.Player1, 3, 0, With(ScythePiece.SlashId))
+                .Place(Team.Player2, 5, 2)
+                .Start();
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], ScythePiece.SlashId, 4, 2));
+
+            Use(state, u[0], ScythePiece.SlashId, 3, 2); // (2..5, 2), (4,2) 는 벽
+            Assert.Equal(7, u[1].Stats.CurrentHp);
+        }
+
         #endregion
 
         #region Shadow clone
@@ -193,6 +209,26 @@ namespace MiniChess.Core.Tests
             Assert.Equal(0, state.Capture.GetProgress(Team.Player1));
         }
 
+        // 분신은 일반 아군처럼 보호막, 호위, 실 관문의 대상이 된다
+        [Fact]
+        public void Clone_CanBeTargetedByAllySupportSkills()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Scythe())
+                .Place(Team.Player1, 2, 2, With(GardenerPiece.SingleShieldId))
+                .Place(Team.Player1, 4, 2, With(ChainGuardPiece.GuardId))
+                .Place(Team.Player1, 3, 3, With(SeamstressPiece.WarpId))
+                .Place(Team.Player2, 6, 6)
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
+
+            Assert.Equal(SkillFailReason.None, Check(state, u[1], GardenerPiece.SingleShieldId, 3, 1));
+            Assert.Equal(SkillFailReason.None, Check(state, u[2], ChainGuardPiece.GuardId, 3, 1));
+            Assert.Equal(SkillFailReason.None,
+                new UseSkillAction(u[3], SeamstressPiece.WarpId, new[] { new Position(3, 1), new Position(2, 1) }).Validate(state));
+        }
+
         #endregion
 
         #region Curse mark
@@ -277,6 +313,52 @@ namespace MiniChess.Core.Tests
             Assert.NotNull(u[2].FindStatus(StatusLibrary.CurseMarkId));
         }
 
+        // 기본 피해가 보호막에 모두 흡수돼도 표식은 발동한다
+        [Fact]
+        public void CurseMark_TriggersEvenWhenBaseDamageIsFullyAbsorbed()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Scythe(range: 2))
+                .Place(Team.Player2, 3, 2)
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
+            new AttackAction(CloneOf(state, u[0]), u[1]).Execute(state);
+            EndTurn(state);
+            EndTurn(state);
+            DamageSystem.AddShield(state, u[1], "TEST", 10, source: null);
+
+            AttackResult result = new AttackAction(u[0], u[1]).Execute(state);
+
+            Assert.Equal(10, u[1].Stats.CurrentHp);
+            Assert.Equal(10 - 3 - 2, u[1].Stats.Shield); // 기본 3 과 표식 2 모두 보호막이 흡수
+            Assert.Null(u[1].FindStatus(StatusLibrary.CurseMarkId));
+            Assert.Contains(result.Events, e => e is UnitDamagedEvent d && d.Type == DamageType.MarkBonus);
+        }
+
+        // 호위자가 기본 피해를 모두 대신 받아도 표식은 발동하고, 추가 피해는 호위하지 않으므로 대상이 받는다
+        [Fact]
+        public void CurseMark_TriggersWhenGuardTakesTheHit_AndBonusHitsTheTarget()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Scythe(range: 2))
+                .Place(Team.Player2, 3, 2)
+                .Place(Team.Player2, 4, 3)
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
+            new AttackAction(CloneOf(state, u[0]), u[1]).Execute(state);
+            EndTurn(state);
+            EndTurn(state);
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Guard(2), u[1], u[2]);
+
+            new AttackAction(u[0], u[1]).Execute(state);
+
+            Assert.Equal(10 - 2, u[1].Stats.CurrentHp);
+            Assert.Equal(10 - 3, u[2].Stats.CurrentHp);
+            Assert.Null(u[1].FindStatus(StatusLibrary.CurseMarkId));
+        }
+
         #endregion
 
         #region Clone swap
@@ -315,6 +397,27 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new Position(3, 0), clone.Position);
             Assert.Equal(apBefore - 1, state.CurrentPlayer.Ap.Current);
             Assert.Equal(AttackFailReason.None, new AttackAction(u[0], u[1]).Validate(state));
+        }
+
+        // 분신이 행동한 뒤에도 교환할 수 있고, 분신의 행동 기록은 그대로다
+        [Fact]
+        public void CloneSwap_AfterCloneActed_KeepsClonesActionRecord()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, ScytheWithSwap())
+                .Place(Team.Player2, 3, 3, TestGame.Stats(hp: 20))
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
+            Unit clone = CloneOf(state, u[0]);
+            new MoveAction(clone, new Position(3, 2)).Execute(state);
+            new AttackAction(clone, u[1]).Execute(state);
+
+            Use(state, u[0], ScythePiece.CloneSwapId, 3, 2);
+
+            Assert.Equal(new Position(3, 2), u[0].Position);
+            Assert.Equal(new Position(3, 0), clone.Position);
+            Assert.True(clone.TurnState.BasicAttackUsed);
         }
 
         // 분신은 점령을 유지하지 못한다: 점령 칸의 본체가 분신과 자리를 바꾸면 진행도가 바로 0 이 되고, 분신은 진행하지 못한다

@@ -86,6 +86,20 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.None, Check(state, u[0], GardenerPiece.HealingMeadowId, 2, 2));
         }
 
+        // 중심으로 벽은 고를 수 없고, 자기 칸은 고를 수 있다
+        [Fact]
+        public void HealingMeadow_CenterCannotBeWall()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", ".......", ".#.....", ".......", ".......")
+                .Place(Team.Player1, 1, 1, With(GardenerPiece.HealingMeadowId))
+                .Place(Team.Player2, 6, 6)
+                .Start();
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], GardenerPiece.HealingMeadowId, 1, 2));
+            Assert.Equal(SkillFailReason.None, Check(state, u[0], GardenerPiece.HealingMeadowId, 1, 1));
+        }
+
         #endregion
 
         #region Shield
@@ -151,6 +165,24 @@ namespace MiniChess.Core.Tests
 
             Assert.Equal(6, u[0].Stats.Shield);
             Assert.Equal(new[] { ShieldReward.ShieldId, GardenerPiece.SingleShieldId }, u[0].Stats.Shields.Select(s => s.Id));
+        }
+
+        // 보호막 Id 가 같아서 여러 원예부가 걸어도 쌓이지 않는다
+        [Fact]
+        public void SingleShield_FromTwoGardeners_DoesNotStack()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, With(GardenerPiece.SingleShieldId))
+                .Place(Team.Player1, 2, 0, With(GardenerPiece.SingleShieldId))
+                .Place(Team.Player1, 1, 0)
+                .Place(Team.Player2, 6, 6)
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+
+            Use(state, u[0], GardenerPiece.SingleShieldId, 1, 0);
+            Use(state, u[1], GardenerPiece.SingleShieldId, 1, 0);
+
+            Assert.Equal(3, u[2].Stats.Shield);
         }
 
         #endregion

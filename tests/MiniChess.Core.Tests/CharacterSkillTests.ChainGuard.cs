@@ -239,6 +239,7 @@ namespace MiniChess.Core.Tests
                 .Start();
 
             Use(state, u[0], ChainGuardPiece.ChainBindId, 1, 1);
+            Assert.Equal(20, u[1].Stats.CurrentHp); // 피해 없음
             EndTurn(state);
 
             Assert.Equal(MoveFailReason.Rooted, new MoveAction(u[1], new Position(1, 2)).Validate(state));
