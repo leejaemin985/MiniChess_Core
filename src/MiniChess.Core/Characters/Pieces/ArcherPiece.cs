@@ -10,7 +10,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 궁수 / 볼라 사냥꾼 (명세 8).
+    /// 궁수 / 볼라 사냥꾼.
     /// 스킬 1 장거리 조준, 스킬 2 볼라 투척.
     /// </summary>
     public class ArcherPiece : PieceModule
@@ -31,7 +31,7 @@ namespace MiniChess.Core.Characters.Pieces
             yield return Bola(tuning.Archer.Bola);
         }
 
-        /// <summary>장거리 조준: 장거리 단일 공격. 조준 준비 턴/명중률 없음(명세 8.2).</summary>
+        /// <summary>장거리 조준: 장거리 단일 공격. 조준 준비 턴/명중률 없음.</summary>
         public static SkillDefinition AimedShot(AimedShotTuning t)
         {
             return new SkillDefinition(
@@ -68,7 +68,7 @@ namespace MiniChess.Core.Characters.Pieces
         public BolaTuning Bola { get; } = new BolaTuning();
     }
 
-    /// <summary>장거리 조준(명세 8.2).</summary>
+    /// <summary>장거리 조준.</summary>
     public class AimedShotTuning
     {
         public int? ApCost { get; set; }
@@ -76,7 +76,7 @@ namespace MiniChess.Core.Characters.Pieces
         public int? Damage { get; set; }
     }
 
-    /// <summary>볼라 투척(명세 8.3).</summary>
+    /// <summary>볼라 투척.</summary>
     public class BolaTuning
     {
         public int? ApCost { get; set; }

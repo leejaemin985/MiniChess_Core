@@ -24,7 +24,7 @@ namespace MiniChess.Core.Actions
     }
 
     /// <summary>
-    /// 한 팀의 배치를 한 번에 확정하는 명령(사용자 확정: 팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가).
+    /// 한 팀의 배치를 한 번에 확정하는 명령(팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가).
     /// 두 팀이 모두 배치하면 바로 Battle 을 시작한다.
     /// </summary>
     internal class PlaceUnitsAction

@@ -13,7 +13,7 @@ using MiniChess.Core.Skills.Targeting;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 공간 재봉사 (명세 11).
+    /// 공간 재봉사.
     /// 스킬 1 실 관문(아군 순간이동), 스킬 2 장애물 생성.
     /// </summary>
     public class SeamstressPiece : PieceModule
@@ -35,8 +35,8 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 장애물 생성: 사거리 안의 빈 칸을 기준으로 범위(Area, 사용자 확정: 기준 칸 + 옆 1칸, 일자 베기처럼 회전) 칸마다 장애물을 세운다(명세 11.3).
-        /// 기준 칸은 장애물을 세울 수 있는 빈 칸이어야 하고, 나머지 칸 중 세울 수 없는 칸(벽, 유닛, 점령 칸, 이미 장애물, 보드 밖)은 건너뛴다(사용자 확정).
+        /// 장애물 생성: 사거리 안의 빈 칸을 기준으로 범위(Area, 일자 베기처럼 회전) 칸마다 장애물을 세운다.
+        /// 기준 칸은 장애물을 세울 수 있는 빈 칸이어야 하고, 나머지 칸 중 세울 수 없는 칸(벽, 유닛, 점령 칸, 이미 장애물, 보드 밖)은 건너뛴다.
         /// 한 번에 세운 장애물은 한 구역이라 수명/동시 수를 함께 쓰고, 체력은 칸마다 따로다.
         /// 이동만 막고 사거리는 막지 않는다. 체력만 있는 중립 유닛이다(ObstacleDamage 참고).
         /// </summary>
@@ -60,7 +60,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 실 관문: 마법실로 관문을 열어 사거리 안의 아군 하나(자신 포함)를 사거리 안의 빈 칸으로 순간이동시킨다(사용자 확정, 워프/위치 교환 대체).
+        /// 실 관문: 마법실로 관문을 열어 사거리 안의 아군 하나(자신 포함)를 사거리 안의 빈 칸으로 순간이동시킨다.
         /// 다른 아군은 외부 이동이라 행동 기록과 상관없이 옮길 수 있고(행동 기록은 바뀌지 않는다), 속박 등은 외부 이동 정책을 따른다.
         /// 자신을 옮기면 자발적 이동이라 속박 중에는 지정할 수 없다. 도착 칸의 칸 효과는 발동한다.
         /// </summary>
@@ -80,7 +80,7 @@ namespace MiniChess.Core.Characters.Pieces
         public ObstacleTuning Obstacle { get; } = new ObstacleTuning();
     }
 
-    /// <summary>장애물 생성(명세 11.3).</summary>
+    /// <summary>장애물 생성.</summary>
     public class ObstacleTuning
     {
         public int? ApCost { get; set; }
@@ -99,7 +99,7 @@ namespace MiniChess.Core.Characters.Pieces
         public int? MaxActive { get; set; }
     }
 
-    /// <summary>실 관문(명세 11.2 워프/위치 교환을 사용자 확정으로 대체).</summary>
+    /// <summary>실 관문.</summary>
     public class WarpTuning
     {
         public int? ApCost { get; set; }

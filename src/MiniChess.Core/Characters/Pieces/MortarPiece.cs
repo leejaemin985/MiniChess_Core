@@ -11,7 +11,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 마법공학 박격포 여학생 (명세 5, 사용자 확정).
+    /// 마법공학 박격포 여학생.
     /// 스킬 1 포격, 스킬 2 충격탄, 고유 기능 해체.
     /// 흐름: (해체 상태로 시작) 포격 = 설치 + 조준 → 다음 내 턴 시작에 착탄 → 다시 포격 또는 해체 → 해체 상태에서 충격탄.
     /// 설치는 상태효과가 아닌 박격포 전용 값(Unit.IsInstalled)이다. 상태 목록/배지에 나오지 않고 정화 등 상태 제거의 대상이 아니다.
@@ -81,7 +81,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 충격탄: 사거리 안의 적 1명에게 피해를 주고 밀어낸 뒤(코어 밀어내기 규칙) 이동 거리 제한을 건다(사용자 확정). 설치 중에는 쓸 수 없다.
+        /// 충격탄: 사거리 안의 적 1명에게 피해를 주고 밀어낸 뒤(코어 밀어내기 규칙) 이동 거리 제한을 건다. 설치 중에는 쓸 수 없다.
         /// 막혀서 덜 밀리거나 못 밀려도 제한은 걸린다. 피해로 죽거나 밀리는 도중 죽으면 제한은 걸리지 않는다.
         /// </summary>
         public static SkillDefinition ShockShell(ShockShellTuning t)
@@ -112,7 +112,7 @@ namespace MiniChess.Core.Characters.Pieces
         public UninstallTuning Uninstall { get; } = new UninstallTuning();
     }
 
-    /// <summary>포격(명세 5.3).</summary>
+    /// <summary>포격.</summary>
     public class BombardTuning
     {
         public int? ApCost { get; set; }
@@ -132,7 +132,7 @@ namespace MiniChess.Core.Characters.Pieces
         public int? InstallShieldAmount { get; set; }
     }
 
-    /// <summary>해체(명세 5.2).</summary>
+    /// <summary>해체.</summary>
     public class UninstallTuning
     {
         public int? ApCost { get; set; }

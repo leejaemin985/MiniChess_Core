@@ -9,7 +9,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 마법석 조각가 (기획 확정).
+    /// 마법석 조각가.
     /// 스킬 1 마법석 봉인, 스킬 2 자리 교정. 유닛의 전투 참여를 잠시 끊고 적의 위치를 조정하는 제어형.
     /// </summary>
     public class SculptorPiece : PieceModule
@@ -44,7 +44,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 자리 교정: 사거리 안의 적 하나를 지정하고, 상하좌우로 PushCells 칸 안의 칸 하나를 골라 그쪽으로 그 거리만큼 민다(강제 이동, 사용자 확정: 1~2칸 선택).
+        /// 자리 교정: 사거리 안의 적 하나를 지정하고, 상하좌우로 PushCells 칸 안의 칸 하나를 골라 그쪽으로 그 거리만큼 민다(강제 이동).
         /// 도중에 막히면 그 앞에서 멈춘다. 막힌 방향도 고를 수 있으며(밀기 시도) 그때는 밀리지 않고 피해만 받는다.
         /// </summary>
         public static SkillDefinition Correction(CorrectionTuning t)

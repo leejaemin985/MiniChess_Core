@@ -15,10 +15,10 @@ namespace MiniChess.Core.Skills.Targeting
     public class ChainStrikeTargeting : SkillTargeting
     {
 
-        /// <summary>첫 대상을 고르는 시전자 기준 사거리(칸). [TBD 가능]</summary>
+        /// <summary>첫 대상을 고르는 시전자 기준 사거리(칸).</summary>
         public int? Range { get; }
 
-        /// <summary>앞 대상 기준으로 다음 대상을 고를 수 있는 거리(칸). [TBD 가능]</summary>
+        /// <summary>앞 대상 기준으로 다음 대상을 고를 수 있는 거리(칸).</summary>
         public int? ChainRange { get; }
 
         /// <summary>최대 대상 수.</summary>

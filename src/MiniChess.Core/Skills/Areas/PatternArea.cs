@@ -16,14 +16,14 @@ namespace MiniChess.Core.Skills.Areas
 
     /// <summary>
     /// 모양(AreaShape)과 기준점으로 정하는 범위. 보드 밖 칸은 제외하고, 벽 칸은 포함한다(효과가 각자 판단).
-    /// 모든 범위는 플레이어가 고른 회전(시계 방향 90도 단위)으로 기준점을 중심으로 모양을 돌린다(사용자 확정: 모양과 무관하게 회전 가능).
+    /// 모든 범위는 플레이어가 고른 회전(시계 방향 90도 단위)으로 기준점을 중심으로 모양을 돌린다(모양과 무관하게 회전 가능).
     /// </summary>
     public class PatternArea : SkillArea
     {
         /// <summary>선택한 칸 하나.</summary>
         public static readonly PatternArea SingleCell = new PatternArea(AreaShape.SingleCell, AreaAnchor.Target);
 
-        /// <summary>[TBD 가능]</summary>
+        /// <summary>범위 모양.</summary>
         public AreaShape Shape { get; }
 
         public AreaAnchor Anchor { get; }

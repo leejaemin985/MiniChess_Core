@@ -10,7 +10,7 @@ namespace MiniChess.Core.Statuses
         PerTarget,
 
         /// <summary>
-        /// 출처별. 건 유닛 + 원인(스킬 Id 등, StatusEffect.OriginId)이 같을 때만 같은 건이다(사용자 확정: 중독, 화상, 속박, 기절, 이동 제한).
+        /// 출처별. 건 유닛 + 원인(스킬 Id 등, StatusEffect.OriginId)이 같을 때만 같은 건이다(중독, 화상, 속박, 기절, 이동 제한).
         /// a 가 i 스킬로 다시 걸면 갱신, a 가 j 스킬로 걸거나 b 가 걸면 별개로 함께 걸린다.
         /// </summary>
         PerSource,

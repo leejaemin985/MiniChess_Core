@@ -18,10 +18,10 @@ namespace MiniChess.Core.Skills.Targeting
 
         public TargetFilter Filter { get; }
 
-        /// <summary>사거리(칸). [TBD 가능]</summary>
+        /// <summary>사거리(칸).</summary>
         public int? Range { get; }
 
-        /// <summary>고를 수 있는 최대 밀기 칸 수. [TBD 가능]</summary>
+        /// <summary>고를 수 있는 최대 밀기 칸 수.</summary>
         public int? MaxCells { get; }
 
         public override int TargetCount => 2;

@@ -22,7 +22,7 @@ namespace MiniChess.Core.Presets
         {
             return new GameRuleData
             {
-                // [가정] 명세 v0.1 3.2 의 [프로토타입] 값(6/4/4)에서 플레이 테스트를 위해 14/8/10 으로 변경. 나머지는 [프로토타입] 값
+                // 플레이 테스트용 AP. 근거와 바꾼 기록은 GAME_DESIGN.md 2장과 부록 A.
                 Ap = new ApRuleData
                 {
                     MaxAp = 14,
@@ -38,30 +38,25 @@ namespace MiniChess.Core.Presets
                     MoveCostPerCell = 1,
                     BasicAttackCost = 2,
                 },
-                // [프로토타입] 명세 v0.1 3.1 (4 vs 4)
                 Match = new MatchRuleData
                 {
                     UnitsPerTeam = 4,
                     FirstTeam = Team.Player1,
-                    // 사용자 확정: 소환물(분신)은 전멸 판정에서 제외
                     SummonElimination = SummonEliminationPolicy.ExcludeSummons,
-                    // 사용자 확정: 전체 턴 번호 200. [가정] 수치는 플레이 테스트로 조정
+                    // 전체 턴 번호 기준.
                     MaxTurns = 200,
                 },
-                // [프로토타입] 명세 v0.1 3.5. 판정 시점(자기 Turn Start)과 보상 종류는 사용자 확정, 보상 수치는 [가정]
                 Capture = new CaptureRuleData
                 {
                     RequiredTurnStartCount = 2,
                     ActiveFromStart = true,
-                    // 사용자 확정: 기본 공격 화상 보상(BasicAttackStatusReward + StatusLibrary.Burn(1, 2))은 꺼 두고 보호막 보상만 준다.
+                    // 기본 공격 화상 보상(BasicAttackStatusReward)은 꺼 두고 보호막 보상만 준다.
                     RewardPool = new List<CaptureReward>
                     {
                         new ShieldReward(amount: 2, regenerate: true),
                     },
                 },
-                // 사용자 확정: 8 라운드부터 매 턴 종료 시 전체 피해 1, 라운드마다 +1.
                 Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 1, DamageIncreasePerRound = 1 },
-                // 사용자 확정: 3 라운드부터 2 라운드마다 양 팀 턴에 각자 토큰, 힐 → AP 순. 수치(AP 4, 체력 3)는 플레이 테스트로 조정
                 // 값을 바꾸면 GAME_DESIGN.md "토큰"(7장)도 함께 고친다.
                 Token = new TokenRuleData
                 {
@@ -75,8 +70,8 @@ namespace MiniChess.Core.Presets
         }
 
         /// <summary>
-        /// 기획서 3.1 테스트 맵. 벽 배치는 기획서 그대로이며,
-        /// 시작 위치는 기획서에 없어 임의로 지정했다. [가정]
+        /// 기획서(MiniChessSpec_v0.7_KO.pdf)의 테스트 맵. 벽 배치는 기획서 그대로이며,
+        /// 시작 위치는 기획서에 없어 임의로 정했다.
         /// </summary>
         public static MapData CreateTestMap()
         {
@@ -96,7 +91,7 @@ namespace MiniChess.Core.Presets
             };
         }
 
-        /// <summary>모든 캐릭터에 임시 수치를 채운 정의. [가정] GAME_DESIGN.md 8장 참고.</summary>
+        /// <summary>모든 캐릭터의 능력치. 근거는 GAME_DESIGN.md 8장.</summary>
         public static List<CharacterDefinition> CreateCharacters()
         {
             var temporaryStats = new Dictionary<string, (int Hp, int Attack, int Range)>
@@ -127,13 +122,13 @@ namespace MiniChess.Core.Presets
                 .ToList();
         }
 
-        /// <summary>구현된 캐릭터 스킬을 임시 수치로 만든 스킬 목록.</summary>
+        /// <summary>프리셋 스킬 수치로 만든 스킬 목록.</summary>
         public static SkillCatalog CreateSkills()
         {
             return PieceModules.CreateSkillCatalog(CreateSkillTuning());
         }
 
-        /// <summary>스킬 임시 수치. [가정] 모두 명세상 TBD. GAME_DESIGN.md 8장 참고.</summary>
+        /// <summary>스킬 수치. 근거는 GAME_DESIGN.md 8장.</summary>
         public static SkillTuning CreateSkillTuning()
         {
             var t = new SkillTuning();

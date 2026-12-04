@@ -13,7 +13,7 @@ namespace MiniChess.Core.Combat
     /// </summary>
     public static class DamageSystem
     {
-        /// <summary>기존 피해/사망 처리를 유지하되, 모든 피해와 연쇄 정리 후 한 번만 전멸을 판정한다.</summary>
+        /// <summary>요청마다 Apply 와 같게 처리하되(사망 처리 포함), 전멸 판정은 모든 피해와 연쇄 정리 뒤 한 번만 한다.</summary>
         internal static void ApplyBatch(GameState state, IReadOnlyList<DamageRequest> requests)
         {
             if (state == null) throw new ArgumentNullException(nameof(state));
@@ -56,7 +56,7 @@ namespace MiniChess.Core.Combat
             if (state.IsGameOver)
                 return DamageOutcome.None;
 
-            // [가정] 보호막은 피해 종류와 무관하게, 가로채기(호위 등)가 끝난 뒤의 피해를 흡수한다.
+            // 보호막은 피해 종류와 무관하게, 가로채기(호위 등)가 끝난 뒤의 피해를 흡수한다.
             int shieldBefore = target.Stats.Shield;
             List<(ShieldInstance Shield, int Absorbed)> usedShields = target.Stats.AbsorbWithShields(amount);
             int absorbed = usedShields.Sum(used => used.Absorbed);

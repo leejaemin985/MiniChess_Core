@@ -15,10 +15,10 @@ namespace MiniChess.Core.Skills.Effects
     /// </summary>
     public class ChainStrikeEffect : SkillEffect
     {
-        /// <summary>한 명만 벨 때 피해. [TBD 가능]</summary>
+        /// <summary>한 명만 벨 때 피해.</summary>
         public int? SingleDamage { get; }
 
-        /// <summary>여러 명을 벨 때 각자 받는 피해. [TBD 가능]</summary>
+        /// <summary>여러 명을 벨 때 각자 받는 피해.</summary>
         public int? MultiDamage { get; }
 
         public ChainStrikeEffect(int? singleDamage, int? multiDamage)

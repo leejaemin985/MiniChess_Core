@@ -11,7 +11,7 @@ namespace MiniChess.Core.Skills.Effects
     /// </summary>
     public class KnockbackEffect : SkillEffect
     {
-        /// <summary>밀어내는 칸 수. [TBD 가능]</summary>
+        /// <summary>밀어내는 칸 수.</summary>
         public int? Cells { get; }
 
         public TargetFilter Filter { get; }

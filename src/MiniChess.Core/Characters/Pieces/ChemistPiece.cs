@@ -14,7 +14,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 화학공학 덫 전문가 (명세 9).
+    /// 화학공학 덫 전문가.
     /// 스킬 1 속박 덫, 스킬 2 독가스 설치.
     /// </summary>
     public class ChemistPiece : PieceModule
@@ -36,7 +36,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 속박 덫: 빈 칸에 덫 설치. 적이 밟으면 피해 + 속박, 진행 중 이동 정지(명세 9.2 [설계안]).
+        /// 속박 덫: 빈 칸에 덫 설치. 적이 밟으면 피해 + 속박, 진행 중 이동 정지.
         /// 점령 칸 설치 불가는 CellEffectSystem 이 적용한다.
         /// </summary>
         public static SkillDefinition RootTrap(RootTrapTuning t, RootPolicyTuning root)
@@ -65,7 +65,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 독가스 설치: 독 장판 구역(사용자 확정). 장판 피해는 없고, 적이 들어오면(지나가기만 해도) 중독에 걸린다.
+        /// 독가스 설치: 독 장판 구역. 장판 피해는 없고, 적이 들어오면(지나가기만 해도) 중독에 걸린다.
         /// 설치 순간 범위 안에 있던 적도 바로 중독된다. 중독은 대상 소유자 턴 종료마다 약한 지속 피해.
         /// </summary>
         public static SkillDefinition PoisonGas(PoisonGasTuning t)
@@ -94,7 +94,7 @@ namespace MiniChess.Core.Characters.Pieces
         public PoisonGasTuning PoisonGas { get; } = new PoisonGasTuning();
     }
 
-    /// <summary>속박 덫(명세 9.2). 속박의 외부 이동 정책은 SkillTuning.Root 를 따른다.</summary>
+    /// <summary>속박 덫. 속박의 외부 이동 정책은 SkillTuning.Root 를 따른다.</summary>
     public class RootTrapTuning
     {
         public int? ApCost { get; set; }
@@ -116,13 +116,13 @@ namespace MiniChess.Core.Characters.Pieces
         public bool? SingleUse { get; set; }
     }
 
-    /// <summary>독가스 설치(명세 9.3).</summary>
+    /// <summary>독가스 설치.</summary>
     public class PoisonGasTuning
     {
         public int? ApCost { get; set; }
         public int? Range { get; set; }
 
-        /// <summary>구역 범위. [설계안] 2×2.</summary>
+        /// <summary>구역 범위.</summary>
         public AreaTuning Area { get; } = new AreaTuning();
 
         /// <summary>중독 1회 피해.</summary>
@@ -134,7 +134,7 @@ namespace MiniChess.Core.Characters.Pieces
         /// <summary>구역 수명(설치한 쪽 소유자 턴 종료 횟수).</summary>
         public int? Lifetime { get; set; }
 
-        /// <summary>시전자당 동시 구역 수. [설계안] 1.</summary>
+        /// <summary>시전자당 동시 구역 수.</summary>
         public int? MaxActive { get; set; }
     }
 }

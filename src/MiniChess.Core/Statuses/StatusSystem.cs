@@ -101,7 +101,7 @@ namespace MiniChess.Core.Statuses
 
         /// <summary>
         /// 턴 단계 처리. 상태마다 발동(Trigger) 후 감소(Decrement) 순으로 처리한다.
-        /// [정책] 처리 순서(유닛 Id → 부여 순)는 명세 TBD 에 대한 임시 결정.
+        /// 같은 단계 안에서는 유닛 Id 순, 한 유닛 안에서는 부여 순으로 처리한다.
         /// </summary>
         internal static void RunStep(TurnContext context)
         {

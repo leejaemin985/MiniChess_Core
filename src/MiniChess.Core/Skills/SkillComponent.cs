@@ -4,7 +4,7 @@ namespace MiniChess.Core.Skills
 {
     /// <summary>
     /// 스킬을 구성하는 부품(지정 규칙/범위/효과/조건)의 공통 기반.
-    /// 수치가 확정되지 않은(TBD) 필수 값은 null 로 두고, CollectConfigIssues 로 보고한다.
+    /// 설정하지 않은 필수 수치는 null 이고, CollectConfigIssues 로 보고한다(그 스킬은 설정 누락으로 쓸 수 없다).
     /// </summary>
     public abstract class SkillComponent
     {

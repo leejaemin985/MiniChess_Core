@@ -9,7 +9,7 @@ namespace MiniChess.Core.Skills.Targeting
     /// </summary>
     public class StraightMoveTargeting : SkillTargeting
     {
-        /// <summary>최대 이동 칸 수. [TBD 가능]</summary>
+        /// <summary>최대 이동 칸 수.</summary>
         public int? Range { get; }
 
         public StraightMoveTargeting(int? range)

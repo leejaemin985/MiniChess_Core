@@ -13,7 +13,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 낫 / 그림자 분신 전투원 (명세 4).
+    /// 낫 / 그림자 분신 전투원.
     /// 스킬 1 일자 베기, 스킬 2 그림자 분신.
     /// 흐름: 분신 소환 → 분신 전진/공격으로 저주 표식 → 본체 일자 베기 또는 기본 공격으로 표식 소모 + 추가 피해.
     /// </summary>
@@ -40,8 +40,8 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 분신 교환: 본체가 자신의 분신과 자리를 맞바꾼다(명세 4.4, 사용자 확정: AP 고정, 거리 무제한).
-        /// 스킬 슬롯이 아닌 고유 기능이다. 소환한 턴에도 바로 쓸 수 있고(사용자 확정), 본체가 속박되면 불가.
+        /// 분신 교환: 본체가 자신의 분신과 자리를 맞바꾼다(AP 고정, 거리 무제한).
+        /// 스킬 슬롯이 아닌 고유 기능이다. 소환한 턴에도 바로 쓸 수 있고, 본체가 속박되면 불가.
         /// 분신 쪽은 본체가 일으킨 외부 이동이며 분신의 행동 기록은 바뀌지 않는다.
         /// </summary>
         public static SkillDefinition CloneSwap(CloneSwapTuning t)
@@ -55,7 +55,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 일자 베기: 사거리 안에서 지정한 칸 기준의 일자 범위 안 적 전원에게 피해(명세 4.2, 사용자 확정: 사거리 안(대각선 포함) 선택 칸 기준 가로 4칸, 플레이어가 시계 방향 회전).
+        /// 일자 베기: 사거리 안(대각선 포함)에서 지정한 칸 기준의 일자 범위 안 적 전원에게 피해. 범위는 플레이어가 시계 방향으로 돌린다.
         /// 벽은 공격을 막지 않는다. 직접 피해라 이 본체의 저주 표식을 소모하고 추가 피해를 준다.
         /// </summary>
         public static SkillDefinition Slash(SlashTuning t)
@@ -68,7 +68,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 그림자 분신: 본체 주변 8칸(대각선 포함) 중 빈 칸에 분신을 소환한다(명세 4.3, 사용자 확정).
+        /// 그림자 분신: 본체 주변 8칸(대각선 포함) 중 빈 칸에 분신을 소환한다.
         /// 본체당 1개(살아 있으면 재소환 불가). 소환한 턴에도 본체는 계속 행동할 수 있고,
         /// 분신은 그 턴부터 이동(AP 를 쓰지 않음)과 기본 공격(팀 AP)을 할 수 있다.
         /// 분신의 기본 공격은 피해 0 이며 적중 시 저주 표식을 건다. 본체가 죽으면 분신도 사라진다.
@@ -86,7 +86,7 @@ namespace MiniChess.Core.Characters.Pieces
                 new SkillCondition[] { new NoLivingSummonCondition() });
         }
 
-        /// <summary>분신 능력치. 기본 공격 피해는 0 으로 고정(명세 4.3 확정). 이동에 AP 를 쓰지 않는다(사용자 확정).</summary>
+        /// <summary>분신 능력치. 기본 공격 피해는 0 으로 고정하고, 이동에 AP 를 쓰지 않는다.</summary>
         private static UnitBaseStats CloneStats(ShadowCloneTuning t)
         {
             if (t.CloneHp == null || t.CloneAttackRange == null)
@@ -111,14 +111,14 @@ namespace MiniChess.Core.Characters.Pieces
         public CloneSwapTuning CloneSwap { get; } = new CloneSwapTuning();
     }
 
-    /// <summary>분신 교환(명세 4.4).</summary>
+    /// <summary>분신 교환.</summary>
     public class CloneSwapTuning
     {
         /// <summary>교환 AP(거리 무관 고정).</summary>
         public int? ApCost { get; set; }
     }
 
-    /// <summary>일자 베기(명세 4.2).</summary>
+    /// <summary>일자 베기.</summary>
     public class SlashTuning
     {
         public int? ApCost { get; set; }
@@ -132,13 +132,13 @@ namespace MiniChess.Core.Characters.Pieces
         public int? Damage { get; set; }
     }
 
-    /// <summary>그림자 분신과 저주 표식(명세 4.3, 4.5).</summary>
+    /// <summary>그림자 분신과 저주 표식.</summary>
     public class ShadowCloneTuning
     {
         /// <summary>소환 AP.</summary>
         public int? ApCost { get; set; }
 
-        /// <summary>분신 HP. [설계 의도] 1~2 였으나 사용자 확정으로 4.</summary>
+        /// <summary>분신 최대 체력.</summary>
         public int? CloneHp { get; set; }
 
         /// <summary>분신 기본 공격 사거리.</summary>

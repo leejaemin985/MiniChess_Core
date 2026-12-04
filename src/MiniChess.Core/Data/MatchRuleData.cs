@@ -6,7 +6,7 @@ namespace MiniChess.Core.Data
     public enum SummonEliminationPolicy
     {
         /// <summary>
-        /// 미정. 소환물만 남는 상황이 실제로 생기면 승패를 자동 판정하지 않고 GameConfigException 을 낸다(명세 14).
+        /// 정하지 않음. 소환물만 남는 상황이 실제로 생기면 승패를 자동 판정하지 않고 GameConfigException 을 낸다.
         /// </summary>
         Undecided,
 

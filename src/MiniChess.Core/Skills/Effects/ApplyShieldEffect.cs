@@ -12,7 +12,7 @@ namespace MiniChess.Core.Skills.Effects
         /// <summary>부여할 보호막의 Id. 다른 Id 의 보호막과는 합산된다.</summary>
         public string ShieldId { get; }
 
-        /// <summary>보호막 양. [TBD 가능]</summary>
+        /// <summary>보호막 양.</summary>
         public int? Amount { get; }
 
         public TargetFilter Filter { get; }

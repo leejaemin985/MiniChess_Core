@@ -5,7 +5,7 @@ using MiniChess.Core.Turns;
 namespace MiniChess.Core.Effects.Zones
 {
     /// <summary>
-    /// 회복 장판: 장판 위 아군을 그 아군 소유자의 Turn Start(긍정 시작 효과 단계)에 회복한다(명세 6.2).
+    /// 회복 장판: 장판 위 아군을 그 아군 소유자의 Turn Start(긍정 시작 효과 단계)에 회복한다.
     /// 아군만 대상이므로 "대상 소유자의 턴"과 "시전자 소유자의 턴"은 같은 턴이다.
     /// </summary>
     public class HealField : ZoneCellEffect

@@ -12,7 +12,7 @@ namespace MiniChess.Core.Skills.Targeting
     {
         public TargetFilter Filter { get; }
 
-        /// <summary>사거리(칸). [TBD 가능]</summary>
+        /// <summary>사거리(칸).</summary>
         public int? Range { get; }
 
         public RangeShape Shape { get; }

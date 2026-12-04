@@ -57,7 +57,7 @@ namespace MiniChess.Core.Actions
 
         /// <summary>
         /// "기본 공격 적중 시 상태"(공격자 자신의 것 → 팀 버프 순)를 대상에게 건다.
-        /// [가정] 피해가 0 이거나 보호막에 모두 흡수되어도 적중으로 본다. 대상이 죽었거나 경기가 끝났으면 걸지 않는다.
+        /// 피해가 0 이거나 보호막에 모두 흡수되어도 적중으로 본다. 대상이 죽었거나 경기가 끝났으면 걸지 않는다.
         /// </summary>
         private void ApplyOnHitStatuses(GameState state)
         {

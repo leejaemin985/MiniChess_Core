@@ -13,7 +13,7 @@ namespace MiniChess.Core.Skills.Conditions
         /// <summary>개수를 셀 스킬.</summary>
         public string SkillId { get; }
 
-        /// <summary>시전자당 동시에 걸어 둘 수 있는 예약 수. [TBD 가능]</summary>
+        /// <summary>시전자당 동시에 걸어 둘 수 있는 예약 수.</summary>
         public int? Max { get; }
 
         public MaxActiveStrikesCondition(string skillId, int? max)

@@ -17,7 +17,7 @@ namespace MiniChess.Core.Skills
         /// <summary>임시 기능명.</summary>
         public string Name { get; }
 
-        /// <summary>AP 비용. [TBD 가능]</summary>
+        /// <summary>AP 비용.</summary>
         public int? ApCost { get; }
 
         public SkillTargeting Targeting { get; }

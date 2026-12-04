@@ -10,7 +10,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 사슬 수호기사 (명세 12).
+    /// 사슬 수호기사.
     /// 스킬 1 호위, 스킬 2 사슬 속박.
     /// </summary>
     public class ChainGuardPiece : PieceModule
@@ -32,7 +32,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 호위: 아군 1명(자신 제외)의 직접 피해를 대신 받는다(명세 12.2, 사용자 확정: 비율 분담 없이 전부 대신 받음).
+        /// 호위: 아군 1명(자신 제외)의 직접 피해를 비율 분담 없이 전부 대신 받는다.
         /// 피해 시점에 MaxDistance 이내일 때만, 다음 내 턴 시작까지. 대신 받는 피해는 DamageReduction 만큼 덜 받는다(0 까지).
         /// 상세 규칙은 StatusLibrary.Guard.
         /// </summary>
@@ -49,7 +49,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 사슬 속박: 적 단일 대상에게 한 턴 속박(자발적 이동 불가, 공격 가능). 덫과 같은 속박 개념(명세 12.3).
+        /// 사슬 속박: 적 단일 대상에게 한 턴 속박(자발적 이동 불가, 공격 가능). 덫과 같은 속박 개념.
         /// </summary>
         public static SkillDefinition ChainBind(ChainBindTuning t, RootPolicyTuning root)
         {
@@ -72,7 +72,7 @@ namespace MiniChess.Core.Characters.Pieces
         public ChainBindTuning ChainBind { get; } = new ChainBindTuning();
     }
 
-    /// <summary>호위(명세 12.2).</summary>
+    /// <summary>호위.</summary>
     public class GuardTuning
     {
         public int? ApCost { get; set; }
@@ -87,7 +87,7 @@ namespace MiniChess.Core.Characters.Pieces
         public int? DamageReduction { get; set; }
     }
 
-    /// <summary>사슬 속박(명세 12.3). 지속은 "한 턴"으로 확정. 속박의 외부 이동 정책은 SkillTuning.Root 를 따른다.</summary>
+    /// <summary>사슬 속박. 속박의 외부 이동 정책은 SkillTuning.Root 를 따른다.</summary>
     public class ChainBindTuning
     {
         public int? ApCost { get; set; }

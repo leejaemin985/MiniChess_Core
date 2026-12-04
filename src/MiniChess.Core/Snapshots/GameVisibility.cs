@@ -6,7 +6,7 @@ using MiniChess.Core.Effects.Zones;
 namespace MiniChess.Core.Snapshots
 {
     /// <summary>
-    /// 한 팀에게 숨기는 정보의 규칙(사용자 확정). 서버의 시점 투영(GameProjection)과, 실제 경기를 보는 봇이 같은 규칙을 쓰도록 한 곳에 둔다.
+    /// 한 팀에게 숨기는 정보의 규칙. 서버의 시점 투영(GameProjection)과, 실제 경기를 보는 봇이 같은 규칙을 쓰도록 한 곳에 둔다.
     ///   - 상대가 설치한 덫(ROOT_TRAP)의 위치
     ///   - 상대가 예약한 포격의 조준 칸
     /// 숨김 규칙을 바꾸면 온라인 화면, 로컬 봇전 화면, 봇의 판단에 함께 적용된다.

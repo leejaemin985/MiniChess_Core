@@ -8,7 +8,7 @@ using MiniChess.Core.Skills.Targeting;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 대검 전사 (명세 7).
+    /// 대검 전사.
     /// 스킬 1 강타, 스킬 2 돌진.
     /// </summary>
     public class WarriorPiece : PieceModule
@@ -30,8 +30,8 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 강타: 인접한 적에게 높은 피해를 주는 단일 공격. 부가 효과 없음(명세 7.2).
-        /// [가정] "인접"은 사거리 1(체비셰프, 대각선 포함).
+        /// 강타: 인접한 적에게 높은 피해를 주는 단일 공격. 부가 효과 없음.
+        /// "인접"은 사거리 1(체비셰프, 대각선 포함).
         /// </summary>
         public static SkillDefinition Smash(SmashTuning t)
         {
@@ -44,7 +44,7 @@ namespace MiniChess.Core.Characters.Pieces
 
         /// <summary>
         /// 돌진: 칸 효과의 멈춤 요청(덫 등)을 무시하는 직선 이동 후, 전방 1칸의 적을 공격.
-        /// 이동 제약 상태(속박, 이동 거리 제한 등)는 무시하고 쓸 수 있다(사용자 확정). 행동 자체를 막는 상태(봉인, 기절)에서만
+        /// 이동 제약 상태(속박, 이동 거리 제한 등)는 무시하고 쓸 수 있다. 행동 자체를 막는 상태(봉인, 기절)에서만
         /// 쓸 수 없으며, 이는 스킬 공통 검사(StatusBehavior.BlocksSkillUse)가 막는다.
         /// </summary>
         public static SkillDefinition Dash(DashTuning t)
@@ -67,14 +67,14 @@ namespace MiniChess.Core.Characters.Pieces
         public DashTuning Dash { get; } = new DashTuning();
     }
 
-    /// <summary>강타(명세 7.2).</summary>
+    /// <summary>강타.</summary>
     public class SmashTuning
     {
         public int? ApCost { get; set; }
         public int? Damage { get; set; }
     }
 
-    /// <summary>돌진(명세 7.3).</summary>
+    /// <summary>돌진.</summary>
     public class DashTuning
     {
         public int? ApCost { get; set; }

@@ -6,7 +6,7 @@ using MiniChess.Core.State;
 namespace MiniChess.Core.Capture
 {
     /// <summary>
-    /// 점령 판정(명세 3.5, 사용자 확정 규칙).
+    /// 점령 판정.
     ///   - 자기 턴 시작(시작 단계의 마지막)에 자기 유닛(소환물과 봉인된 유닛 제외)이 점령 칸에 서 있으면 진행도 +1.
     ///   - 점령 칸에서 그 팀의 유닛이 사라지는 순간 그 팀의 진행도는 0 으로 돌아간다(연속으로 올라가 있어야 함).
     ///   - 진행도는 팀별로 따로 센다. Required 에 도달하면 점령 완료.
@@ -70,7 +70,7 @@ namespace MiniChess.Core.Capture
 
         private static bool IsHeldBy(GameState state, Team team)
         {
-            // 소환물(분신)과 봉인된 유닛은 점령을 진행하거나 유지하지 못한다(사용자 확정).
+            // 소환물(분신)과 봉인된 유닛은 점령을 진행하거나 유지하지 못한다.
             Unit occupant = state.Board.GetLivingUnit(state.Capture.Tile.Value);
             return occupant != null && !occupant.IsSummon && occupant.IsTargetable && occupant.Team == team;
         }

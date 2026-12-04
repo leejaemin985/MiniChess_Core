@@ -9,7 +9,7 @@ namespace MiniChess.Core.Turns
     /// <summary>매 턴 종료에 양 팀의 보드 위 유닛(소환물 포함)과 장애물에게 같은 라운드의 피로도 피해를 준다.</summary>
     public static class FatigueSystem
     {
-        /// <summary>8 라운드(전체 턴 15·16) 1, 9 라운드(17·18) 2, ... 시작 전/비활성은 0.</summary>
+        /// <summary>라운드 = (전체 턴 - 1) / 2 + 1. StartRound 부터 InitialDamage, 이후 라운드마다 DamageIncreasePerRound 씩 늘어난다. 시작 전이나 비활성이면 0.</summary>
         public static int GetDamage(FatigueRuleData rule, int turnNumber)
         {
             if (rule == null || rule.StartRound <= 0 || turnNumber <= 0)

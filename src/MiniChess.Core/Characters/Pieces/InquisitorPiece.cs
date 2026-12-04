@@ -8,7 +8,7 @@ using MiniChess.Core.Skills.Targeting;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 이단심판관 (사용자 기획).
+    /// 이단심판관.
     /// 스킬 1 정화, 스킬 2 심판. 아군에게 상대가 건 상태를 풀고, 가까운 적을 밀어내는 수호형.
     /// </summary>
     public class InquisitorPiece : PieceModule
@@ -44,7 +44,7 @@ namespace MiniChess.Core.Characters.Pieces
 
         /// <summary>
         /// 심판: 사거리 안의 적 하나에게 피해를 주고, 시전자 반대쪽으로 밀어낸다(코어 밀어내기 규칙).
-        /// 피해로 죽으면 밀기는 일어나지 않는다. (사용자 확정: 기절 제거)
+        /// 피해로 죽으면 밀기는 일어나지 않는다.
         /// </summary>
         public static SkillDefinition Judgment(JudgmentTuning t)
         {

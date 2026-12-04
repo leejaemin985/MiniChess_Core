@@ -12,18 +12,18 @@ namespace MiniChess.Protocol
     /// <summary>
     /// 온라인 경기의 설정. 서버는 Create 로 경기를 만들고, 클라이언트는 같은 설정과 서버가 보낸 스냅샷으로 Restore 한다.
     /// 두 쪽이 같은 설정인지는 참가할 때 ConfigHash 로 확인한다.
-    /// [임시] 규칙/맵/캐릭터는 프로토타입 프리셋이다.
+    /// 규칙/맵/캐릭터는 플레이 테스트 프리셋(PrototypeTestPreset)이다.
     /// </summary>
     public static class OnlineMatch
     {
-        /// <summary>한 턴의 제한 시간(초). 다 되면 서버가 그 팀의 턴을 끝낸다(사용자 확정 2분).</summary>
+        /// <summary>한 턴의 제한 시간(초). 다 되면 서버가 그 팀의 턴을 끝낸다.</summary>
         public const int TurnTimeSeconds = 120;
 
-        /// <summary>배치 단계의 제한 시간(초). 다 되면 서버가 아직 배치하지 않은 팀을 무작위로 배치한다(사용자 확정 90초, RandomPlacement).</summary>
+        /// <summary>배치 단계의 제한 시간(초). 다 되면 서버가 아직 배치하지 않은 팀을 무작위로 배치한다(RandomPlacement).</summary>
         public const int SetupTimeSeconds = 90;
 
         /// <summary>
-        /// 무작위 배치: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터를 무작위로 골라 무작위 시작 칸에 둔다(사용자 확정).
+        /// 무작위 배치: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터를 무작위로 골라 무작위 시작 칸에 둔다.
         /// 서버가 경기 시드로 만든 random 을 넘기면 같은 경기는 같은 결과가 나온다.
         /// </summary>
         public static PlaceUnitsRequest RandomPlacement(GameController game, Team team, Random random)

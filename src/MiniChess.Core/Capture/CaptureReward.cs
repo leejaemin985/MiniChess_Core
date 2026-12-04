@@ -4,7 +4,7 @@ using MiniChess.Core.State;
 namespace MiniChess.Core.Capture
 {
     /// <summary>
-    /// 점령 완료 시 점령한 팀에 주는 보상(명세 3.5 "작은 보상 풀의 무작위 팀 버프").
+    /// 점령 완료 시 점령한 팀에 주는 보상.
     /// 경기 규칙(CaptureRuleData.RewardPool)에 데이터로 넣고, CaptureSystem 이 하나를 골라 지급한다.
     /// </summary>
     public abstract class CaptureReward

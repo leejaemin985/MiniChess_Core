@@ -46,7 +46,7 @@ namespace MiniChess.Core.Summons
             return summon;
         }
 
-        /// <summary>소환자가 죽으면 그 소환물도 함께 사라진다(사용자 확정). DeathSystem 이 호출한다.</summary>
+        /// <summary>소환자가 죽으면 그 소환물도 함께 사라진다. DeathSystem 이 호출한다.</summary>
         internal static void RemoveSummonsOf(GameState state, Unit owner)
         {
             foreach (Unit summon in GetLivingSummons(state, owner).ToList())

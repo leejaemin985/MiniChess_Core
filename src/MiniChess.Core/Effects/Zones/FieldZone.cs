@@ -7,7 +7,7 @@ namespace MiniChess.Core.Effects.Zones
 {
     /// <summary>
     /// 스킬 한 번으로 설치된 칸 효과 묶음(장판 구역, 덫 1개 등). 수명은 칸이 아니라 구역 단위로 센다.
-    /// 일부 칸이 다른 장판에 덮어써져도 남은 칸은 구역 수명을 따른다(명세 3.4 "남은 전체 장판 오브젝트의 수명 관리").
+    /// 일부 칸이 다른 장판에 덮어써져도 남은 칸은 구역 수명을 따른다.
     /// 수명은 설치한 쪽 소유자의 Turn End(EndDurationTick)마다 1 줄며, 설치한 턴의 종료는 세지 않는다.
     /// </summary>
     public class FieldZone

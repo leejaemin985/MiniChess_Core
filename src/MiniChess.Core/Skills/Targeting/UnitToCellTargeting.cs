@@ -17,7 +17,7 @@ namespace MiniChess.Core.Skills.Targeting
 
         public TargetFilter Filter { get; }
 
-        /// <summary>사거리(칸). [TBD 가능]</summary>
+        /// <summary>사거리(칸).</summary>
         public int? Range { get; }
 
         /// <summary>지정 유닛이 시전자에 의해 옮겨지는 이동 방식.</summary>

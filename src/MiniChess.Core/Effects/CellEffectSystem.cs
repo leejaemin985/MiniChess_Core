@@ -23,7 +23,7 @@ namespace MiniChess.Core.Effects
     /// 칸 효과의 설치/제거/턴 단계 처리.
     ///   - 레이어마다 칸당 1개. 같은 레이어에 새로 설치하면 기존 효과를 덮어쓴다(장판 위 장판 → 교체).
     ///   - 다른 레이어는 공존한다(장판 + 덫).
-    ///   - 점령 칸에는 덫/장애물 설치 불가, 장판은 허용(명세 3.5, 11.3).
+    ///   - 점령 칸에는 덫/장애물 설치 불가, 장판은 허용.
     /// </summary>
     public static class CellEffectSystem
     {
@@ -96,7 +96,6 @@ namespace MiniChess.Core.Effects
 
         /// <summary>
         /// 턴 단계 처리. 칸을 (y, x) 오름차순으로, 칸 안에서는 레이어 순으로 ICellTurnEffect 를 호출한다.
-        /// [정책] 같은 단계 안의 칸 처리 순서는 명세 TBD 에 대한 임시 결정이다.
         /// </summary>
         internal static void RunStep(TurnContext context)
         {

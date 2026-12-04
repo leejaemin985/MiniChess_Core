@@ -28,7 +28,7 @@ namespace MiniChess.Core.Data
         /// <summary>이동 AP 배율(기본 1). 이동 비용 = 칸 수 × 칸당 AP × 이 값.</summary>
         public int MoveCostMultiplier { get; set; } = 1;
 
-        /// <summary>액티브 스킬 슬롯 2개의 스킬 Id. 아직 정의하지 않은 슬롯은 null.</summary>
+        /// <summary>액티브 스킬 슬롯(SkillSlotCount 개)의 스킬 Id. 아직 정의하지 않은 슬롯은 null.</summary>
         public string[] SkillSlots { get; } = new string[SkillSlotCount];
 
         public const int SkillSlotCount = 2;

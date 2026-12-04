@@ -12,7 +12,7 @@ using MiniChess.Core.Statuses.Library;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 소형 중화기 화염 딜러 (명세 10).
+    /// 소형 중화기 화염 딜러.
     /// 스킬 1 화염지대, 스킬 2 압축열탄.
     /// </summary>
     public class FlamePiece : PieceModule
@@ -34,9 +34,9 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 화염지대: 설치 즉시 범위 안 적에게 피해를 주고 피해 장판 구역을 깐다(사용자 확정).
-        /// 장판 위 적에게는 그 적 소유자 Turn End 에 피해(사용자 확정: 턴 종료만, 화상 없음).
-        /// 다른 장판과 겹치면 교체되고, 점령 칸에도 설치할 수 있다(명세 10.2).
+        /// 화염지대: 설치 즉시 범위 안 적에게 피해를 주고 피해 장판 구역을 깐다.
+        /// 장판 위 적에게는 그 적 소유자 Turn End 에만 피해를 준다(화상 없음).
+        /// 다른 장판과 겹치면 교체되고, 점령 칸에도 설치할 수 있다.
         /// </summary>
         public static SkillDefinition FlameZone(FlameZoneTuning t)
         {
@@ -82,7 +82,7 @@ namespace MiniChess.Core.Characters.Pieces
         public CompressedShellTuning CompressedShell { get; } = new CompressedShellTuning();
     }
 
-    /// <summary>화염지대(명세 10.2).</summary>
+    /// <summary>화염지대.</summary>
     public class FlameZoneTuning
     {
         public int? ApCost { get; set; }
@@ -105,7 +105,7 @@ namespace MiniChess.Core.Characters.Pieces
         public int? MaxActive { get; set; }
     }
 
-    /// <summary>압축열탄(명세 10.3).</summary>
+    /// <summary>압축열탄.</summary>
     public class CompressedShellTuning
     {
         public int? ApCost { get; set; }

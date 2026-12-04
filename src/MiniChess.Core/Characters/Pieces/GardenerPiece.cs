@@ -11,7 +11,7 @@ using MiniChess.Core.Skills.Targeting;
 namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
-    /// 원예부 선배 수호자 (명세 6).
+    /// 원예부 선배 수호자.
     /// 스킬 1 회복 초원, 스킬 2 단일 보호막.
     /// </summary>
     public class GardenerPiece : PieceModule
@@ -34,7 +34,7 @@ namespace MiniChess.Core.Characters.Pieces
 
         /// <summary>
         /// 회복 초원: 고정 회복 장판. 장판 위 아군을 아군 팀의 턴 시작마다 회복. 자기 칸 중심 설치 허용.
-        /// 시전자당 동시 구역 수는 MaxActive 까지(사용자 확정: 1, 다른 장판과 같다).
+        /// 시전자당 동시 구역 수는 MaxActive 까지.
         /// </summary>
         public static SkillDefinition HealingMeadow(HealingMeadowTuning t)
         {
@@ -56,7 +56,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 단일 보호막: 아군 1명(자신 포함)에게 보호막을 준다(명세 6.3, 사용자 확정: 보호막안 채택, 자신 대상 허용).
+        /// 단일 보호막: 아군 1명(자신 포함)에게 보호막을 준다.
         /// 보호막 Id 는 스킬 Id 와 같다. 같은 대상에 다시 쓰면 중첩 없이 재충전되고, 소멸 기한은 없다.
         /// </summary>
         public static SkillDefinition SingleShield(SingleShieldTuning t)
@@ -75,7 +75,7 @@ namespace MiniChess.Core.Characters.Pieces
         public SingleShieldTuning SingleShield { get; } = new SingleShieldTuning();
     }
 
-    /// <summary>단일 보호막(명세 6.3).</summary>
+    /// <summary>단일 보호막.</summary>
     public class SingleShieldTuning
     {
         public int? ApCost { get; set; }
@@ -87,7 +87,7 @@ namespace MiniChess.Core.Characters.Pieces
         public int? Amount { get; set; }
     }
 
-    /// <summary>회복 초원(명세 6.2).</summary>
+    /// <summary>회복 초원.</summary>
     public class HealingMeadowTuning
     {
         public int? ApCost { get; set; }
@@ -95,7 +95,7 @@ namespace MiniChess.Core.Characters.Pieces
         /// <summary>장판 중심을 지정할 수 있는 거리.</summary>
         public int? Range { get; set; }
 
-        /// <summary>장판 범위. [설계안] 3×3.</summary>
+        /// <summary>장판 범위.</summary>
         public AreaTuning Area { get; } = new AreaTuning();
 
         /// <summary>아군 팀의 턴 시작마다 회복하는 양.</summary>

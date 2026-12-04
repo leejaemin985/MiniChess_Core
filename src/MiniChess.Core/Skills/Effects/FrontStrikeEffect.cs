@@ -12,7 +12,7 @@ namespace MiniChess.Core.Skills.Effects
     /// </summary>
     public class FrontStrikeEffect : SkillEffect
     {
-        /// <summary>전방 적에게 주는 피해. [TBD 가능]</summary>
+        /// <summary>전방 적에게 주는 피해.</summary>
         public int? Damage { get; }
 
         public FrontStrikeEffect(int? damage)

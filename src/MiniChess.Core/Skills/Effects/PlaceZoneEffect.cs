@@ -13,7 +13,7 @@ namespace MiniChess.Core.Skills.Effects
     /// </summary>
     public class PlaceZoneEffect : SkillEffect
     {
-        /// <summary>구역 수명(설치한 쪽 소유자의 턴 종료 횟수). [TBD 가능]</summary>
+        /// <summary>구역 수명(설치한 쪽 소유자의 턴 종료 횟수).</summary>
         public int? Lifetime { get; }
 
         /// <summary>구역과 칸으로 칸 효과를 만든다. 효과 수치가 TBD 면 null 로 둔다.</summary>

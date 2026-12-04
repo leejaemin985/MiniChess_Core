@@ -7,7 +7,7 @@ namespace MiniChess.Core.State
 {
     /// <summary>
     /// 유닛의 스탯. 기본값(Base) 참조 + 게임 중 변하는 값(현재 HP 등)을 함께 관리한다.
-    /// 외부에서는 Base 대신 이 클래스의 값을 읽는다(추후 버프/디버프가 여기서 반영됨).
+    /// 외부에서는 Base 대신 이 클래스의 값을 읽는다(능력치를 바꾸는 효과를 넣을 자리. 지금은 Base 값 그대로다).
     /// </summary>
     public class UnitStats
     {

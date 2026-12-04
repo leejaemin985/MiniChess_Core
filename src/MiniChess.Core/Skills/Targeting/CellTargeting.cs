@@ -19,7 +19,7 @@ namespace MiniChess.Core.Skills.Targeting
     /// <summary>사거리 안의 칸 하나를 지정한다(설치/소환/범위 중심 등). 기본적으로 시전자 칸은 제외한다.</summary>
     public class CellTargeting : SkillTargeting
     {
-        /// <summary>사거리(칸). [TBD 가능]</summary>
+        /// <summary>사거리(칸).</summary>
         public int? Range { get; }
 
         public RangeShape Shape { get; }

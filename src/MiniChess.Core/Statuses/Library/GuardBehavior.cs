@@ -88,7 +88,7 @@ namespace MiniChess.Core.Statuses.Library
             if (RangeCalculator.GetDistance(guardian.Position.Value, protectedUnit.Position.Value) > MaxDistance)
                 return currentAmount;
 
-            // [정책] 감소 후 0 이어도 대신 받은 것으로 처리한다(보호 대상은 0, 호위자에게도 0 피해 이벤트가 남아 호위 반응이 보인다).
+            // 감소 후 0 이어도 대신 받은 것으로 처리한다(보호 대상은 0, 호위자에게도 0 피해 이벤트가 남아 호위 반응이 보인다).
             int redirected = System.Math.Max(0, currentAmount - DamageReduction);
             DamageSystem.Apply(state, new DamageRequest(request.Source, guardian, redirected, DamageType.Redirected));
             return 0;
