@@ -8,7 +8,7 @@ namespace MiniChess.Core.Tests.Support
 {
     /// <summary>
     /// 테스트용 경기 구성 헬퍼. 맵 문자열과 유닛 배치를 직접 지정해 Battle 상태로 시작한다.
-    /// 규칙 수치는 v0.7 프로토타입 값(AP 6/4/4, 이동 1, 기본 공격 2)으로 고정한다.
+    /// 규칙(CreateRules)은 프리셋과 다른 테스트 고정값이며, 선공 보정, 토큰, 턴 제한, 피로도는 없다.
     /// </summary>
     public class TestGame
     {

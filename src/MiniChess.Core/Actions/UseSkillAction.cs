@@ -55,6 +55,8 @@ namespace MiniChess.Core.Actions
         /// <summary>
         /// 지정 대상과 무관하게 지금 이 스킬을 쓸 수 있는지(스킬 버튼 활성화 판단용).
         /// None 이어도 지정 가능한 칸이 하나도 없을 수 있다(SkillQueries.GetValidTargets 로 확인).
+        /// 공통 검사는 행동 종료, 같은 턴 재사용, 행동을 막는 상태(기절, 봉인)만 본다. 자신을 옮기는 스킬의 이동 제한(속박 등)은
+        /// 그 스킬의 사용 조건(CanMoveCondition)이나 이동 효과가 판단한다.
         /// </summary>
         public static SkillFailReason ValidateUsable(GameState state, Unit caster, string skillId)
         {

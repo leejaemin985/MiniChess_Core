@@ -6,7 +6,10 @@ using MiniChess.Core.State;
 
 namespace MiniChess.Core.Turns
 {
-    /// <summary>매 턴 종료에 양 팀의 보드 위 유닛(소환물 포함)과 장애물에게 같은 라운드의 피로도 피해를 준다.</summary>
+    /// <summary>
+    /// 매 턴 종료에 양 팀의 보드 위 유닛(소환물 포함)과 장애물에게 같은 라운드의 피로도 피해를 준다.
+    /// 피해량은 따로 저장하지 않고 전체 턴 번호로 계산하므로, 경기 복사(Fork)와 스냅샷 복원에 추가할 값이 없다.
+    /// </summary>
     public static class FatigueSystem
     {
         /// <summary>라운드 = (전체 턴 - 1) / 2 + 1. StartRound 부터 InitialDamage, 이후 라운드마다 DamageIncreasePerRound 씩 늘어난다. 시작 전이나 비활성이면 0.</summary>

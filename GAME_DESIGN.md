@@ -15,7 +15,6 @@
   - 대상 소유자: 상태이상이나 효과를 받은 유닛의 팀.
   - 사거리: 체비셰프 거리(정사각형, 대각선 포함). "인접" 은 대각선을 포함한 1칸이다.
   - 자발적 이동: 이동하는 유닛이 스스로 일으킨 이동. 외부 이동: 다른 유닛이 일으킨 이동(밀려남, 실 관문 등).
-- 구현 위치처럼 기획과 무관한 내용은 부록 B 에 임시로 모아 두었다.
 
 ## 1. 경기 구성
 
@@ -412,30 +411,3 @@
 | **시작 +4 (현재 값)** | **51.5%** | **51.2%** |
 | 매 턴 +1 | 56.2% | 55.0% |
 | 매 턴 +2 | 48.2% | 48.7% |
-
-## 부록 B. 구현 메모
-
-기획과 무관한 구현 내용이다. 3단계 주석 정리 때 해당 코드 주석으로 옮기고 여기서 지운다.
-
-- **코어 테스트 기본값**(`TestGame`): AP 6/4/4, 선공 보정 0, 토큰 없음, 턴 제한 없음.
-- **선공 보정 값**: `PrototypeTestPreset.CreateRules` 한 곳에만 둔다(코드 주석에 숫자를 적지 않는다). 온라인에 쓰려면 Core 푸시 → 서버 서브모듈 갱신 → 서버 배포가 필요하다(설정 지문이 바뀐다).
-- **피로도**: 설정은 `GameRuleData.Fatigue`. 누적량은 별도 상태 없이 전체 턴 번호로 계산하므로 Fork 와 스냅샷 복원에 추가 상태가 필요 없다. `DamageType.Fatigue` 이벤트와 규칙 변경은 프로토콜 v9 에서 반영했다.
-- **소환물 전멸 정책**(`SummonEliminationPolicy`): 비워 두면(`Undecided`, 기본값) 소환물만 남는 상황에서 `GameConfigException` 으로 중단한다. 프리셋은 `ExcludeSummons`.
-- **피해 가로채기**(`IDamageInterceptor`): Order 오름차순. 지금은 호위 상태가 걸릴 때 등록되는 `GuardInterceptor` 하나다. 보호막은 가로채기 뒤 `DamageSystem.Apply` 에서 처리한다.
-- **피해 종류**(`DamageType`): 직접 `Direct`, 지속 `DoT`, 장판·덫·포격 `Area`, 저주 표식 `MarkBonus`, 호위 전가 `Redirected`, 피로도 `Fatigue`.
-- **스킬 지정**: 지정 칸 목록(`UseSkillRequest.Targets`)이며, 몇 칸을 어떤 순서로 고르는지는 `SkillTargeting` 이 정한다. 지정 수가 바뀌는 스킬(연속 베기)은 `SkillTargeting.IsComplete` 로 완료를 판정한다(`ChainStrikeTargeting` + `ChainStrikeEffect`).
-- **자신을 옮기는 스킬의 상태 제한**: `CanMoveCondition` 이나 이동 효과에서 검사한다. `UseSkillAction.ValidateUsable` 은 행동 종료와 같은 턴 재사용만 본다.
-- **즉시 피해, 사슬 피해 유무**: 수치로 정하고 0 이면 없다(`SkillBuildUtil.AddOptionalDamage`).
-- **점령**: `CaptureRuleData.ActiveFromStart = false` 면 활성화 수단이 없어 점령이 일어나지 않는다. 진행도 초기화는 `CaptureSystem.OnOccupancyChanged`, 판정은 `TurnSystem.BeginTurn`. 점령 보상 보호막 Id 는 `CAPTURE_SHIELD`. 꺼 둔 화상 보상의 클래스 `BasicAttackStatusReward` 는 남겨 두었다.
-- **유닛 행동 기록**: `UnitTurnState`(기본 공격 사용, 사용한 스킬 Id)이며 스냅샷에 실린다. 같은 것을 다시 쓰면 `AlreadyUsedThisTurn`. 행동 종료 스킬은 `SkillDefinition.EndsCasterActions`.
-- **상태 쌓임**: 범위는 `StatusStackScope`(`PerSource` / `PerTarget`), 원인은 `StatusEffect.OriginId`(기본 공격 상태는 `BASIC_ATTACK`). 스냅샷과 상태 이벤트는 건 유닛과 원인을 함께 보낸다(프로토콜 v5 부터). 지속 공통 규칙은 `StatusLibrary.TargetDurationTick`.
-- **상태 Id**: 속박 `ROOT`, 이동 거리 제한 `DISTANCE_LIMIT`, 기절 `STUNNED`, 봉인 `SEALED`, 호위 `GUARD`, 저주 표식 `CURSE_MARK`, 화상 `BURN`, 중독 `POISON`. 단일 보호막의 보호막 Id 는 스킬 Id 와 같다.
-- **정화**: 기준은 `StatusEffect.SourceTeam`, 제거 사유는 `Removed`.
-- **상태이상 장판**: 공통 규칙은 `StatusField`(새 상태이상 장판은 이를 상속), 독 장판은 `PoisonField`.
-- **박격포 설치**: `Unit.IsInstalled`. 바뀔 때 `UnitInstallChangedEvent`, 스냅샷은 `UnitSnapshot.IsInstalled`. 실패 사유는 `MoveFailReason.Installed`, `AttackFailReason.Installed`. 설치 보호막 Id 는 `MORTAR_INSTALL_SHIELD`. 해체는 `ExtraSkillIds`. 예약 포격은 `GameState.ScheduledStrikes`.
-- **장애물**: 칸 효과 `Obstacle` 레이어, 수명과 동시 수는 `FieldZone` 규칙. 피해는 `Combat/ObstacleDamage`, 이벤트는 `ObstacleDamagedEvent`(기본 공격은 `ObstacleHitEvent` 뒤), 파괴 사유는 `CellEffectRemoveReason.Destroyed`. 지정 가능 여부는 `SkillDefinition` 이 효과 목록의 `SkillEffect.DamagesObstacles` 로 계산해 `SkillTargeting.TargetsObstacles` 를 켠다. 장애물을 치는 범위 피해는 `DamageEffect`(Enemy/Any). 스냅샷은 `CellEffectSnapshot.Hp` / `MaxHp`(프로토콜 v10). 배치를 막는 판정은 `Board.CanPlace`.
-- **이동 방식**: 실 관문은 `UnitToCellTargeting` + `WarpUnitEffect`(`MoveKind.Warp`), 연속 베기 착지도 `MoveKind.Warp`. 자리 교정은 `MoveKind.Knockback` 이고 예상 도착 칸은 `GameController.GetPushPreview`. 밀어내기는 `Movement/Knockback`, 속박의 외부 이동 정책은 `BlocksExternalMoves`.
-- **봉인 대상 제외**: `Unit.IsTargetable` 과 `TargetFilter` 에서 일괄 처리한다.
-- **숨김 규칙**: `GameVisibility` / `GameProjection` 한 곳에만 둔다. 덫 발동은 `CellEffectTriggeredEvent`, 해체는 `CellEffectRemoveReason.Disarmed`, 착탄은 `StrikeLandedEvent`.
-- **온라인 클라이언트**(사용자 확정, 스냅샷 복원 방식): 서버는 상태가 바뀔 때마다 팀 시점 스냅샷과 이벤트(`StateUpdateMessage`)를 보내고, 클라이언트는 `GameController.Restore` 로 경기를 다시 만들어 표시와 조회에만 쓴다. 복원한 경기에는 효과의 발동 동작과 이벤트 기록이 없으므로 명령은 서버에서만 실행한다.
-- **운영 상수**: `OnlineMatch.TurnTimeSeconds`, `OnlineMatch.SetupTimeSeconds`, `OnlineMatch.RandomPlacement`, `ProtocolInfo.ConnectionTimeoutSeconds`. 무효 처리는 `GameEndReason.Aborted`, 설정 지문은 `OnlineMatch.ConfigHash`, 종료 사유는 `GameEndedEvent.Reason`.
