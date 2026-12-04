@@ -51,6 +51,8 @@ namespace MiniChess.Core.Skills
         /// <summary>
         /// 지금 지정할 수 있는지(대상 유무, 사용 가능 여부)와 상관없이 첫 지정이 닿는 칸(사거리 미리보기용).
         /// 기본은 첫 지정 후보와 같고, 사거리로 지정하는 부품은 사거리 안의 벽 아닌 칸 전부를 돌려준다.
+        /// 사거리로 지정하는 부품은 자신에게 쓸 수 있는 스킬이어도 시전자 칸을 넣지 않는다(화면은 그 칸에 선택 표시를 그린다).
+        /// 시전자를 지정할 수 있는지는 GetCandidates 로 본다.
         /// </summary>
         public virtual IEnumerable<Position> GetReach(GameState state, Unit caster)
         {

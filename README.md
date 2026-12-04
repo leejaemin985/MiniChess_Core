@@ -15,7 +15,7 @@
 | `tests/MiniChess.Core.Tests/` | xUnit 테스트(net8.0). Unity 는 컴파일하지 않는다(asmdef 의 `MINICHESS_DOTNET_TESTS_ONLY`) |
 | `GAME_DESIGN.md` | 게임 규칙과 기획 결정(명세 이후 정하거나 바꾼 것, 확정/가정 표시, 수치 조정 기록). 규칙이나 프리셋 값을 바꾸면 같이 고친다 |
 | `MiniChessSpec_v0.7_KO.pdf` | 기획 명세 |
-| `MiniChess.Core.asmdef` | Unity 어셈블리 정의. Core 와 Protocol 을 한 어셈블리로 묶는다 |
+| `MiniChess.Core.asmdef` | Unity 어셈블리 정의. 이 폴더 아래 Core 를 묶는다. Protocol 은 `src/MiniChess.Protocol/MiniChess.Protocol.asmdef` 로 따로 묶이고 Core 를 참조한다 |
 | `Directory.Build.props` | 빌드 결과물을 `.artifacts/` 로 모은다(Unity 가 bin/obj 의 DLL 을 가져가지 않게) |
 
 테스트는 이 폴더에서 `dotnet test tests/MiniChess.Core.Tests` 로 돌린다. main 에 push 하거나 PR 을 올리면 GitHub Actions(`.github/workflows/ci.yml`)가 빌드와 테스트를 돌리며, 빌드 경고도 실패로 본다.
@@ -37,6 +37,7 @@
    - 위치 변경: `MovementResolver`(칸 효과, 토큰, 점령 갱신이 여기서 일어난다)
    - 상태이상 부여와 제거: `StatusSystem`
    - 칸 효과 설치와 제거: `CellEffectSystem`
+   - 예외: 소환자가 죽어 소환물이 사라질 때(`SummonSystem.RemoveSummonsOf`)는 피해 없이 체력을 0 으로 만들고 `DeathSystem` 으로 사망 처리한다. `UnitDamagedEvent` 없이 바로 `UnitDiedEvent` 가 기록되고, 보호막과 봉인을 무시한다.
 6. **복원한 경기(`GameController.Restore`)는 표시와 조회 전용이다.** 숨겨진 정보와 효과 동작이 없어서 명령을 실행하면 예외가 난다.
 
 ## 3. 폴더 지도 (`src/MiniChess.Core/`)
@@ -85,7 +86,7 @@
 
 ### 피해 (`DamageSystem.Apply`)
 체력 변화를 막는 상태(봉인)면 무효 → 가로채기(`IDamageInterceptor`, `Order` 순. 호위 등) → 보호막 흡수 → HP 감소 → `UnitDamagedEvent` → `DeathSystem.HandleIfDead` → 살아 있으면 상태이상에 `OnDamaged` 알림.
-여러 대상에게 한 번에 주는 피해는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다.
+양 팀 유닛을 함께 맞히는 피해(지금은 피로도뿐)는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다(양 팀 전멸은 무승부). 한쪽 팀만 맞는 피해(범위 스킬, 포격 착탄, 피해 장판)는 대상마다 `Apply` 하고, 경기가 끝나면 남은 대상은 건너뛴다. 양 팀을 함께 맞히는 피해를 새로 만들면 `ApplyBatch` 를 쓴다.
 
 ### 이동 (`MovementResolver.Resolve`)
 경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 유닛이 죽거나 경기가 끝나면 그 칸에서 멈춘다. 이동이 끝나면 점령 상태를 갱신한다(경기가 끝났으면 하지 않는다).
