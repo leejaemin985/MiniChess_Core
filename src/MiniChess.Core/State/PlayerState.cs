@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MiniChess.Core.Common;
-using MiniChess.Core.Data;
 using MiniChess.Core.Statuses;
 
 namespace MiniChess.Core.State
@@ -30,36 +29,8 @@ namespace MiniChess.Core.State
         /// <summary>이 팀의 기본 공격이 적중하면 대상에게 거는 상태(점령 보상 등으로 얻는 팀 버프).</summary>
         public IReadOnlyList<StatusDefinition> BasicAttackStatuses => _basicAttackStatuses;
 
-        /// <summary>
-        /// 유닛이 1개 이상 있고 살아 있는 유닛이 없으면 전멸. 소환물을 셀지는 경기 규칙의 정책을 따른다.
-        /// 정책이 Undecided 인데 소환물만 살아 남은 경우 판정할 수 없으므로 GameConfigException.
-        /// </summary>
-        public bool IsEliminated(SummonEliminationPolicy policy)
-        {
-            if (_units.Count == 0)
-                return false;
-
-            bool anyRegularAlive = AliveUnits.Any(unit => !unit.IsSummon);
-            bool anySummonAlive = AliveUnits.Any(unit => unit.IsSummon);
-
-            if (anyRegularAlive)
-                return false;
-            if (!anySummonAlive)
-                return true;
-
-            switch (policy)
-            {
-                case SummonEliminationPolicy.ExcludeSummons:
-                    return true;
-                case SummonEliminationPolicy.IncludeSummons:
-                    return false;
-                default:
-                    throw new GameConfigException(new[]
-                    {
-                        $"{Team}: 소환물만 남았으나 MatchRuleData.SummonElimination 정책이 정해지지 않음",
-                    });
-            }
-        }
+        /// <summary>유닛이 1개 이상 있고 살아 있는 유닛 중 소환물이 아닌 유닛이 없으면 전멸. 소환물만 남아도 전멸이다.</summary>
+        public bool IsEliminated => _units.Count > 0 && !AliveUnits.Any(unit => !unit.IsSummon);
 
         public PlayerState(Team team, ApPool ap)
         {

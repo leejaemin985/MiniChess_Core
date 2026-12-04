@@ -47,9 +47,8 @@ namespace MiniChess.Core.Combat
             if (state.Phase != GamePhase.Battle || state.DamageBatchDepth > 0)
                 return;
 
-            SummonEliminationPolicy policy = state.Rules.Match.SummonElimination;
-            bool player1Eliminated = state.GetPlayer(Team.Player1).IsEliminated(policy);
-            bool player2Eliminated = state.GetPlayer(Team.Player2).IsEliminated(policy);
+            bool player1Eliminated = state.GetPlayer(Team.Player1).IsEliminated;
+            bool player2Eliminated = state.GetPlayer(Team.Player2).IsEliminated;
 
             if (!player1Eliminated && !player2Eliminated)
                 return;

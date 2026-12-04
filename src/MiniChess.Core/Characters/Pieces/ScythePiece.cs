@@ -72,7 +72,7 @@ namespace MiniChess.Core.Characters.Pieces
         /// 본체당 1개(살아 있으면 재소환 불가). 소환한 턴에도 본체는 계속 행동할 수 있고,
         /// 분신은 그 턴부터 이동(AP 를 쓰지 않음)과 기본 공격(팀 AP)을 할 수 있다.
         /// 분신의 기본 공격은 피해 0 이며 적중 시 저주 표식을 건다. 본체가 죽으면 분신도 사라진다.
-        /// 분신은 점령을 진행하지 못한다. 전멸 판정에 넣을지는 MatchRuleData.SummonElimination 을 따른다.
+        /// 분신은 점령을 진행하지 못하고 전멸 판정에서도 빠진다(분신만 남아도 전멸).
         /// </summary>
         public static SkillDefinition ShadowClone(ShadowCloneTuning t)
         {

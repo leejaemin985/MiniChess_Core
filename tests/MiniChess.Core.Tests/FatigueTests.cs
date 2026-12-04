@@ -21,11 +21,7 @@ namespace MiniChess.Core.Tests
     public class FatigueTests
     {
         private static TestGame Game(int hp1 = 100, int hp2 = 100) => new TestGame()
-            .WithRules(rules =>
-            {
-                rules.Fatigue = new FatigueRuleData();
-                rules.Match.SummonElimination = SummonEliminationPolicy.ExcludeSummons;
-            })
+            .WithRules(rules => rules.Fatigue = new FatigueRuleData())
             .Place(Team.Player1, 0, 0, TestGame.Stats(hp: hp1))
             .Place(Team.Player2, 6, 6, TestGame.Stats(hp: hp2));
 

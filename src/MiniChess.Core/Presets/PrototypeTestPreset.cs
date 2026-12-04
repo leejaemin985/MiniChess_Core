@@ -42,7 +42,6 @@ namespace MiniChess.Core.Presets
                 {
                     UnitsPerTeam = 4,
                     FirstTeam = Team.Player1,
-                    SummonElimination = SummonEliminationPolicy.ExcludeSummons,
                     // 전체 턴 번호 기준.
                     MaxTurns = 200,
                 },

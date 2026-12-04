@@ -95,47 +95,22 @@ namespace MiniChess.Core.Tests
 
         #endregion
 
-        #region Summon elimination policy
+        #region Summon elimination
 
-        private static (GameState State, Unit[] Units) SummonOnlyLeftAfterAttack(SummonEliminationPolicy policy)
+        // 소환물은 전멸 판정에서 빠지므로, 마지막 일반 유닛이 죽으면 소환물이 남아도 전멸이다
+        [Fact]
+        public void SummonOnlyLeft_EndsGame()
         {
             var (state, u) = new TestGame()
-                .WithRules(r => r.Match.SummonElimination = policy)
                 .Place(Team.Player1, 0, 0, TestGame.Stats(attack: 5))
                 .Place(Team.Player2, 0, 1, TestGame.Stats(hp: 5))
                 .Place(Team.Player2, 6, 6)
                 .Start();
             u[2].IsSummon = true;
-            return (state, u);
-        }
-
-        // 소환물만 남았을 때의 전멸 정책을 정하지 않은 설정(Undecided)이면 승패를 임의로 내지 않고 설정 오류를 낸다
-        [Fact]
-        public void SummonOnlyLeft_WithUndecidedPolicy_RaisesConfigError()
-        {
-            var (state, u) = SummonOnlyLeftAfterAttack(SummonEliminationPolicy.Undecided);
-
-            Assert.Throws<GameConfigException>(() => new AttackAction(u[0], u[1]).Execute(state));
-        }
-
-        [Fact]
-        public void SummonOnlyLeft_WithExcludePolicy_EndsGame()
-        {
-            var (state, u) = SummonOnlyLeftAfterAttack(SummonEliminationPolicy.ExcludeSummons);
 
             new AttackAction(u[0], u[1]).Execute(state);
 
             Assert.Equal(Team.Player1, state.Winner);
-        }
-
-        [Fact]
-        public void SummonOnlyLeft_WithIncludePolicy_ContinuesGame()
-        {
-            var (state, u) = SummonOnlyLeftAfterAttack(SummonEliminationPolicy.IncludeSummons);
-
-            new AttackAction(u[0], u[1]).Execute(state);
-
-            Assert.False(state.IsGameOver);
         }
 
         #endregion
