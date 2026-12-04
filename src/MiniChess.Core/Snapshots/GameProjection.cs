@@ -17,7 +17,7 @@ namespace MiniChess.Core.Snapshots
     ///   - 상대 예약 포격: 조준 칸을 숨긴다. 착탄할 때만 알린다(착탄 이벤트).
     ///   - 상대가 그 스킬을 썼다는 사실(시전자, 스킬 Id)은 알린다. 지정 칸과 범위만 비운다.
     ///   - 배치 단계에서 상대 배치(유닛과 위치)를 숨긴다. 상대가 확정했다는 사실(HasPlaced, 빈 배치 이벤트)은 알리고,
-    ///     두 팀이 모두 확정해 전투가 시작되면 공개한다.
+    ///     두 팀이 모두 확정해 전투가 시작되면 공개한다. 전투 전에 끝난 경기(연결 끊김, 무효)는 끝까지 숨긴다.
     /// 그 밖의 정보는 숨기지 않는다.
     /// </summary>
     internal static class GameProjection
@@ -25,7 +25,7 @@ namespace MiniChess.Core.Snapshots
         public static GameSnapshot Snapshot(GameState state, Team viewer)
         {
             GameSnapshot full = SnapshotBuilder.Game(state, viewer);
-            bool hidePlacement = state.Phase == GamePhase.Setup;
+            bool hidePlacement = BeforeBattle(state);
 
             return new GameSnapshot(
                 full.Viewer, full.Phase, full.CurrentTeam, full.TurnNumber, full.Winner, full.EndReason, full.LastEventSequence,
@@ -52,13 +52,19 @@ namespace MiniChess.Core.Snapshots
                     gameEvent = WithoutTargets(used);
 
                 // 상대 배치는 전투가 시작될 때까지 숨긴다(이 묶음에서 전투가 시작되었으면 그대로 공개).
-                if (gameEvent is UnitsPlacedEvent placed && placed.Team != viewer && state.Phase == GamePhase.Setup)
+                if (gameEvent is UnitsPlacedEvent placed && placed.Team != viewer && BeforeBattle(state))
                     gameEvent = new UnitsPlacedEvent(placed.Team, Array.Empty<UnitSnapshot>()) { Sequence = placed.Sequence };
 
                 visible.Add(gameEvent);
             }
 
             return visible;
+        }
+
+        /// <summary>전투가 아직 시작되지 않았는지. 전투가 시작되면 TurnNumber 가 1 이 되므로, 배치 중에 끝난 경기도 여기에 든다.</summary>
+        private static bool BeforeBattle(GameState state)
+        {
+            return state.TurnNumber == 0;
         }
 
         /// <summary>viewer 에게 숨기는 칸 효과인지(규칙은 GameVisibility).</summary>

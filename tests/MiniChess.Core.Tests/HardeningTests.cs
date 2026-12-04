@@ -156,6 +156,21 @@ namespace MiniChess.Core.Tests
             Assert.Equal(4, game.GetVisibleEvents(Team.Player1, second.Events).OfType<UnitsPlacedEvent>().Single().Units.Count);
         }
 
+        // 배치 중에 경기가 끝나면(연결 끊김) 전투가 시작되지 않았으므로 상대 배치는 끝까지 숨긴다.
+        [Fact]
+        public void OpponentPlacement_StaysHidden_WhenTheMatchEndsDuringSetup()
+        {
+            GameController game = NewGame();
+            game.PlaceUnits(new PlaceUnitsRequest(Team.Player1, Row(1)));
+
+            game.EndByDisconnect(Team.Player2);
+
+            Assert.Equal(GamePhase.Ended, game.State.Phase);
+            Assert.Empty(game.GetSnapshot(Team.Player2).Units);
+            Assert.Empty(game.GetVisibleEvents(Team.Player2, game.State.Events.All).OfType<UnitsPlacedEvent>().Single().Units);
+            Assert.Equal(4, game.GetSnapshot(Team.Player1).Units.Count);
+        }
+
         #endregion
 
         #region Abort and read-only restore
