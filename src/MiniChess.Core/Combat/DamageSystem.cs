@@ -85,7 +85,7 @@ namespace MiniChess.Core.Combat
 
         /// <summary>
         /// 보호막을 부여한다. 같은 Id 의 보호막이 있으면 중첩하지 않고 새 양으로 재충전한다.
-        /// 보드 위에 살아 있는 대상만 처리한다.
+        /// 보드 위에 살아 있는 대상만 처리하고, 체력 변화를 막는 상태(봉인)면 피해, 회복과 같이 받지 않는다.
         /// </summary>
         /// <param name="source">보호막을 준 유닛. 유닛이 아닌 출처면 null.</param>
         internal static void AddShield(GameState state, Unit target, string shieldId, int amount, Unit source)
@@ -93,7 +93,7 @@ namespace MiniChess.Core.Combat
             if (state == null) throw new ArgumentNullException(nameof(state));
             if (target == null) throw new ArgumentNullException(nameof(target));
 
-            if (!target.IsOnBoard || amount <= 0)
+            if (!target.IsOnBoard || amount <= 0 || StatusSystem.BlocksHpChange(state, target))
                 return;
 
             ShieldInstance shield = target.Stats.SetShield(shieldId, amount, source);

@@ -8,7 +8,7 @@ namespace MiniChess.Protocol
     public static class ProtocolInfo
     {
         /// <summary>메시지 형식과 규칙 코드의 버전. 메시지/이벤트/스냅샷의 모양이나 ConfigHash 에 잡히지 않는 규칙 코드가 바뀌면 올린다.</summary>
-        public const int Version = 11;
+        public const int Version = 12;
 
         /// <summary>클라이언트가 PingMessage 를 보내는 간격(초).</summary>
         public const int PingIntervalSeconds = 10;

@@ -264,6 +264,40 @@ namespace MiniChess.Core.Tests
             Assert.Equal(3, clone.Stats.Shield);
         }
 
+        // 점령 팀 턴 시작에 봉인 중인 유닛은 점령 보호막을 받지 않는다(첫 지급과 재생 모두).
+        // 봉인은 그 유닛 소유자의 턴 종료에 풀리고 이는 다음 턴 시작보다 먼저라, 풀린 뒤 첫 점령 팀 턴 시작부터 다시 받는다
+        [Fact]
+        public void ShieldReward_SkipsUnitsSealedAtTurnStart_UntilTheSealEnds()
+        {
+            var (state, u) = new TestGame()
+                .WithMap(CaptureMap)
+                .WithRules(r => r.Capture.RewardPool = new() { new ShieldReward(3, regenerate: true) })
+                .Place(Team.Player1, 3, 2)
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 4, 4)
+                .Start();
+            new MoveAction(u[0], Tile).Execute(state);
+            PassRound(state); // 진행도 1
+            StatusSystem.Apply(state, StatusLibrary.Sealed(), u[1], u[0]); // 내 턴에 아군 봉인: 다음 내 턴 종료에 풀림
+
+            PassRound(state); // 점령 완료. 봉인된 u[1] 은 첫 지급을 받지 않는다
+            Assert.Equal(Team.Player1, state.Capture.CapturedBy);
+            Assert.Equal(3, u[0].Stats.Shield);
+            Assert.Equal(0, u[1].Stats.Shield);
+
+            PassRound(state); // 내 턴 종료에 봉인이 풀리고, 다음 내 턴 시작의 재생으로 받는다
+            Assert.Empty(u[1].Statuses);
+            Assert.Equal(3, u[1].Stats.Shield);
+
+            Combat.DamageSystem.Apply(state, new Combat.DamageRequest(null, u[1], 2, Combat.DamageType.Direct));
+            StatusSystem.Apply(state, StatusLibrary.Sealed(), u[1], u[0]);
+            PassRound(state); // 봉인 중: 재생하지 않는다
+            Assert.Equal(1, u[1].Stats.Shield);
+
+            PassRound(state); // 풀린 뒤: 다시 채운다
+            Assert.Equal(3, u[1].Stats.Shield);
+        }
+
         // 점령 판정은 시작 단계의 마지막이다. 시작 효과로 점령 칸의 유닛이 죽으면 세지 않는다
         [Fact]
         public void UnitKilledByTurnStartEffect_IsNotCounted()

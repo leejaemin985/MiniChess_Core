@@ -6,7 +6,7 @@ using MiniChess.Core.State;
 namespace MiniChess.Core.Capture
 {
     /// <summary>
-    /// 점령 시점에 보드 위에 살아 있는 아군 유닛 모두에게 보호막을 준다. 보호막은 소모될 때까지 유지된다.
+    /// 점령 시점에 보드 위에 살아 있는 아군 유닛 모두에게 보호막을 준다(봉인 중인 유닛은 AddShield 가 건너뛴다). 보호막은 소모될 때까지 유지된다.
     /// 재생(Regenerates)이면 이후 점령한 팀의 턴 시작마다 그때 보드 위에 살아 있는 아군의 이 보호막을 다시 Amount 로 채운다(쌓이지 않음).
     /// </summary>
     public class ShieldReward : CaptureReward
