@@ -95,6 +95,7 @@
 - **종료**(`EndTurn`): 토큰 소멸 → `EndHeal` → `EndDamageOverTime` → `EndAreaEffects` → 피로도(`FatigueSystem`) → `EndDurationTick` → `TurnEndedEvent` → 최대 턴이면 판정으로 종료, 아니면 상대 턴 시작
 - **시작**(`BeginTurn`): `TurnStartedEvent` → AP 회복(그 팀의 첫 턴 제외) → 유닛 턴 상태 초기화 → `StartPositiveEffects` → `StartRestrictionCheck` → `StartScheduledEffects` → 토큰 생성 → 점령 판정
 - 단계마다 상태이상(`StatusSystem.RunStep`) → 칸 효과(`CellEffectSystem.RunStep`) → 예약 포격(`ScheduledStrikeSystem.RunStep`) 순으로 부른다. 처리 중 경기가 끝나면 남은 단계는 건너뛴다.
+- 이 순서는 `TurnOrderTests` 가 고정한다. 순서를 바꾸면 이 테스트와 GAME_DESIGN 2장을 같이 고친다.
 
 ### 온라인 (`MiniChess.Protocol`)
 - **서버**: `OnlineMatch.Create(seed)` 로 경기를 만든다. 받은 명령 메시지를 `CommandExecutor` 로 실행하고, 팀마다 `GetSnapshot` 스냅샷과 `GetVisibleEvents` 로 거른 이벤트를 `StateUpdateMessage` 로 보낸다.
