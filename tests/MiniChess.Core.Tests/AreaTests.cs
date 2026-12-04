@@ -85,17 +85,17 @@ namespace MiniChess.Core.Tests
         }
 
         [Theory]
-        [InlineData(AreaRotation.R0, new[] { 2, 4, 3, 4, 4, 4, 5, 4 })]     // 그린 그대로: 가로, 오른쪽으로 2칸
-        [InlineData(AreaRotation.R90, new[] { 3, 5, 3, 4, 3, 3, 3, 2 })]    // 시계 90: 세로, 아래로 2칸
-        [InlineData(AreaRotation.R180, new[] { 4, 4, 3, 4, 2, 4, 1, 4 })]   // 가로, 왼쪽으로 2칸
-        [InlineData(AreaRotation.R270, new[] { 3, 3, 3, 4, 3, 5, 3, 6 })]   // 세로, 위로 2칸
+        [InlineData(AreaRotation.R0, new[] { 3, 4, 4, 4, 5, 4, 6, 4 })]     // 그린 그대로: 가로, 오른쪽으로 2칸
+        [InlineData(AreaRotation.R90, new[] { 4, 5, 4, 4, 4, 3, 4, 2 })]    // 시계 90: 세로, 아래로 2칸
+        [InlineData(AreaRotation.R180, new[] { 5, 4, 4, 4, 3, 4, 2, 4 })]   // 가로, 왼쪽으로 2칸
+        [InlineData(AreaRotation.R270, new[] { 4, 3, 4, 4, 4, 5, 4, 6 })]   // 세로, 위로 2칸
         public void TargetAnchor_Rotate_TurnsClockwiseAroundSelectedCell_RegardlessOfCasterDirection(AreaRotation rotation, int[] expected)
         {
             var (state, caster) = Setup();
             var area = new PatternArea(AreaShape.Parse(new[] { "#@##" }), AreaAnchor.Target);
 
-            // 시전자 (3,3) 기준 대각선 칸도 기준점이 될 수 있다
-            IReadOnlyList<Position> cells = area.GetCells(state, caster, new Position(3, 4), rotation);
+            // 기준점 (4,4) 는 시전자 (3,3) 의 대각선 칸이다
+            IReadOnlyList<Position> cells = area.GetCells(state, caster, new Position(4, 4), rotation);
 
             var expectedCells = Enumerable.Range(0, expected.Length / 2).Select(i => new Position(expected[i * 2], expected[i * 2 + 1]));
             Assert.Equal(expectedCells.ToHashSet(), cells.ToHashSet());

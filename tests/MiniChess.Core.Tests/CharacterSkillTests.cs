@@ -1134,19 +1134,20 @@ namespace MiniChess.Core.Tests
             Assert.True(result.Events.OfType<UnitMovedEvent>().Single().IsVoluntary);
         }
 
-        // 경로 없이 옮기므로 사이의 벽/유닛을 넘는다
+        // 경로 없이 옮기므로 사이의 벽/유닛을 넘는다: (0,0) → (3,0), 사이에 벽 (1,0) 과 적 (2,0)
         [Fact]
         public void Warp_JumpsOverWallsAndUnits()
         {
             var (state, u) = Game()
-                .WithMap(".#.....", ".......", ".......", ".......", ".......", ".......", ".......")
+                .WithMap(".......", ".......", ".......", ".......", ".......", ".......", ".#.....")
                 .Place(Team.Player1, 0, 0, With(SeamstressPiece.WarpId))
-                .Place(Team.Player2, 2, 1)
+                .Place(Team.Player2, 2, 0)
                 .Start();
+            Assert.True(state.Board.GetCell(new Position(1, 0)).IsWall);
 
-            Warp(u[0], (0, 0), (2, 0)).Execute(state);
+            Warp(u[0], (0, 0), (3, 0)).Execute(state);
 
-            Assert.Equal(new Position(2, 0), u[0].Position);
+            Assert.Equal(new Position(3, 0), u[0].Position);
         }
 
         [Fact]
