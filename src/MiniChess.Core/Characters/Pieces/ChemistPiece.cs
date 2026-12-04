@@ -84,7 +84,8 @@ namespace MiniChess.Core.Characters.Pieces
                 new SkillCondition[]
                 {
                     new MaxActiveZonesCondition(PoisonGasId, t.MaxActive),
-                });
+                },
+                requiredTuning: SkillBuildUtil.Require((nameof(t.PoisonDamage), t.PoisonDamage)));
         }
     }
 

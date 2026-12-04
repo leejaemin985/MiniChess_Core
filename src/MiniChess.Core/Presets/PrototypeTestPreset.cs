@@ -135,6 +135,7 @@ namespace MiniChess.Core.Presets
             t.Root.BlocksExternalMoves = false;
 
             t.Warrior.Smash.ApCost = 3;
+            t.Warrior.Smash.Range = 1;
             t.Warrior.Smash.Damage = 5;
 
             t.Warrior.Dash.ApCost = 3;
@@ -192,6 +193,7 @@ namespace MiniChess.Core.Presets
             t.ChainGuard.ChainBind.ApCost = 3;
             t.ChainGuard.ChainBind.Range = 2;
             t.ChainGuard.ChainBind.Damage = 0;
+            t.ChainGuard.ChainBind.RootTurns = 1;
 
             t.Gardener.HealingMeadow.ApCost = 4;
             t.Gardener.HealingMeadow.Range = 2;
@@ -236,6 +238,7 @@ namespace MiniChess.Core.Presets
             t.Scythe.Slash.Damage = 3;
 
             t.Scythe.ShadowClone.ApCost = 3;
+            t.Scythe.ShadowClone.Range = 1;
             t.Scythe.ShadowClone.CloneHp = 4;
             t.Scythe.ShadowClone.CloneAttackRange = 1;
             t.Scythe.ShadowClone.MarkBonusDamage = 2;
@@ -257,6 +260,7 @@ namespace MiniChess.Core.Presets
             t.Assassin.ChainSlash.ApCost = 4;
             t.Assassin.ChainSlash.Range = 3;
             t.Assassin.ChainSlash.ChainRange = 2;
+            t.Assassin.ChainSlash.MaxTargets = 2;
             t.Assassin.ChainSlash.SingleDamage = 5;
             t.Assassin.ChainSlash.MultiDamage = 3;
 

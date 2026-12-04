@@ -32,11 +32,10 @@ namespace MiniChess.Core.Controller
         }
 
         /// <summary>경기를 만든다. 유닛 없이 배치(Setup) 단계에서 시작한다.</summary>
+        /// <exception cref="GameConfigException">규칙의 필수 묶음(GameRuleData.GetMissingFields)이 비어 있음.</exception>
         public static GameController Create(GameConfig config)
         {
-            if (config == null) throw new ArgumentNullException(nameof(config));
-            if (config.Rules == null) throw new ArgumentException("Rules 가 없음", nameof(config));
-            if (config.Map == null) throw new ArgumentException("Map 이 없음", nameof(config));
+            CheckConfig(config);
 
             var characters = new CharacterCatalog(config.Characters ?? Array.Empty<CharacterDefinition>());
             long seed = config.Seed ?? GameRandom.NewSeed();
@@ -52,11 +51,20 @@ namespace MiniChess.Core.Controller
         /// </summary>
         public static GameController Restore(GameConfig config, GameSnapshot snapshot)
         {
+            CheckConfig(config);
+
+            return new GameController(SnapshotRestorer.Restore(config, snapshot)) { IsReadOnly = true };
+        }
+
+        private static void CheckConfig(GameConfig config)
+        {
             if (config == null) throw new ArgumentNullException(nameof(config));
             if (config.Rules == null) throw new ArgumentException("Rules 가 없음", nameof(config));
             if (config.Map == null) throw new ArgumentException("Map 이 없음", nameof(config));
 
-            return new GameController(SnapshotRestorer.Restore(config, snapshot)) { IsReadOnly = true };
+            List<string> missing = config.Rules.GetMissingFields();
+            if (missing.Count > 0)
+                throw new GameConfigException(missing.Select(field => $"{field} 미설정").ToList());
         }
 
         /// <summary>

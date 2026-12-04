@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using MiniChess.Core.Actions;
 using MiniChess.Core.Capture;
 using MiniChess.Core.Characters;
@@ -66,6 +68,65 @@ namespace MiniChess.Core.Tests
             Assert.Contains("CHEMIST_ROOT_TRAP.ApCost 미설정", trap);
             Assert.Contains("CHEMIST_ROOT_TRAP.SingleUse 미설정", trap);
             Assert.Contains("CHEMIST_ROOT_TRAP.Root.BlocksExternalMoves 미설정", trap);
+        }
+
+        // 수치 항목 하나를 비우거나 음수로 두면 그 값을 쓰는 스킬이 설정 오류로 막혀야 한다. 막히지 않는 항목은
+        // 검사 없이 실행 중에 읽혀(Piece 의 람다 등) 경기 도중 예외를 내거나, 아무 스킬도 쓰지 않는 항목이다.
+        [Fact]
+        public void EveryTuningValue_WhenEmptyOrNegative_BlocksTheSkillThatUsesIt()
+        {
+            int usable = PresetSkills().Length;
+            var unblocked = new List<string>();
+
+            foreach ((string path, Action<SkillTuning, object> set, Type type) in TuningValues(typeof(SkillTuning), "", tuning => tuning))
+            {
+                var badValues = new List<object> { null };
+                if (type == typeof(int?))
+                    badValues.Add(-1);
+
+                foreach (object bad in badValues)
+                {
+                    SkillTuning tuning = PrototypeTestPreset.CreateSkillTuning();
+                    set(tuning, bad);
+                    if (UsableSkillCount(tuning) == usable)
+                        unblocked.Add($"{path} = {bad ?? "null"}");
+                }
+            }
+
+            Assert.True(unblocked.Count == 0, "막히지 않는 값:\n" + string.Join("\n", unblocked));
+        }
+
+        /// <summary>쓸 수 있는 스킬 수. 스킬을 만들 때 값 검사(ArgumentException)에 걸리면 경기 전에 막히므로 0 으로 본다.</summary>
+        private static int UsableSkillCount(SkillTuning tuning)
+        {
+            try
+            {
+                return PieceModules.CreateSkillCatalog(tuning).All.Count(s => s.IsConfigured);
+            }
+            catch (ArgumentException)
+            {
+                return 0;
+            }
+        }
+
+        /// <summary>type 아래의 설정할 수 있는 값(경로, 값을 넣는 방법, 형식). 값이 아닌 하위 묶음(get 만 있는 속성)은 따라 들어간다.</summary>
+        private static IEnumerable<(string Path, Action<SkillTuning, object> Set, Type Type)> TuningValues(
+            Type type, string path, Func<SkillTuning, object> owner)
+        {
+            foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                string at = path + "." + property.Name;
+                if (property.CanWrite)
+                {
+                    if (!property.PropertyType.IsValueType || Nullable.GetUnderlyingType(property.PropertyType) != null)
+                        yield return (at, (tuning, value) => property.SetValue(owner(tuning), value), property.PropertyType);
+                }
+                else if (property.PropertyType.Namespace?.StartsWith("MiniChess.Core") == true)
+                {
+                    foreach (var inner in TuningValues(property.PropertyType, at, tuning => property.GetValue(owner(tuning))))
+                        yield return inner;
+                }
+            }
         }
 
         [Fact]

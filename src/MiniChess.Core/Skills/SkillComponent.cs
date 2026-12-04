@@ -11,11 +11,16 @@ namespace MiniChess.Core.Skills
         /// <summary>비어 있는 필수 설정을 issues 에 추가한다. path 는 보고용 위치(예: "WARRIOR_SMASH.Effects[0]").</summary>
         public virtual void CollectConfigIssues(string path, List<string> issues) { }
 
-        /// <summary>value 가 null 이면 "{path}.{field} 미설정" 을 issues 에 추가한다. 설정 누락 보고 형식의 단일 출처.</summary>
+        /// <summary>
+        /// value 가 null 이면 "{path}.{field} 미설정", 음수면 "{path}.{field} 음수" 를 issues 에 추가한다. 설정 오류 보고 형식의 단일 출처.
+        /// 스킬 수치는 모두 0 이상이다(0 은 "없음"). 음수를 그대로 두면 검사를 통과한 뒤 실행 도중에 예외가 난다.
+        /// </summary>
         internal static void Require(object value, string path, string field, List<string> issues)
         {
             if (value == null)
                 issues.Add($"{path}.{field} 미설정");
+            else if (value is int number && number < 0)
+                issues.Add($"{path}.{field} 음수({number})");
         }
     }
 }

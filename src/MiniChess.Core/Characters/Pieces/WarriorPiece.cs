@@ -30,14 +30,13 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 강타: 인접한 적에게 높은 피해를 주는 단일 공격. 부가 효과 없음.
-        /// "인접"은 사거리 1(체비셰프, 대각선 포함).
+        /// 강타: 사거리 안(대각선 포함)의 적 한 명에게 높은 피해를 주는 단일 공격. 부가 효과 없음.
         /// </summary>
         public static SkillDefinition Smash(SmashTuning t)
         {
             return new SkillDefinition(
                 SmashId, "강타", t.ApCost,
-                new UnitTargeting(TargetFilter.Enemy, 1),
+                new UnitTargeting(TargetFilter.Enemy, t.Range),
                 PatternArea.SingleCell,
                 new SkillEffect[] { new DamageEffect(t.Damage) });
         }
@@ -71,6 +70,10 @@ namespace MiniChess.Core.Characters.Pieces
     public class SmashTuning
     {
         public int? ApCost { get; set; }
+
+        /// <summary>대상을 고를 수 있는 거리(대각선 포함). 1 이면 인접.</summary>
+        public int? Range { get; set; }
+
         public int? Damage { get; set; }
     }
 

@@ -55,6 +55,25 @@ namespace MiniChess.Core.Tests
             Assert.Contains("캐릭터 Id 'NOPE' 없음", ex.Issues);
         }
 
+        // 규칙의 필수 묶음이 비면 경기 도중 NullReferenceException 대신 만들 때 설정 오류로 알린다.
+        [Fact]
+        public void Create_WithMissingRuleSections_ThrowsConfigErrorListingThem()
+        {
+            GameRuleData rules = PrototypeTestPreset.CreateRules();
+            rules.Ap = null;
+            rules.Match = null;
+
+            var ex = Assert.Throws<GameConfigException>(() => GameController.Create(new GameConfig
+            {
+                Rules = rules,
+                Map = PrototypeTestPreset.CreateTestMap(),
+                Characters = PrototypeTestPreset.CreateCharacters(),
+                Skills = PrototypeTestPreset.CreateSkills(),
+            }));
+
+            Assert.Equal(new[] { "Rules.Ap 미설정", "Rules.Match 미설정" }, ex.Issues);
+        }
+
         [Fact]
         public void QuickBattle_WithPerTeamLineups_SpawnsEachTeamsOwnCharacters()
         {

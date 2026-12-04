@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MiniChess.Core.Common;
 using MiniChess.Core.Skills;
 
@@ -19,6 +20,16 @@ namespace MiniChess.Core.Data
 
         /// <summary>개발용 테스트 규칙. null 이면 꺼짐(일반 규칙).</summary>
         public TestRuleData Test { get; set; }
+
+        /// <summary>비어 있는 필수 묶음 목록(AP, 행동 비용, 경기). 나머지 묶음은 null 이면 그 규칙이 꺼진다.</summary>
+        public List<string> GetMissingFields()
+        {
+            var missing = new List<string>();
+            if (Ap == null) missing.Add($"Rules.{nameof(Ap)}");
+            if (ActionCost == null) missing.Add($"Rules.{nameof(ActionCost)}");
+            if (Match == null) missing.Add($"Rules.{nameof(Match)}");
+            return missing;
+        }
 
         /// <summary>team 의 행동이 AP 를 쓰지 않는지(테스트 규칙).</summary>
         public bool IsApFree(Team team)

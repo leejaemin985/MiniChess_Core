@@ -22,12 +22,12 @@ namespace MiniChess.Core.Skills.Targeting
         public int? ChainRange { get; }
 
         /// <summary>최대 대상 수.</summary>
-        public int MaxTargets { get; }
+        public int? MaxTargets { get; }
 
         /// <summary>대상 최대 수 + 착지 칸.</summary>
-        public override int TargetCount => MaxTargets + 1;
+        public override int TargetCount => (MaxTargets ?? 0) + 1;
 
-        public ChainStrikeTargeting(int? range, int? chainRange, int maxTargets)
+        public ChainStrikeTargeting(int? range, int? chainRange, int? maxTargets)
         {
             Range = range;
             ChainRange = chainRange;
@@ -38,6 +38,7 @@ namespace MiniChess.Core.Skills.Targeting
         {
             Require(Range, path, nameof(Range), issues);
             Require(ChainRange, path, nameof(ChainRange), issues);
+            Require(MaxTargets, path, nameof(MaxTargets), issues);
         }
 
         public override IEnumerable<Position> GetReach(GameState state, Unit caster)
@@ -63,7 +64,7 @@ namespace MiniChess.Core.Skills.Targeting
 
             Position last = chosen[chosen.Count - 1];
             IEnumerable<Position> landings = LandingCells(state, caster, last);
-            if (chosen.Count >= MaxTargets)
+            if (chosen.Count >= MaxTargets.Value)
                 return landings;
 
             IEnumerable<Position> nextEnemies = EnemiesAround(state, caster, last, ChainRange.Value, chosen)
@@ -92,7 +93,7 @@ namespace MiniChess.Core.Skills.Targeting
             Position last = chosen[chosen.Count - 1];
             if (LandingCells(state, caster, last).Any())
                 return true;
-            if (chosen.Count >= MaxTargets)
+            if (chosen.Count >= MaxTargets.Value)
                 return false;
 
             return EnemiesAround(state, caster, last, ChainRange.Value, chosen)

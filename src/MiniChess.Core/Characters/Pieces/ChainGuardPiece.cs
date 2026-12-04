@@ -49,20 +49,22 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 사슬 속박: 적 단일 대상에게 한 턴 속박(자발적 이동 불가, 공격 가능). 덫과 같은 속박 개념.
+        /// 사슬 속박: 적 단일 대상에게 RootTurns 턴 동안 속박(자발적 이동 불가, 공격 가능). 덫과 같은 속박 개념.
         /// </summary>
         public static SkillDefinition ChainBind(ChainBindTuning t, RootPolicyTuning root)
         {
             var effects = new List<SkillEffect>();
             SkillBuildUtil.AddOptionalDamage(effects, t.Damage);
-            effects.Add(new ApplyStatusEffect(StatusLibrary.Root(1, root.BlocksExternalMoves)));
+            effects.Add(new ApplyStatusEffect(StatusLibrary.Root(t.RootTurns, root.BlocksExternalMoves)));
 
             return new SkillDefinition(
                 ChainBindId, "사슬 속박", t.ApCost,
                 new UnitTargeting(TargetFilter.Enemy, t.Range),
                 PatternArea.SingleCell,
                 effects,
-                requiredTuning: SkillBuildUtil.Require(("Root." + nameof(root.BlocksExternalMoves), root.BlocksExternalMoves)));
+                requiredTuning: SkillBuildUtil.Require(
+                    (nameof(t.RootTurns), t.RootTurns),
+                    ("Root." + nameof(root.BlocksExternalMoves), root.BlocksExternalMoves)));
         }
     }
 
@@ -95,5 +97,8 @@ namespace MiniChess.Core.Characters.Pieces
 
         /// <summary>피해. 0 이면 없음.</summary>
         public int? Damage { get; set; }
+
+        /// <summary>속박이 유지되는 대상의 턴 수.</summary>
+        public int? RootTurns { get; set; }
     }
 }
