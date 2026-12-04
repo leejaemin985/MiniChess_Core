@@ -42,7 +42,7 @@ namespace MiniChess.Protocol
     /// </summary>
     public class StateUpdateMessage : ServerMessage
     {
-        /// <summary>이번 변화로 생긴 일(받는 팀 시점으로 걸러진 것). 순번 순이다.</summary>
+        /// <summary>이번 변화로 생긴 일(받는 팀 시점으로 걸러진 것). 일어난 순서다.</summary>
         public List<EventEnvelope> Events { get; set; }
 
         /// <summary>변화가 끝난 뒤의 경기 상태(받는 팀 시점으로 걸러진 것).</summary>
