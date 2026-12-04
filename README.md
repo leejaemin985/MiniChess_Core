@@ -1,0 +1,149 @@
+# MiniChess Core
+
+미니체스 경기 규칙 엔진이다. Unity 클라이언트, 서버, 봇이 이 코드 하나를 같이 쓴다.
+게임 엔진에 의존하지 않는다(netstandard2.1, C# 9, nullable 꺼짐, UnityEngine 참조 금지).
+
+이 문서는 코드를 처음 읽는 사람(AI 포함)이 어디를 보면 되는지 빠르게 찾게 하는 지도다.
+세부 동작은 각 타입의 요약 주석과 테스트가 기준이다. 문서와 코드가 다르면 코드가 맞고, 이 문서를 고친다.
+
+## 1. 저장소 구성
+
+| 경로 | 내용 |
+|---|---|
+| `src/MiniChess.Core/` | 규칙 엔진. 이 문서의 대부분 |
+| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 명령 실행(`CommandExecutor`) |
+| `tests/MiniChess.Core.Tests/` | xUnit 테스트(net8.0). Unity 는 컴파일하지 않는다(asmdef 의 `MINICHESS_DOTNET_TESTS_ONLY`) |
+| `ASSUMPTIONS.md` | 확정되지 않은 수치와 임시 정책. 프리셋 값을 바꾸면 같이 고친다 |
+| `MiniChessSpec_v0.7_KO.pdf` | 기획 명세 |
+| `MiniChess.Core.asmdef` | Unity 어셈블리 정의. Core 와 Protocol 을 한 어셈블리로 묶는다 |
+| `Directory.Build.props` | 빌드 결과물을 `.artifacts/` 로 모은다(Unity 가 bin/obj 의 DLL 을 가져가지 않게) |
+
+테스트는 이 폴더에서 `dotnet test tests/MiniChess.Core.Tests` 로 돌린다.
+
+### 이 코드를 쓰는 곳
+- **Unity 클라이언트**(`MiniChess_unity`): `Assets/Scripts/Core` 서브모듈. 클라이언트(`MiniChess.Client`)와 봇(`MiniChess.Bot`) 어셈블리가 참조한다. 로컬 경기는 `LocalMatchHost` 가 `CommandExecutor` 로 실행한다.
+- **서버**(`MiniChess_server`): `Core/` 서브모듈. 경기방(`MatchRoom`)이 `CommandExecutor` 로 실행한다.
+- Core 를 바꾸면 두 저장소의 서브모듈 포인터를 각각 올린다. 온라인 경기는 양쪽의 `ProtocolInfo.Version` 과 `OnlineMatch.ConfigHash()` 가 같아야 참가할 수 있다.
+
+## 2. 깨면 안 되는 규칙
+
+1. **진입점은 `GameController` 하나다.** 외부(클라이언트, 서버, 봇)는 명령과 조회만 쓰고 `State` 는 읽기만 한다. 상태를 바꾸는 setter 와 시스템 메서드는 `internal` 이다(테스트는 `InternalsVisibleTo` 로 접근).
+2. **실패한 명령은 상태를 바꾸지 않는다.** 모든 명령은 `XxxAction.Validate` 로 먼저 검사하고 통과했을 때만 `Execute` 한다. 네트워크에서 온 잘못된 요청은 예외가 아니라 실패 사유로 돌려준다.
+3. **같은 설정, 시드, 명령 순서면 결과가 같다.** 무작위는 `GameState.Random`(`IRandomSource`)만 쓴다.
+4. **일어난 일은 이벤트로 남긴다**(`state.Events.Record`). 이동, 피해, 상태이상, 칸 효과, 턴 진행 같은 변화가 이벤트이고, 클라이언트 연출의 원본이다. AP 와 유닛의 이번 턴 행동 기록은 이벤트 없이 바뀌며 스냅샷으로 전달된다. 연출이 필요한 새 변화를 만들면 이벤트도 같이 만든다.
+5. **정해진 경로로만 바꾼다.** 유닛의 HP 나 위치를 직접 바꾸면 이벤트, 사망 처리, 칸 효과 발동이 빠진다.
+   - 피해, 회복, 보호막: `DamageSystem`
+   - 사망, 경기 종료: `DeathSystem`
+   - 위치 변경: `MovementResolver`(칸 효과, 토큰, 점령 갱신이 여기서 일어난다)
+   - 상태이상 부여와 제거: `StatusSystem`
+   - 칸 효과 설치와 제거: `CellEffectSystem`
+6. **복원한 경기(`GameController.Restore`)는 표시와 조회 전용이다.** 숨겨진 정보와 효과 동작이 없어서 명령을 실행하면 예외가 난다.
+
+## 3. 폴더 지도 (`src/MiniChess.Core/`)
+
+| 폴더 | 책임 | 먼저 볼 타입 |
+|---|---|---|
+| `Controller/` | 단일 진입점. 명령(요청 → 검사 → 실행 → 응답), 조회(가능 칸, 미리보기), 팀 시점 스냅샷 | `GameController`, `GameConfig`, `GameRequests`, `GameResponse` |
+| `Actions/` | 명령 하나씩의 검사와 실행, 실패 사유 enum, 결과 | `UseSkillAction`, `MoveAction`, `AttackAction`, `EndTurnAction`, `PlaceUnitsAction` |
+| `Skills/` | 스킬 정의. 스킬 = 지정 규칙 + 범위 + 효과 목록 + 사용 조건 | `SkillDefinition`, `SkillContext`, `SkillQueries` |
+| `Skills/Targeting/` | 플레이어가 무엇을 지정하는지(유닛, 칸, 방향, 연속 대상) | `SkillTargeting` 파생 |
+| `Skills/Areas/` | 지정한 칸에서 실제로 영향받는 칸(문자열 그리드 모양, 회전) | `PatternArea`, `AreaShape` |
+| `Skills/Effects/` | 스킬이 상태를 바꾸는 부품. 목록 순서대로 실행 | `SkillEffect` 파생 |
+| `Skills/Conditions/` | 지정과 무관한 사용 조건(설치 중, 소환물 없음, 개수 제한) | `SkillCondition` 파생 |
+| `Characters/` | 캐릭터 정의. 캐릭터마다 파일 하나 | `PieceModule`, `PieceModules`, `SkillTuning`, `Pieces/*Piece.cs` |
+| `Statuses/` | 상태이상(기절, 봉인, 속박, 호위, 중독 등). 정의 + 동작 + 중첩 정책 + 턴 타이밍 | `StatusSystem`, `StatusDefinition`, `StatusBehavior`, `Library/StatusLibrary` |
+| `Effects/` | 칸 위 효과(장판, 덫, 장애물)와 예약 포격 | `ICellEffect`, `CellEffectSystem`, `Zones/FieldZone`, `Scheduled/ScheduledStrikeSystem` |
+| `Combat/` | 피해, 회복, 보호막의 단일 경로. 사망과 경기 종료. 피해 가로채기 | `DamageSystem`, `DeathSystem`, `IDamageInterceptor` |
+| `Movement/` | 모든 위치 변경(걷기, 돌진, 넉백, 워프, 교환)과 이동 가능 판정 | `MovementResolver`, `MovementControl`, `Knockback`, `MoveKind` |
+| `Turns/` | 턴 시작과 종료 단계, 피로도 | `TurnSystem`, `TurnStep`, `FatigueSystem` |
+| `Capture/` | 점령 칸 판정과 보상 | `CaptureSystem`, `CaptureReward` 파생 |
+| `Tokens/` | 회복/AP 토큰의 생성, 먹기, 소멸 | `TokenSystem` |
+| `Summons/` | 소환물(분신 등)의 생성과 정리 | `SummonSystem` |
+| `State/` | 경기 상태 자체(보드, 칸, 유닛, 팀, AP, 점령)와 복사(Fork) | `GameState`, `Board`, `Unit`, `UnitStats`, `ForkMap` |
+| `Events/` | 상태 변화 기록 | `GameEvent`, `GameEventLog`, `*Events.cs` |
+| `Snapshots/` | 한 팀 시점의 값 복사본, 숨김 규칙, 스냅샷으로 복원 | `GameProjection`, `GameVisibility`, `SnapshotBuilder`, `SnapshotRestorer` |
+| `Data/` | 규칙, 맵, 캐릭터 능력치 데이터. 정해지지 않은 값은 null(미설정) | `GameRuleData`, `MapData`, `CharacterDefinition`, `TestRuleData` |
+| `Presets/` | 플레이 테스트용 실제 값(규칙, 맵, 캐릭터 능력치, 스킬 수치) | `PrototypeTestPreset` |
+| `Setup/` | 배치를 자동으로 끝내고 바로 전투를 여는 테스트용 팩토리 | `QuickBattleFactory` |
+| `Common/` | 좌표, 팀, 사거리 계산, 무작위 | `Position`, `Team`, `RangeCalculator`, `IRandomSource` |
+
+### 이름이 헷갈리는 것
+- `SkillEffect`(`Skills/Effects/`): 스킬이 상태를 바꾸는 부품.
+- `StatusEffect`(`Statuses/`): 유닛에 걸린 상태이상 한 건. 종류는 `StatusDefinition`, 동작은 `StatusBehavior` 가 정한다.
+- `ICellEffect`(`Effects/`): 칸 위에 놓인 효과. 한 번에 설치한 묶음이 `FieldZone`(구역)이고, 구역의 칸마다 `ZoneCellEffect` 가 있다.
+- 장애물: 규칙상 체력이 있는 중립 대상이지만, 코드에서는 유닛이 아니라 칸 효과(`Obstacle : ZoneCellEffect`)다.
+
+## 4. 처리 흐름
+
+### 명령 하나 (스킬 사용 예)
+1. `GameController.UseSkill(request)`: 요청 형식 검사(`IsWellFormed`), 유닛과 팀 확인
+2. `UseSkillAction.Validate`: 단계, 차례, 보드 위인지, 보유 여부, 설정 누락, 이번 턴 사용 여부, 상태이상 막힘, 사용 조건, AP
+3. `UseSkillAction.Execute`: 범위 계산(`SkillArea.GetCells`) → `SkillUsedEvent` → AP 차감 → 사용 기록 → `SkillEffect.ApplyAll`(효과 목록 순서) → 필요하면 행동 종료
+4. `GameResponse`: 결과와 이번 명령의 이벤트(`Events.Since(시작 위치)`)
+
+다른 명령(배치, 이동, 기본 공격, 장애물 공격, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
+
+### 피해 (`DamageSystem.Apply`)
+체력 변화를 막는 상태(봉인)면 무효 → 가로채기(`IDamageInterceptor`, `Order` 순. 호위 등) → 보호막 흡수 → HP 감소 → `UnitDamagedEvent` → `DeathSystem.HandleIfDead` → 살아 있으면 상태이상에 `OnDamaged` 알림.
+여러 대상에게 한 번에 주는 피해는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다.
+
+### 이동 (`MovementResolver.Resolve`)
+경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 다 가면 도착 칸 효과의 `OnStop`, 그다음 점령 상태를 갱신한다.
+걷기(`MoveAction`), 돌진, 순간이동, 워프, 연속 베기, 밀려남(`Knockback`)이 모두 이 경로를 쓰고, 자리 교환은 `ResolveSwap` 을 쓴다.
+
+### 턴 (`TurnSystem`)
+- **종료**(`EndTurn`): 토큰 소멸 → `EndHeal` → `EndDamageOverTime` → `EndAreaEffects` → 피로도(`FatigueSystem`) → `EndDurationTick` → `TurnEndedEvent` → 최대 턴이면 판정으로 종료, 아니면 상대 턴 시작
+- **시작**(`BeginTurn`): `TurnStartedEvent` → AP 회복(그 팀의 첫 턴 제외) → 유닛 턴 상태 초기화 → `StartPositiveEffects` → `StartRestrictionCheck` → `StartScheduledEffects` → 토큰 생성 → 점령 판정
+- 단계마다 상태이상(`StatusSystem.RunStep`) → 칸 효과(`CellEffectSystem.RunStep`) → 예약 포격(`ScheduledStrikeSystem.RunStep`) 순으로 부른다. 처리 중 경기가 끝나면 남은 단계는 건너뛴다.
+
+### 온라인 (`MiniChess.Protocol`)
+- **서버**: `OnlineMatch.Create(seed)` 로 경기를 만든다. 받은 명령 메시지를 `CommandExecutor` 로 실행하고, 팀마다 `GetSnapshot` 스냅샷과 `GetVisibleEvents` 로 거른 이벤트를 `StateUpdateMessage` 로 보낸다.
+- **클라이언트**: 스냅샷과 같은 설정으로 `GameController.Restore` 해서 상태를 맞추고, 이벤트로 연출한다(복원한 경기는 표시와 조회 전용). 명령은 서버로 보낸다.
+- **참가 검사**: `JoinMatchMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
+- **형식**: 메시지는 `{ "Type": ..., "Payload": ... }` 봉투이고 enum 은 이름 문자열이다. 이벤트 종류 이름은 클래스 이름이다(`EventTypes`).
+
+### 봇과 복사(`GameController.Fork`)
+명령을 실행해 볼 수 있는 깊은 복사본이다. 봇이 수를 읽을 때 쓴다.
+- 규칙, 스킬, 캐릭터 정의 같은 불변 데이터만 공유하고 유닛, 칸 효과, 상태이상, 예약 포격은 새로 만든다(`ForkMap` 으로 원본과 짝지음).
+- `viewer` 를 주면 그 팀에게 숨기는 정보(`GameVisibility`: 상대 덫, 상대 예약 포격)를 뺀다.
+
+## 5. 작업별 체크리스트
+
+### 새 캐릭터
+1. `Characters/Pieces/{이름}Piece.cs`: `PieceModule` 상속(Id, Name, Role, 스킬 칸 Id, `CreateSkills`)과 같은 파일에 `{이름}Tuning`(스킬 수치 항목)
+2. `Characters/PieceModules.cs` 의 `All` 에 한 줄 추가
+3. `Characters/SkillTuning.cs` 에 `{이름}Tuning` 속성 추가
+4. `Presets/PrototypeTestPreset.cs`: `CreateCharacters` 에 능력치, `CreateSkillTuning` 에 스킬 수치
+5. `ASSUMPTIONS.md` 에 임시 값과 근거
+6. 테스트: `CharacterSkillTests`
+
+- 수치는 Piece 파일에 직접 쓰지 않는다. `{이름}Tuning` 으로 받고 프리셋에서 채운다. 값이 비면 그 스킬은 설정 누락(`ConfigMissing`)으로 쓸 수 없다.
+- 기존 부품으로 안 되면 새 부품을 만든다: 지정(`Skills/Targeting`), 범위(`Skills/Areas`), 효과(`Skills/Effects`), 조건(`Skills/Conditions`), 상태이상(`Statuses/Library` + `StatusLibrary`), 칸 효과(`Effects/Zones` + `CellEffectKinds`).
+
+### 경기 상태에 새 값 추가
+아래를 같이 고치지 않으면 봇, 온라인, 재접속에서 그 값이 사라진다.
+1. **복사**: `GameState` 의 복사 생성자, `Unit.Fork` / `ForkLinks`, `StatusEffect.Fork`, `FieldZone.Fork`, `ZoneCellEffect.Fork`. 복사 방법이 없는 새 칸 효과, 피해 가로채기, 상태 동작 값은 `GameState` 복사 생성자가 예외를 던진다.
+2. **스냅샷**: `SnapshotBuilder` 와 `UnitSnapshot` / `BoardSnapshots` / `GameSnapshot`
+3. **복원**: `SnapshotRestorer`
+4. **숨김**: 상대에게 숨길 정보면 `GameVisibility`
+5. **프로토콜**: 메시지 모양이 바뀌므로 `ProtocolInfo.Version` 을 올린다
+6. **테스트**: `ForkTests`, `ProjectionTests`, `ProtocolTests`
+
+### 이벤트 추가와 변경
+- `Events/` 에 `GameEvent` 파생 클래스를 만든다. 프로토콜의 종류 이름이 클래스 이름이라, 이름을 바꾸면 서버와 클라이언트가 서로 읽지 못한다.
+- 상대에게 숨길 이벤트면 `GameProjection.FilterEvents` 에서 거른다.
+- 모양이 바뀌면 `ProtocolInfo.Version` 을 올린다.
+- 클라이언트 연출이 그 이벤트를 쓰는지 확인한다(Core 밖).
+
+### 규칙과 수치 변경
+- **수치만**: `PrototypeTestPreset` 과 `ASSUMPTIONS.md`. `ConfigHash` 는 자동으로 바뀐다.
+- **규칙 코드**: `ConfigHash` 에 잡히지 않으므로 `ProtocolInfo.Version` 을 올린다.
+- **개발용 규칙**(`GameRuleData.Test`): 로컬 경기 전용이다. 온라인 설정에서는 비어 있다(null).
+
+## 6. 이 문서를 고쳐야 할 때
+- 폴더나 시스템(`*System`)을 추가, 삭제, 이름 변경했을 때
+- 처리 순서(명령, 피해, 이동, 턴 단계)가 바뀌었을 때
+- 5장 체크리스트의 단계가 바뀌었을 때(예: 상태를 복사하거나 전송하는 곳이 늘었을 때)
+- 2장의 깨면 안 되는 규칙이 바뀌었을 때
+
+캐릭터, 스킬, 수치 추가처럼 구조가 그대로인 변경에는 고치지 않는다. 이 문서에는 개수, 버전 번호, 줄 번호처럼 자주 바뀌는 값을 적지 않는다.
