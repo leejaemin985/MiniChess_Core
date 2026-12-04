@@ -264,6 +264,23 @@ namespace MiniChess.Core.Tests
             Assert.Equal(9, u[3].Stats.CurrentHp);
         }
 
+        // 설치 중에는 장애물 공격도 못 한다. 설치는 상태효과가 아니라 정화로 풀리지 않는다
+        [Fact]
+        public void Installed_BlocksObstacleAttack_AndIsNotPurified()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, Mortar())
+                .Place(Team.Player1, 1, 1, With(InquisitorPiece.PurifyId))
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            InstallMortar(u[0]);
+            CellEffectSystem.Place(state, new Position(0, 1), new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[2], 99, state.TurnNumber), 4));
+
+            Assert.Equal(AttackFailReason.Installed, new AttackObstacleAction(u[0], new Position(0, 1)).Validate(state));
+            Use(state, u[1], InquisitorPiece.PurifyId, 0, 0);
+            Assert.True(u[0].IsInstalled);
+        }
+
         // 밀려나며 지나는 칸의 효과가 발동한다: 적의 덫을 밟으면 피해와 속박을 받고 그 칸에서 멈춘다
         [Fact]
         public void ShockShell_PushThroughEnemyTrap_TriggersItAndStopsThere()

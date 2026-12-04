@@ -45,6 +45,26 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveFailReason.Rooted, new MoveAction(u[1], new Position(1, 2)).Validate(state));
         }
 
+        // 덫 피해는 장판 피해로 분류한다. 유닛이나 장애물이 있는 칸은 덫 대상으로 지정할 수 없다
+        [Fact]
+        public void RootTrap_DamageIsAreaType_AndCannotTargetOccupiedCells()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, With(ChemistPiece.RootTrapId))
+                .Place(Team.Player2, 0, 4)
+                .Place(Team.Player1, 1, 1)
+                .Start();
+            CellEffectSystem.Place(state, new Position(2, 0), new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[0], 99, state.TurnNumber), 4));
+
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], ChemistPiece.RootTrapId, 1, 1)); // 유닛
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], ChemistPiece.RootTrapId, 2, 0)); // 장애물
+            Use(state, u[0], ChemistPiece.RootTrapId, 0, 2);
+            EndTurn(state);
+            new MoveAction(u[1], new Position(0, 1)).Execute(state);
+
+            Assert.Contains(state.Events.All, e => e is UnitDamagedEvent d && d.TargetId == u[1].Id && d.Type == DamageType.Area);
+        }
+
         // 자기 턴에 덫을 밟으면 남은 턴 + 다음 자기 턴까지 속박 (부여 턴 종료는 세지 않음)
         [Fact]
         public void RootTrap_TriggeredOnOwnTurn_RootsThroughNextOwnTurn()
@@ -314,7 +334,7 @@ namespace MiniChess.Core.Tests
 
         // 3×3 회복 초원 일부에 독가스를 깔면 겹치는 칸의 회복 초원만 교체된다
         [Fact]
-        public void PoisonGas_OverwritesOverlappingMeadowTiles_OthersRemain()
+        public void PoisonGas_OverwritesOverlappingMeadowTiles_RestExpireWithTheirZone()
         {
             var (state, u) = Game()
                 .Place(Team.Player1, 1, 1, With(GardenerPiece.HealingMeadowId))
@@ -329,6 +349,14 @@ namespace MiniChess.Core.Tests
             Assert.IsType<PoisonField>(state.Board.GetCell(new Position(2, 2)).GetEffect(CellEffectLayer.AreaEffect));
             Assert.IsType<HealField>(state.Board.GetCell(new Position(0, 0)).GetEffect(CellEffectLayer.AreaEffect));
             Assert.IsType<HealField>(state.Board.GetCell(new Position(2, 1)).GetEffect(CellEffectLayer.AreaEffect));
+
+            // 남은 초원 칸은 처음 구역의 수명대로 함께 사라진다(턴 3, 5 의 P1 종료). 나중에 깐 독가스는 남는다
+            EndTurn(state); EndTurn(state);
+            Assert.IsType<HealField>(state.Board.GetCell(new Position(0, 0)).GetEffect(CellEffectLayer.AreaEffect));
+            EndTurn(state);
+            Assert.Null(state.Board.GetCell(new Position(0, 0)).GetEffect(CellEffectLayer.AreaEffect));
+            Assert.Null(state.Board.GetCell(new Position(2, 1)).GetEffect(CellEffectLayer.AreaEffect));
+            Assert.IsType<PoisonField>(state.Board.GetCell(new Position(2, 2)).GetEffect(CellEffectLayer.AreaEffect));
         }
 
         #endregion

@@ -367,6 +367,42 @@ namespace MiniChess.Core.Tests
             Assert.Equal(3, ObstacleAt(state, 1, 2).Hp);
         }
 
+        // 공격력이 0 인 유닛도 장애물을 기본 공격할 수 있다. 비용(AP, 턴당 1회)만 쓰고 피해는 없다
+        [Fact]
+        public void Obstacle_ZeroAttackUnit_PaysCostButDealsNoDamage()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, TestGame.Stats(attack: 0))
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            CellEffectSystem.Place(state, new Position(1, 0), new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[1], 99, state.TurnNumber), 4));
+            int ap = state.GetPlayer(Team.Player1).Ap.Current;
+
+            new AttackObstacleAction(u[0], new Position(1, 0)).Execute(state);
+
+            Assert.Equal(4, ObstacleAt(state, 1, 0).Hp);
+            Assert.Equal(ap - state.Rules.ActionCost.BasicAttackCost, state.GetPlayer(Team.Player1).Ap.Current);
+            Assert.True(u[0].TurnState.BasicAttackUsed);
+        }
+
+        // 장애물은 같은 칸의 덫과 공존한다. 유닛이 그 칸에 들어갈 수 없으니 덫은 발동하지 않는다
+        [Fact]
+        public void Obstacle_CoexistsWithTrap_WhichNeverTriggers()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 0, 4)
+                .Start();
+            Position cell = new Position(0, 2);
+            CellEffectSystem.Place(state, cell, new RootTrap(new FieldZone(ChemistPiece.RootTrapId, u[0], 99, state.TurnNumber), 2, StatusLibrary.Root(1, false), singleUse: true));
+            Assert.Equal(CellEffectPlaceFailReason.None, CellEffectSystem.Place(state, cell, new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[0], 99, state.TurnNumber), 4)));
+            EndTurn(state);
+
+            Assert.Equal(MoveFailReason.PathBlocked, new MoveAction(u[1], new Position(0, 1)).Validate(state));
+            Assert.NotNull(state.Board.GetCell(cell).GetEffect(CellEffectLayer.Trap));
+            Assert.NotNull(ObstacleAt(state, 0, 2));
+        }
+
         // 장애물 공격과 기본 공격은 턴당 한 번을 함께 쓴다(기본 공격을 먼저 해도 막힌다)
         [Fact]
         public void Obstacle_AttackAfterBasicAttack_IsRejected()

@@ -98,6 +98,28 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.BlockedByStatus, Check(state, u[0], WarriorPiece.SmashId, 0, 1));
         }
 
+        // 기절은 장애물 공격도 막는다. 회복은 그대로 받고, 다시 걸면 남은 횟수를 갱신한다
+        [Fact]
+        public void Stunned_BlocksObstacleAttack_StillHealed_AndRefreshesOnReapply()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            CellEffectSystem.Place(state, new Position(1, 0), new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[1], 99, state.TurnNumber), 4));
+            DamageSystem.Apply(state, new DamageRequest(null, u[0], 5, DamageType.Direct));
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Stunned(2), u[0], u[1]);
+
+            Assert.Equal(AttackFailReason.BlockedByStatus, new AttackObstacleAction(u[0], new Position(1, 0)).Validate(state));
+            Assert.Equal(2, DamageSystem.Heal(state, null, u[0], 2));
+
+            EndTurn(state); EndTurn(state); EndTurn(state); // 걸린 턴은 세지 않고, 다음 자기 턴 종료에 2 → 1
+            Assert.Equal(1, Assert.Single(u[0].Statuses).Remaining);
+
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Stunned(2), u[0], u[1]);
+            Assert.Equal(2, Assert.Single(u[0].Statuses).Remaining);
+        }
+
         // 다른 유닛이 일으키는 일(강제 이동, 피해, 대상 지정)은 그대로 받는다
         [Fact]
         public void Stunned_StillReceivesExternalMovesDamageAndTargeting()

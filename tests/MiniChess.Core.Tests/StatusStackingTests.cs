@@ -2,6 +2,7 @@ using System.Linq;
 using MiniChess.Core.Actions;
 using MiniChess.Core.Characters;
 using MiniChess.Core.Characters.Pieces;
+using MiniChess.Core.Combat;
 using MiniChess.Core.Common;
 using MiniChess.Core.Data;
 using MiniChess.Core.Events;
@@ -157,6 +158,57 @@ namespace MiniChess.Core.Tests
             var removed = (StatusRemovedEvent)ProtocolJson.ReadEvent(ProtocolJson.Wrap(state.Events.All.OfType<StatusRemovedEvent>().Last()));
             Assert.Equal(PoisonA, removed.OriginId);
             Assert.Equal(u[0].Id, removed.SourceId);
+        }
+
+        // 화상과 중독은 별개로 함께 걸리고, 각자 대상 소유자의 턴 종료에 피해를 준다
+        [Fact]
+        public void BurnAndPoison_Coexist_AndBothDamage()
+        {
+            var (state, u) = new TestGame().Place(Team.Player1, 0, 0).Place(Team.Player2, 6, 6, TestGame.Stats(hp: 20)).Start();
+            StatusSystem.Apply(state, StatusLibrary.Burn(1, 2), u[1], u[0], "BURN_SKILL");
+            StatusSystem.Apply(state, StatusLibrary.Poison(2, 2), u[1], u[0], "POISON_SKILL");
+
+            EndTurn(state);
+            EndTurn(state); // 대상의 턴 종료
+
+            Assert.Equal(2, u[1].Statuses.Count);
+            Assert.Equal(20 - 1 - 2, u[1].Stats.CurrentHp);
+        }
+
+        // 이동을 막는 효과는 여러 건이어도 한 번만 적용되고, 가장 늦게 끝나는 건까지 유지된다
+        [Fact]
+        public void RootsFromTwoSources_BlockUntilTheLaterOneEnds()
+        {
+            var (state, u) = new TestGame().Place(Team.Player1, 0, 0).Place(Team.Player1, 1, 0).Place(Team.Player2, 6, 6).Start();
+            StatusSystem.Apply(state, StatusLibrary.Root(1, false), u[2], u[0], "A");
+            StatusSystem.Apply(state, StatusLibrary.Root(2, false), u[2], u[1], "B");
+            var move = new MoveAction(u[2], new Position(6, 5));
+
+            EndTurn(state);
+            Assert.Equal(MoveFailReason.Rooted, move.Validate(state));
+
+            EndTurn(state); EndTurn(state); // 대상 턴 종료에 A 끝, B 1 남음
+            Assert.Single(u[2].Statuses);
+            Assert.Equal(MoveFailReason.Rooted, move.Validate(state));
+
+            EndTurn(state); EndTurn(state);
+            Assert.Empty(u[2].Statuses);
+            Assert.Equal(MoveFailReason.None, move.Validate(state));
+        }
+
+        // 기본 공격으로 건 상태는 원인이 기본 공격이라, 같은 유닛이 스킬로 건 화상과 별개 건으로 함께 걸린다. 보호막에 모두 흡수돼도 적중으로 본다
+        [Fact]
+        public void BasicAttackBurn_IsSeparateFromSkillBurn_AndAppliesEvenWhenFullyAbsorbed()
+        {
+            var (state, u) = new TestGame().Place(Team.Player1, 0, 0).Place(Team.Player2, 0, 1, TestGame.Stats(hp: 20)).Start();
+            state.GetPlayer(Team.Player1).AddBasicAttackStatus(StatusLibrary.Burn(1, 2));
+            StatusSystem.Apply(state, StatusLibrary.Burn(1, 2), u[1], u[0], FlamePiece.CompressedShellId);
+            DamageSystem.AddShield(state, u[1], "TEST", 10, source: null);
+
+            new AttackAction(u[0], u[1]).Execute(state);
+
+            Assert.Equal(20, u[1].Stats.CurrentHp);
+            Assert.Equal(new[] { FlamePiece.CompressedShellId, StatusOrigins.BasicAttack }, u[1].Statuses.Select(s => s.OriginId));
         }
     }
 }
