@@ -10,7 +10,7 @@ using Xunit;
 
 namespace MiniChess.Core.Tests
 {
-    /// <summary>기존(v0.7 프로토타입) 이동/공격/턴 동작을 고정하는 테스트. 리팩터링 중 회귀 확인용.</summary>
+    /// <summary>이동, 공격, 턴의 기본 규칙 테스트.</summary>
     public class BaselineRuleTests
     {
         #region Move
@@ -81,7 +81,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(AttackFailReason.None, new AttackAction(u[0], u[1]).Validate(state));
         }
 
-        // 공격 후에도 AP 가 있으면 이동할 수 있고, 이동 후 AP 가 모자라면 기본 공격은 AP 때문에 거부
+        // 공격 후에도 AP 가 있으면 이동할 수 있다(AP 만 제한한다)
         [Fact]
         public void AttackThenMove_IsAllowed_OnlyApLimits()
         {

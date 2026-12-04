@@ -25,7 +25,7 @@ namespace MiniChess.Core.Tests
 
         private static readonly Position Center = new(3, 3);
 
-        // 명세 14: "3×3 회복지대 일부에 독가스 설치" → 겹치는 타일의 회복지대가 교체됨
+        // 같은 칸에 장판을 새로 깔면 기존 장판은 교체된다(예: 회복 초원 위 독가스)
         [Fact]
         public void AreaEffect_OverwritesExistingAreaEffectOnSameTile()
         {
@@ -42,7 +42,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(CellEffectRemoveReason.Replaced, removed.Reason);
         }
 
-        // 명세 14: "장판 위에 덫 존재" → 별도 레이어이므로 가능
+        // 덫과 장판은 층이 달라 한 칸에 함께 있을 수 있다
         [Fact]
         public void TrapAndAreaEffect_Coexist()
         {
@@ -58,7 +58,7 @@ namespace MiniChess.Core.Tests
             Assert.Same(trap, cell.GetEffect(CellEffectLayer.Trap));
         }
 
-        // 명세 14: "점령 타일에 덫 생성" → 거부
+        // 점령 칸에는 덫을 놓을 수 없다
         [Fact]
         public void Trap_OnCaptureTile_IsRejected()
         {
@@ -70,7 +70,7 @@ namespace MiniChess.Core.Tests
             Assert.Null(state.Board.GetCell(Center).GetEffect(CellEffectLayer.Trap));
         }
 
-        // 명세 14: "점령 타일에 회복/독가스/화염 장판" → 허용
+        // 점령 칸에도 장판(회복, 독가스, 화염)은 깔 수 있다
         [Fact]
         public void AreaEffect_OnCaptureTile_IsAllowed()
         {
@@ -93,7 +93,7 @@ namespace MiniChess.Core.Tests
                 CellEffectSystem.Place(state, new Position(2, 0), new TestCellEffect { Layer = CellEffectLayer.AreaEffect }));
         }
 
-        // 명세 14: "턴 시작 회복 초원" → 지정한 Turn Start 에만 회복, 종료형으로 중복 발동 금지
+        // 턴 시작형 장판(회복 초원)은 지정한 Turn Start 에만 발동하고 턴 종료에는 발동하지 않는다
         [Fact]
         public void TurnStartHealField_HealsOnlyAtOwnersTurnStart()
         {

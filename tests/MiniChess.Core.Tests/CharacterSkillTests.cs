@@ -113,7 +113,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(7, u[1].Stats.CurrentHp);
         }
 
-        // 명세 14: "압축열탄 화상" → 대상 소유자 Turn End 에 피해
+        // 압축열탄 화상은 대상 소유자의 Turn End 에 피해를 준다
         [Fact]
         public void FlameCompressedShell_ImpactThenBurnOnTargetOwnersTurnEnds()
         {
@@ -138,7 +138,7 @@ namespace MiniChess.Core.Tests
         }
 
         [Fact]
-        // 사용자 확정: 화상은 출처별. 다른 유닛이 건 화상은 따로 걸리고, 같은 유닛이 같은 스킬로 다시 걸면 갱신
+        // 화상은 출처별. 다른 유닛이 건 화상은 따로 걸리고, 같은 유닛이 같은 스킬로 다시 걸면 갱신
         public void FlameCompressedShell_OtherCasterStacksSeparately_SameCasterRefreshes()
         {
             var (state, u) = Game()
@@ -240,7 +240,7 @@ namespace MiniChess.Core.Tests
             Assert.NotNull(state.Board.GetCell(new Position(1, 2)).GetEffect(CellEffectLayer.Trap));
         }
 
-        // 명세 14: "점령 타일에 덫 생성" → 거부 (지정 단계에서 제외)
+        // 점령 칸에는 덫을 놓을 수 없다(지정 단계에서 제외)
         [Fact]
         public void RootTrap_CannotTargetCaptureTile()
         {
@@ -280,7 +280,7 @@ namespace MiniChess.Core.Tests
 
         #region Fields
 
-        // 사용자 확정: 독 장판은 피해가 없고, 설치 순간 범위 안의 적을 중독시킨다. 중독은 화상과 같은 시점에 1 × 2턴
+        // 독 장판은 피해가 없고, 설치 순간 범위 안의 적을 중독시킨다. 중독은 화상과 같은 시점에 1 × 2턴
         [Fact]
         public void PoisonGas_PoisonsEnemiesInAreaOnPlacement_ZoneItselfDealsNoDamage()
         {
@@ -314,7 +314,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.None, Check(state, u[0], ChemistPiece.PoisonGasId, 0, 2));
         }
 
-        // 사용자 확정: 모든 범위기는 모양과 무관하게 회전 가능. 2×2 독가스는 기준점(모서리)을 중심으로 돈다.
+        // 모든 범위기는 모양과 무관하게 회전 가능. 2×2 독가스는 기준점(모서리)을 중심으로 돈다.
         [Fact]
         public void PoisonGas_RotatesAroundAnchorCorner()
         {
@@ -331,7 +331,7 @@ namespace MiniChess.Core.Tests
                 result.AffectedCells.ToHashSet());
         }
 
-        // 사용자 확정: 독 장판을 지나가기만 해도 중독. 걸린 그 턴은 세지 않는다(화상과 동일)
+        // 독 장판을 지나가기만 해도 중독. 걸린 그 턴은 세지 않는다(화상과 동일)
         [Fact]
         public void PoisonGas_EnemyPassingThroughGetsPoisoned_AllyDoesNot()
         {
@@ -357,7 +357,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(9, u[2].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 독 장판 위에 머무는 적은 자기 턴 종료(장판 단계)마다 다시 중독된다. 정화로 지워져도 계속 서 있으면 다시 걸린다
+        // 독 장판 위에 머무는 적은 자기 턴 종료(장판 단계)마다 다시 중독된다. 정화로 지워져도 계속 서 있으면 다시 걸린다
         [Fact]
         public void PoisonGas_EnemyStayingAfterPurify_GetsPoisonedAgainAtTurnEnd()
         {
@@ -380,7 +380,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(9, u[1].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 중독 상태로 독 장판 위에 머물면 매 턴 남은 횟수가 갱신되고, 떠나면 갱신이 멈춘다
+        // 중독 상태로 독 장판 위에 머물면 매 턴 남은 횟수가 갱신되고, 떠나면 갱신이 멈춘다
         [Fact]
         public void PoisonGas_PoisonedEnemyStaying_RefreshesEachTurn_StopsAfterLeaving()
         {
@@ -470,7 +470,7 @@ namespace MiniChess.Core.Tests
             Assert.Null(u[1].FindStatus(StatusLibrary.PoisonId));
         }
 
-        // 사용자 확정: 화염지대는 십자 5칸. 설치 즉시 피해 후 장판 피해, 상태이상 없음
+        // 화염지대는 십자 5칸. 설치 즉시 피해 후 장판 피해, 상태이상 없음
         [Fact]
         public void FlameZone_HitsOnPlacement_ThenDamagesEnemiesInCrossOnTheirTurnEnd()
         {
@@ -497,7 +497,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.ConditionNotMet, Check(state, u[0], FlamePiece.FlameZoneId, 1, 1));
         }
 
-        // 명세 14: "턴 시작 회복 초원" → 지정한 Turn Start 에만 회복
+        // 회복 초원은 지정한 Turn Start 에만 회복한다
         [Fact]
         public void HealingMeadow_HealsAlliesAtTheirTurnStart()
         {
@@ -541,7 +541,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(activeZones, Skills.Conditions.MaxActiveZonesCondition.CountActiveZones(state, u[0], GardenerPiece.HealingMeadowId));
         }
 
-        // 명세 14: "3×3 회복지대 일부에 독가스 설치" → 겹치는 타일의 회복지대가 교체됨
+        // 3×3 회복 초원 일부에 독가스를 깔면 겹치는 칸의 회복 초원만 교체된다
         [Fact]
         public void PoisonGas_OverwritesOverlappingMeadowTiles_OthersRemain()
         {
@@ -560,7 +560,7 @@ namespace MiniChess.Core.Tests
             Assert.IsType<HealField>(state.Board.GetCell(new Position(2, 1)).GetEffect(CellEffectLayer.AreaEffect));
         }
 
-        // 사용자 확정: 회복 초원은 시전자당 동시 1개. 앞 초원이 만료되면(수명 2: 턴 3, 5 의 P1 종료) 다시 깔 수 있다.
+        // 회복 초원은 시전자당 동시 1개. 앞 초원이 만료되면(수명 2: 턴 3, 5 의 P1 종료) 다시 깔 수 있다.
         [Fact]
         public void HealingMeadow_OnlyOneActivePerCaster()
         {
@@ -648,7 +648,7 @@ namespace MiniChess.Core.Tests
 
         #region Bola
 
-        // 명세 14: "볼라 대상이 이동 명령을 나누어 사용" → 누적 합산, 명령 분할로 우회 불가
+        // 볼라 대상이 이동 명령을 나눠 써도 칸 수가 누적 합산되어 우회할 수 없다
         [Fact]
         public void Bola_Damages_AndLimitsAccumulatedVoluntaryMovesOnTargetsNextTurn()
         {
@@ -702,7 +702,7 @@ namespace MiniChess.Core.Tests
         }
 
         [Fact]
-        // 사용자 확정: 이동 제한은 출처별. 다른 궁수의 볼라는 따로 걸린다(효과는 겹쳐도 한 번)
+        // 이동 제한은 출처별. 다른 궁수의 볼라는 따로 걸린다(효과는 겹쳐도 한 번)
         public void Bola_FromOtherCaster_StacksSeparately()
         {
             var (state, u) = Game()
@@ -771,7 +771,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], WarriorPiece.DashId, 4, 0)); // 사거리 초과
         }
 
-        // 사용자 확정: 돌진 중 제어기에 걸려도 피해/상태는 받되 도착 지점까지 간다
+        // 돌진 중 제어기에 걸려도 피해/상태는 받되 도착 지점까지 간다
         [Fact]
         public void Dash_ThroughRootTrap_TakesDamageAndRoot_ButReachesDestination()
         {
@@ -811,7 +811,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(10, u[3].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 돌진은 이동 제약(속박, 이동 거리 제한)을 무시하고 이동한다. 걸린 속박은 그대로 남는다.
+        // 돌진은 이동 제약(속박, 이동 거리 제한)을 무시하고 이동한다. 걸린 속박은 그대로 남는다.
         [Fact]
         public void Dash_IgnoresRootAndDistanceLimit()
         {
@@ -830,7 +830,7 @@ namespace MiniChess.Core.Tests
             Assert.NotNull(u[0].FindStatus(StatusLibrary.RootId));
         }
 
-        // 사용자 확정: 행동 자체를 막는 상태(봉인, 기절)에서는 돌진도 쓸 수 없다
+        // 행동 자체를 막는 상태(봉인, 기절)에서는 돌진도 쓸 수 없다
         [Fact]
         public void Dash_BlockedBySealOrStun()
         {
@@ -851,7 +851,7 @@ namespace MiniChess.Core.Tests
 
         #region Stun
 
-        // 사용자 확정: 기절 중에는 스스로 하는 행동(이동, 기본 공격, 스킬)을 아무것도 할 수 없다
+        // 기절 중에는 스스로 하는 행동(이동, 기본 공격, 스킬)을 아무것도 할 수 없다
         [Fact]
         public void Stunned_BlocksEveryOwnAction()
         {
@@ -867,7 +867,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.BlockedByStatus, Check(state, u[0], WarriorPiece.SmashId, 0, 1));
         }
 
-        // 사용자 확정: 다른 유닛이 일으키는 일(강제 이동, 피해, 대상 지정)은 그대로 받는다
+        // 다른 유닛이 일으키는 일(강제 이동, 피해, 대상 지정)은 그대로 받는다
         [Fact]
         public void Stunned_StillReceivesExternalMovesDamageAndTargeting()
         {
@@ -888,7 +888,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(hp - 2, u[0].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 모든 상태이상의 지속은 걸린 유닛의 턴 종료로 센다(걸린 그 턴은 세지 않음)
+        // 모든 상태이상의 지속은 걸린 유닛의 턴 종료로 센다(걸린 그 턴은 세지 않음)
         [Fact]
         public void Stunned_LastsUntilTheEndOfTheTargetsNextTurn()
         {
@@ -916,7 +916,7 @@ namespace MiniChess.Core.Tests
         private static void Hit(GameState state, Unit target, int amount, DamageType type = DamageType.Direct) =>
             DamageSystem.Apply(state, new DamageRequest(null, target, amount, type));
 
-        // 사용자 확정: 비율 분담 없이 대상이 받을 직접 피해를 호위자가 전부 대신 받는다. 호위자는 프리셋 감소량(1)만큼 덜 받는다
+        // 비율 분담 없이 대상이 받을 직접 피해를 호위자가 전부 대신 받는다. 호위자는 프리셋 감소량(1)만큼 덜 받는다
         [Fact]
         public void Guard_GuardianTakesAllDirectDamageInsteadOfAlly()
         {
@@ -935,7 +935,7 @@ namespace MiniChess.Core.Tests
             Assert.Contains(state.Events.Since(0), e => e is UnitDamagedEvent d && d.TargetId == u[0].Id && d.Type == DamageType.Redirected);
         }
 
-        // 사용자 확정: 호위자는 대신 받는 피해를 감소량만큼 덜 받고, 0 까지 줄어든다(보호 대상은 그대로 0)
+        // 호위자는 대신 받는 피해를 감소량만큼 덜 받고, 0 까지 줄어든다(보호 대상은 그대로 0)
         [Theory]
         [InlineData(3, 1, 2)]
         [InlineData(1, 1, 0)]
@@ -1048,7 +1048,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(8, u[1].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 호위자당 1명, 대상당 1명
+        // 호위자당 1명, 대상당 1명
         [Fact]
         public void Guard_OneTargetPerGuardian_AndOneGuardianPerTarget()
         {
@@ -1069,7 +1069,7 @@ namespace MiniChess.Core.Tests
             Assert.Single(state.DamageInterceptors);
         }
 
-        // 명세 12.2 [설계안]: 전가된 피해는 다시 다른 호위에 전가하지 않는다
+        // 전가된 피해는 다시 다른 호위에 전가하지 않는다
         [Fact]
         public void Guard_RedirectedDamageIsNotRedirectedAgain()
         {
@@ -1096,7 +1096,7 @@ namespace MiniChess.Core.Tests
         private static UseSkillAction Warp(Unit caster, params (int X, int Y)[] targets) =>
             new UseSkillAction(caster, SeamstressPiece.WarpId, targets.Select(t => new Position(t.X, t.Y)).ToList());
 
-        // 사용자 확정: 사거리 안의 아군 하나를 사거리 안의 빈 칸으로 순간이동시킨다
+        // 사거리 안의 아군 하나를 사거리 안의 빈 칸으로 순간이동시킨다
         [Fact]
         public void Warp_MovesAllyToEmptyCellInRange()
         {
@@ -1119,7 +1119,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(targets, result.Events.OfType<SkillUsedEvent>().Single().Targets);
         }
 
-        // 사용자 확정: 재봉사 자신도 옮길 수 있다(자발적 이동)
+        // 재봉사 자신도 옮길 수 있다(자발적 이동)
         [Fact]
         public void Warp_CanMoveCasterItself()
         {
@@ -1191,7 +1191,7 @@ namespace MiniChess.Core.Tests
             Assert.Empty(done);
         }
 
-        // 명세 11.2: 이미 공격한 아군도 옮길 수 있고, 쓴 기본 공격은 회복되지 않는다
+        // 이미 공격한 아군도 옮길 수 있고, 쓴 기본 공격은 회복되지 않는다
         [Fact]
         public void Warp_MovesAllyThatAlreadyAttacked_WithoutRestoringItsBasicAttack()
         {
@@ -1245,7 +1245,7 @@ namespace MiniChess.Core.Tests
 
         #region Slash
 
-        // 사용자 확정: 사거리 안(대각선 포함) 선택 칸 기준 가로 4칸, 플레이어가 시계 방향으로 회전, 범위 안 적 전원, 벽에 막히지 않음
+        // 사거리 안(대각선 포함) 선택 칸 기준 가로 4칸, 플레이어가 시계 방향으로 회전, 범위 안 적 전원, 벽에 막히지 않음
         [Fact]
         public void Slash_HitsEveryEnemyInHorizontal4CellsAtSelectedCell_ThroughWalls()
         {
@@ -1297,7 +1297,7 @@ namespace MiniChess.Core.Tests
         /// <summary>박격포를 설치 중으로 만든다(보호막 없이 값만).</summary>
         private static void InstallMortar(Unit mortar) => mortar.IsInstalled = true;
 
-        // 사용자 확정: 해체 상태에서 포격하면 설치 + 보호막, 다음 내 턴 시작에 착탄
+        // 해체 상태에서 포격하면 설치 + 보호막, 다음 내 턴 시작에 착탄
         [Fact]
         public void Bombard_WhenNotInstalled_InstallsWithShield_AndLandsAtNextTurnStart()
         {
@@ -1331,7 +1331,7 @@ namespace MiniChess.Core.Tests
             Assert.Contains(state.Events.Since(0), e => e is UnitDamagedEvent d && d.TargetId == u[1].Id && d.Type == DamageType.Area);
         }
 
-        // 사용자 확정: 착탄한 턴에는 다시 포격 또는 해체만 남는다. 다시 포격해도 보호막은 재충전되지 않는다
+        // 착탄한 턴에는 다시 포격 또는 해체만 남는다. 다시 포격해도 보호막은 재충전되지 않는다
         [Fact]
         public void Bombard_LandingTurn_LeavesOnlyBombardOrUninstall()
         {
@@ -1356,7 +1356,7 @@ namespace MiniChess.Core.Tests
             Assert.Empty(again.Events.OfType<UnitInstallChangedEvent>()); // 이미 설치 중이면 바뀌지 않는다
         }
 
-        // 사용자 확정: 착탄 위치는 조준한 칸에 고정, 예상하고 움직이면 피할 수 있다
+        // 착탄 위치는 조준한 칸에 고정, 예상하고 움직이면 피할 수 있다
         [Fact]
         public void Bombard_EnemyMovingOutOfAimedArea_Dodges()
         {
@@ -1373,7 +1373,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(10, u[1].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 착탄 전에 시전자가 죽어도 예약은 취소되지 않고 그대로 착탄한다
+        // 착탄 전에 시전자가 죽어도 예약은 취소되지 않고 그대로 착탄한다
         [Fact]
         public void Bombard_StillLandsWhenCasterDiesBeforeImpact()
         {
@@ -1413,7 +1413,7 @@ namespace MiniChess.Core.Tests
 
         #region Mortar - Uninstall
 
-        // 사용자 확정: 해체는 설치 중에만 가능. 설치와 보호막이 사라지고, 해체한 턴에도 이동/충격탄 가능
+        // 해체는 설치 중에만 가능. 설치와 보호막이 사라지고, 해체한 턴에도 이동/충격탄 가능
         [Fact]
         public void Uninstall_RemovesInstallAndShield_ThenMoveAndShockShellAreAllowed()
         {
@@ -1441,7 +1441,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveFailReason.None, new MoveAction(u[0], new Position(0, 1)).Validate(state));
         }
 
-        // 사용자 확정: 설치 중에도 외부 강제 이동(실 관문 등)은 허용
+        // 설치 중에도 외부 강제 이동(실 관문 등)은 허용
         [Fact]
         public void Installed_MortarCanStillBeWarpedByAlly()
         {
@@ -1461,7 +1461,7 @@ namespace MiniChess.Core.Tests
 
         #region Mortar - Shock shell / Knockback
 
-        // 사용자 확정(코어 규칙): 세로 차이 >= 가로 차이면 상하, 가로 차이가 더 크면 좌우. 미는 쪽에서 멀어지는 방향
+        // 세로 차이 >= 가로 차이면 상하, 가로 차이가 더 크면 좌우. 미는 쪽에서 멀어지는 방향
         [Theory]
         [InlineData(5, 4, 1, 0)]   // 가로 2 > 세로 1 → 오른쪽
         [InlineData(4, 5, 0, 1)]   // 세로 2 > 가로 1 → 위
@@ -1488,7 +1488,7 @@ namespace MiniChess.Core.Tests
             Assert.All(result.Events.OfType<UnitMovedEvent>(), e => Assert.Equal(MoveKind.Knockback, e.Kind));
         }
 
-        // 사용자 확정: 밀어낸 뒤 이동 거리 제한(누적 2칸)을 건다. [가정] 지속은 대상의 다음 턴(볼라와 같음)
+        // 밀어낸 뒤 이동 거리 제한(누적 2칸)을 건다. 지속은 대상의 다음 턴(볼라와 같음)
         [Fact]
         public void ShockShell_LimitsTargetMoveDistanceAfterPush()
         {
@@ -1508,7 +1508,7 @@ namespace MiniChess.Core.Tests
             Assert.Null(u[1].FindStatus(StatusLibrary.DistanceLimitId));
         }
 
-        // 사용자 확정: 벽/유닛/장애물/보드 끝에 막히면 그 앞에서 멈추고 추가 피해 없음
+        // 벽/유닛/장애물/보드 끝에 막히면 그 앞에서 멈추고 추가 피해 없음
         [Fact]
         public void ShockShell_StopsBeforeBlocker_WithoutExtraDamage()
         {
@@ -1556,7 +1556,7 @@ namespace MiniChess.Core.Tests
 
         #region Obstacle
 
-        // 명세 11.3: 장애물은 이동을 막지만 공격/스킬 사거리는 막지 않는다
+        // 장애물은 이동을 막지만 공격/스킬 사거리는 막지 않는다
         [Fact]
         public void Obstacle_BlocksMovementAndDash_ButNotAttackRange()
         {
@@ -1761,7 +1761,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(AttackFailReason.InvalidTarget, new AttackObstacleAction(u[1], new Position(5, 0)).Validate(state));
         }
 
-        // 명세 11.3: 점령 칸에는 생성 불가. 유닛이 있는 칸에도 불가
+        // 점령 칸에는 생성 불가. 유닛이 있는 칸에도 불가
         [Fact]
         public void Obstacle_CannotBePlacedOnCaptureTileOrOccupiedCell()
         {
@@ -1796,7 +1796,7 @@ namespace MiniChess.Core.Tests
             Assert.False(state.Board.GetCell(new Position(1, 2)).HasObstacle);
         }
 
-        // 사용자 확정: 기준 칸 + 옆 1칸, 일자 베기처럼 회전
+        // 기준 칸 + 옆 1칸, 일자 베기처럼 회전
         [Theory]
         [InlineData(AreaRotation.R0, 3, 2)]
         [InlineData(AreaRotation.R90, 2, 1)]
@@ -1817,7 +1817,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new[] { new Position(2, 2), new Position(x, y) }.OrderBy(p => p.Y).ThenBy(p => p.X), obstacles.OrderBy(p => p.Y).ThenBy(p => p.X));
         }
 
-        // 사용자 확정: 옆 칸이 벽/점령 칸/유닛/보드 밖이면 그 칸만 건너뛰고 기준 칸에는 세운다
+        // 옆 칸이 벽/점령 칸/유닛/보드 밖이면 그 칸만 건너뛰고 기준 칸에는 세운다
         [Theory]
         [InlineData(2, 2, AreaRotation.R0)]   // (3,2) 벽
         [InlineData(2, 2, AreaRotation.R180)] // (1,2) 점령 칸
@@ -1848,7 +1848,7 @@ namespace MiniChess.Core.Tests
         private static Unit CloneOf(GameState state, Unit owner) =>
             state.GetPlayer(owner.Team).Units.Single(unit => unit.SummonOwner == owner && unit.IsAlive);
 
-        // 명세 4.3 + 사용자 확정: 소환한 턴에도 본체는 계속 행동할 수 있고, 분신은 그 턴부터 팀 AP 로 이동/공격
+        // 소환한 턴에도 본체는 계속 행동할 수 있고, 분신은 그 턴부터 팀 AP 로 이동/공격
         [Fact]
         public void ShadowClone_SummonsAdjacent_OwnerKeepsActing_CloneActsSameTurnWithTeamAp()
         {
@@ -1875,7 +1875,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(1, state.CurrentPlayer.Ap.Current); // 6 - 소환 3 - 이동 0(분신) - 공격 2
         }
 
-        // 사용자 확정: 분신은 이동에 AP 를 쓰지 않는다(이동 AP 배율 0). 본체는 그대로 칸마다 쓴다.
+        // 분신은 이동에 AP 를 쓰지 않는다(이동 AP 배율 0). 본체는 그대로 칸마다 쓴다.
         [Fact]
         public void ShadowClone_MovesWithoutAp_OwnerStillPaysPerCell()
         {
@@ -1927,7 +1927,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.None, Check(state, u[0], ScythePiece.ShadowCloneId, 4, 0));
         }
 
-        // 사용자 확정: 본체가 죽으면 분신도 사라진다. 분신이 죽어도 이미 건 표식은 유지(명세 4.5)
+        // 본체가 죽으면 분신도 사라진다. 분신이 죽어도 이미 건 표식은 유지
         [Fact]
         public void ShadowClone_DiesWithOwner_ButMarkSurvivesCloneDeath()
         {
@@ -1948,7 +1948,7 @@ namespace MiniChess.Core.Tests
             Assert.NotNull(u[2].FindStatus(StatusLibrary.CurseMarkId));
         }
 
-        // 사용자 확정: 분신은 점령을 진행하지 못한다
+        // 분신은 점령을 진행하지 못한다
         [Fact]
         public void ShadowClone_OnCaptureTile_DoesNotProgressCapture()
         {
@@ -1968,7 +1968,7 @@ namespace MiniChess.Core.Tests
 
         #region Curse mark
 
-        // 사용자 확정: 저주 표식은 지속 제한이 없고 발동할 때까지 남는다
+        // 저주 표식은 지속 제한이 없고 발동할 때까지 남는다
         [Fact]
         public void CurseMark_HasNoDuration_LastsUntilTriggered()
         {
@@ -1987,7 +1987,7 @@ namespace MiniChess.Core.Tests
             Assert.True(u[1].FindStatus(StatusLibrary.CurseMarkId).Definition.IsPermanent);
         }
 
-        // 명세 4.5 설계안 + 사용자 확정: 본체의 유효 타격 시 표식 소모, 추가 피해 1회
+        // 본체의 유효 타격 시 표식 소모, 추가 피해 1회
         [Fact]
         public void CurseMark_OwnerBasicAttack_ConsumesMarkAndAddsBonus()
         {
@@ -2064,7 +2064,7 @@ namespace MiniChess.Core.Tests
             Assert.Contains(ScythePiece.CloneSwapId, scythe.ExtraSkillIds);
         }
 
-        // 명세 4.4 + 사용자 확정: AP 1, 거리 무제한, 교환 후 본체 공격 가능
+        // AP 1, 거리 무제한, 교환 후 본체 공격 가능
         [Fact]
         public void CloneSwap_SwapsWithFarClone_ThenOwnerCanStillAttack()
         {
@@ -2088,7 +2088,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(AttackFailReason.None, new AttackAction(u[0], u[1]).Validate(state));
         }
 
-        // 사용자 확정: 소환한 턴에도 바로 교환할 수 있고, 공격 후에도 교환할 수 있다
+        // 소환한 턴에도 바로 교환할 수 있고, 공격 후에도 교환할 수 있다
         [Fact]
         public void CloneSwap_AllowedOnSummonTurn_AndAfterAttacking()
         {
@@ -2142,7 +2142,7 @@ namespace MiniChess.Core.Tests
 
         private static IEnumerable<Position> Sorted(IEnumerable<Position> cells) => cells.OrderBy(p => p.X).ThenBy(p => p.Y);
 
-        // [가정] 수리검: 사거리 3(정사각형) 안 적 한 명 피해 2. 벽은 막지 않는다
+        // 수리검: 사거리 3(정사각형) 안 적 한 명 피해 2. 벽은 막지 않는다
         [Fact]
         public void Shuriken_DamagesOneEnemyInSquareRange()
         {
@@ -2159,7 +2159,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(8, u[1].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 한 명만 고르면 높은 피해, 마지막 대상 주변 1칸(대각선 포함) 중 고른 칸에 순간이동해 착지
+        // 한 명만 고르면 높은 피해, 마지막 대상 주변 1칸(대각선 포함) 중 고른 칸에 순간이동해 착지
         [Fact]
         public void ChainSlash_SingleTarget_DealsSingleDamage_AndWarpsToChosenLanding()
         {
@@ -2175,7 +2175,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveKind.Warp, result.Events.OfType<UnitMovedEvent>().Single().Kind);
         }
 
-        // 사용자 확정: 첫 대상의 연쇄 거리(2, 정사각형) 안 다른 적까지 고를 수 있고, 두 명이면 각자 낮은 피해
+        // 첫 대상의 연쇄 거리(2, 정사각형) 안 다른 적까지 고를 수 있고, 두 명이면 각자 낮은 피해
         [Fact]
         public void ChainSlash_TwoTargets_DealsMultiDamageToEach_AndLandsNextToLast()
         {
@@ -2236,7 +2236,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.None, CheckChain(state, u[0], new Position(2, 2), new Position(3, 3), new Position(3, 4)));
         }
 
-        // 사용자 확정: 착지할 칸(벽/유닛 없는 주변 1칸)이 없는 대상은 고를 수 없다
+        // 착지할 칸(벽/유닛 없는 주변 1칸)이 없는 대상은 고를 수 없다
         [Fact]
         public void ChainSlash_TargetWithoutLanding_IsNotCandidate()
         {
@@ -2251,7 +2251,7 @@ namespace MiniChess.Core.Tests
             Assert.DoesNotContain(new Position(3, 0), ChainCandidates(state, u[0]));
         }
 
-        // 사용자 확정: 시전자가 서 있는 칸도 착지 칸(제자리, 이동 없음)
+        // 시전자가 서 있는 칸도 착지 칸(제자리, 이동 없음)
         [Fact]
         public void ChainSlash_CanLandOnCastersOwnCell()
         {
@@ -2269,7 +2269,7 @@ namespace MiniChess.Core.Tests
             Assert.Empty(result.Events.OfType<UnitMovedEvent>());
         }
 
-        // 사용자 확정: 대상이 죽어도 지정한 착지 칸으로 간다. 첫 대상이 죽어도 두 번째 대상은 벤다
+        // 대상이 죽어도 지정한 착지 칸으로 간다. 첫 대상이 죽어도 두 번째 대상은 벤다
         [Fact]
         public void ChainSlash_KillsStillLandOnChosenCell()
         {
@@ -2313,7 +2313,7 @@ namespace MiniChess.Core.Tests
         private static UseSkillAction Correction(Unit caster, Position target, Position direction) =>
             new UseSkillAction(caster, SculptorPiece.CorrectionId, new[] { target, direction });
 
-        // 기획 확정: 봉인 중 이동/기본 공격/스킬 불가, 아군·적 모두 대상으로 지정 불가
+        // 봉인 중 이동/기본 공격/스킬 불가, 아군·적 모두 대상으로 지정 불가
         [Fact]
         public void Seal_BlocksActions_AndMakesUntargetable()
         {
@@ -2338,7 +2338,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.BlockedByStatus, Check(state, u[2], SculptorPiece.SealId, 3, 3));
         }
 
-        // 기획 확정: 장판/지속 피해를 포함한 모든 피해 무효. 회복도 받지 않는다(사용자 확정)
+        // 장판/지속 피해를 포함한 모든 피해 무효. 회복도 받지 않는다
         [Fact]
         public void Seal_BlocksAllDamageAndHealing()
         {
@@ -2360,7 +2360,7 @@ namespace MiniChess.Core.Tests
             Assert.NotNull(u[1].FindStatus(StatusLibrary.BurnId)); // 다른 상태의 지속시간은 정상 감소
         }
 
-        // 기획 제안: 대상 소유자의 다음 턴 종료에 해제. 자신/아군에게 걸면 상대 턴을 지나 내 다음 턴 끝까지
+        // 대상 소유자의 다음 턴 종료에 해제. 자신/아군에게 걸면 상대 턴을 지나 내 다음 턴 끝까지
         [Fact]
         public void Seal_ReleasesAtEndOfTargetOwnersNextTurn()
         {
@@ -2382,7 +2382,7 @@ namespace MiniChess.Core.Tests
             Assert.Null(u[1].FindStatus(StatusLibrary.SealedId));
         }
 
-        // 사용자 확정: 봉인된 호위자는 호위하지 못한다(피해는 원래 대상이 받음)
+        // 봉인된 호위자는 호위하지 못한다(피해는 원래 대상이 받음)
         [Fact]
         public void Seal_SealedGuardianDoesNotGuard()
         {
@@ -2400,7 +2400,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(10, u[1].Stats.CurrentHp);
         }
 
-        // 사용자 확정: 점령 칸 위에서 봉인되면 점령하지 않은 것으로 보고 진행도가 0 이 된다
+        // 점령 칸 위에서 봉인되면 점령하지 않은 것으로 보고 진행도가 0 이 된다
         [Fact]
         public void Seal_OnCaptureTile_ResetsCaptureProgress()
         {
@@ -2420,7 +2420,7 @@ namespace MiniChess.Core.Tests
             Assert.True(state.Capture.IsActive);
         }
 
-        // 사용자 확정: 상하좌우로 2칸 안의 칸을 골라 그 칸까지(1칸 또는 2칸) 강제 이동. 결과 예측 지원
+        // 상하좌우로 2칸 안의 칸을 골라 그 칸까지(1칸 또는 2칸) 강제 이동. 결과 예측 지원
         [Theory]
         [InlineData(4, 5)] // 1칸
         [InlineData(5, 5)] // 2칸
@@ -2443,7 +2443,7 @@ namespace MiniChess.Core.Tests
             Assert.All(result.Events.OfType<UnitMovedEvent>(), moved => Assert.Equal(MoveKind.Knockback, moved.Kind));
         }
 
-        // 사용자 확정: 2칸을 골라도 도중에 막히면 그 앞에서 멈춘다
+        // 2칸을 골라도 도중에 막히면 그 앞에서 멈춘다
         [Fact]
         public void Correction_TwoCells_StopsBeforeBlocker()
         {
@@ -2460,7 +2460,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(stop, u[1].Position);
         }
 
-        // 사용자 확정: 막힌 방향도 고를 수 있다(밀기 시도). 밀리지 않고 피해만, 다른 방향으로 바꾸지 않음
+        // 막힌 방향도 고를 수 있다(밀기 시도). 밀리지 않고 피해만, 다른 방향으로 바꾸지 않음
         [Fact]
         public void Correction_TowardBlockedCell_OnlyDamages()
         {
@@ -2488,7 +2488,7 @@ namespace MiniChess.Core.Tests
         private static UnitBaseStats Inquisitor() =>
             TestGame.Stats("inquisitor", skills: new[] { InquisitorPiece.PurifyId, InquisitorPiece.JudgmentId });
 
-        // 사용자 확정: 정화는 상대 팀이 건 상태를 모두 지운다. 우리 팀이 건 상태는 종류와 상관없이 남는다
+        // 정화는 상대 팀이 건 상태를 모두 지운다. 우리 팀이 건 상태는 종류와 상관없이 남는다
         [Fact]
         public void Purify_RemovesEveryStatusAppliedByEnemyTeam_AndKeepsOwnTeams()
         {
@@ -2509,7 +2509,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(3, result.Events.OfType<StatusRemovedEvent>().Count(e => e.Reason == StatusRemoveReason.Removed));
         }
 
-        // [가정] 대상은 자신을 포함한 아군. 적은 지정할 수 없다
+        // 대상은 자신을 포함한 아군. 적은 지정할 수 없다
         [Fact]
         public void Purify_TargetsSelfOrAlly_NotEnemy()
         {
@@ -2524,7 +2524,7 @@ namespace MiniChess.Core.Tests
             Assert.Empty(u[0].Statuses);
         }
 
-        // 사용자 확정: 가까운 적 하나를 뒤로 밀어낸다. 기절은 걸지 않는다(기절 제거)
+        // 가까운 적 하나를 뒤로 밀어낸다. 기절은 걸지 않는다
         [Fact]
         public void Judgment_PushesEnemyBack_WithoutStun()
         {
@@ -2540,7 +2540,7 @@ namespace MiniChess.Core.Tests
             Assert.DoesNotContain(result.Events, e => e is StatusAppliedEvent);
         }
 
-        // 사용자 확정: 심판은 피해 3 을 준 뒤 밀어낸다
+        // 심판은 피해 3 을 준 뒤 밀어낸다
         [Fact]
         public void Judgment_DealsDamage_ThenPushes()
         {
@@ -2557,7 +2557,7 @@ namespace MiniChess.Core.Tests
             Assert.True(events.FindIndex(e => e is UnitDamagedEvent) < events.FindIndex(e => e is UnitMovedEvent));
         }
 
-        // [가정] 피해로 죽으면 밀기는 일어나지 않는다
+        // 피해로 죽으면 밀기는 일어나지 않는다
         [Fact]
         public void Judgment_KillingBlow_NoPush()
         {
@@ -2572,7 +2572,7 @@ namespace MiniChess.Core.Tests
             Assert.DoesNotContain(result.Events, e => e is UnitMovedEvent);
         }
 
-        // [가정] "가까운 적" = 사거리 1(대각선 포함)
+        // "가까운 적" = 사거리 1(대각선 포함)
         [Fact]
         public void Judgment_OnlyReachesNearbyEnemy()
         {

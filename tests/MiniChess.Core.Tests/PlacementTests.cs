@@ -10,7 +10,7 @@ using Xunit;
 
 namespace MiniChess.Core.Tests
 {
-    /// <summary>배치 단계(사용자 확정: 팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가, 두 팀 배치 후 바로 Battle).</summary>
+    /// <summary>배치 단계(팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가, 두 팀 배치 후 바로 Battle).</summary>
     public class PlacementTests
     {
         private static readonly string[] Lineup =

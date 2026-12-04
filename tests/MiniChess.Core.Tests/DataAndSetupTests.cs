@@ -109,7 +109,7 @@ namespace MiniChess.Core.Tests
             return (state, u);
         }
 
-        // 명세 14: "분신만 남았을 때 전멸 판정" → 미확정. 별도 규칙 결정 전 자동 승패 판정 금지
+        // 소환물만 남았을 때의 전멸 정책을 정하지 않은 설정(Undecided)이면 승패를 임의로 내지 않고 설정 오류를 낸다
         [Fact]
         public void SummonOnlyLeft_WithUndecidedPolicy_RaisesConfigError()
         {
@@ -153,7 +153,7 @@ namespace MiniChess.Core.Tests
             return new TestGame().WithRules(r => r.Match.MaxTurns = maxTurns);
         }
 
-        // 사용자 확정: 최대 턴(전체 턴 번호)이 끝나면 판정. 1) 살아 있는 유닛 수
+        // 최대 턴(전체 턴 번호)이 끝나면 판정. 1) 살아 있는 유닛 수
         [Fact]
         public void TurnLimit_MoreLivingUnitsWins_AndNoNextTurnStarts()
         {
@@ -173,7 +173,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(EndTurnFailReason.NotBattlePhase, new EndTurnAction(state.CurrentTeam).Validate(state));
         }
 
-        // 사용자 확정: 2) 유닛 수가 같으면 남은 체력 합. 보호막은 제외
+        // 2) 유닛 수가 같으면 남은 체력 합. 보호막은 제외
         [Fact]
         public void TurnLimit_SameUnitCount_HigherHpSumWins_IgnoringShields()
         {
@@ -188,7 +188,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(Team.Player2, state.Winner);
         }
 
-        // 사용자 확정: 소환물은 판정에서 제외. 모두 같으면 무승부
+        // 소환물은 판정에서 제외. 모두 같으면 무승부
         [Fact]
         public void TurnLimit_IgnoresSummons_AndAllEqualIsDraw()
         {

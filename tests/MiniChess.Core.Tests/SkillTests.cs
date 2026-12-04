@@ -122,7 +122,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.NotEnoughAp, new UseSkillAction(u[0], Strike, new Position(0, 1)).Validate(state));
         }
 
-        // 명세 14: "벽 너머 사거리 내 대상 공격" → 허용 (스킬도 동일)
+        // 벽 너머라도 사거리 안이면 대상으로 지정할 수 있다(기본 공격과 같다)
         [Fact]
         public void Skill_TargetBehindWall_IsAllowed()
         {
@@ -138,7 +138,7 @@ namespace MiniChess.Core.Tests
 
         #endregion
 
-        #region Combat action rule (명세 3.2)
+        #region Combat action rule
 
         [Fact]
         public void MoveThenSkill_IsAllowed()
@@ -187,7 +187,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(AttackFailReason.None, new AttackAction(u[1], u[3]).Validate(state));
         }
 
-        // 명세 14: "낫이 분신 소환 후 본체 이동/공격/교환" → 모두 거부
+        // 사용 후 행동이 끝나는 스킬(endsCasterActions)을 쓰면 그 턴에는 이동, 기본 공격, 스킬을 모두 거부한다. 지금 이 옵션을 쓰는 프리셋 스킬은 없어 엔진 동작만 검증한다
         [Fact]
         public void EndsCasterActions_BlocksEverythingElseThisTurn()
         {

@@ -13,7 +13,7 @@ using Xunit;
 namespace MiniChess.Core.Tests
 {
     /// <summary>
-    /// 점령(명세 3.5 + 사용자 확정 규칙):
+    /// 점령:
     /// 자기 턴 시작에 자기 유닛이 점령 칸 위에 있으면 +1, 칸에서 빠지면 0, 2회 연속이면 점령 완료 후 칸 소멸.
     /// </summary>
     public class CaptureTests
@@ -56,7 +56,7 @@ namespace MiniChess.Core.Tests
             new EndTurnAction(Team.Player2).Execute(state);
         }
 
-        // 사용자 예시: 1턴에 올려둠 → 돌아오는 내 턴에 1 → 다음 내 턴에 2 → 점령 성공
+        // 예: 1턴에 올려둠 → 돌아오는 내 턴에 1 → 다음 내 턴에 2 → 점령 성공
         [Fact]
         public void Holding_CountsAtOwnTurnStart_AndCompletesAtRequired()
         {
@@ -205,7 +205,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(2, damaged.AppliedAmount);
         }
 
-        // 사용자 확정: 재생 보호막은 점령한 팀의 턴 시작마다 다시 Amount 로 채운다(쌓이지 않음). 상대 팀 턴에는 채우지 않는다
+        // 재생 보호막은 점령한 팀의 턴 시작마다 다시 Amount 로 채운다(쌓이지 않음). 상대 팀 턴에는 채우지 않는다
         [Fact]
         public void RegeneratingShieldReward_RefillsOnOwnerTurnStart_WithoutStacking()
         {

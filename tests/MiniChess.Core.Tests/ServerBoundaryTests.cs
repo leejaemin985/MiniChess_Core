@@ -20,7 +20,7 @@ namespace MiniChess.Core.Tests
     /// </summary>
     public class ServerBoundaryTests
     {
-        // Position 은 읽기 전용 구조체라 변환기가 필요하다(서버/클라도 각자 직렬화 설정에 같은 변환기를 둔다).
+        // 이 테스트는 System.Text.Json 으로 값 직렬화만 확인한다. Position 은 읽기 전용 구조체라 변환기가 필요하다(실제 프로토콜은 ProtocolJson 이 자체 변환기를 둔다).
         private static readonly JsonSerializerOptions Json = new() { Converters = { new PositionConverter() } };
 
         private class PositionConverter : System.Text.Json.Serialization.JsonConverter<Position>

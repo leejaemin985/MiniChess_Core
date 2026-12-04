@@ -134,7 +134,7 @@ namespace MiniChess.Core.Tests
             Assert.Contains(StrikeTarget, landed.Strike.Cells);
         }
 
-        // 상대 덫 칸에 내 덫을 놓으면 상대 덫은 해체되고, 해체는 양쪽에 알린다(사용자 확정). 새로 놓은 덫은 계속 숨긴다.
+        // 상대 덫 칸에 내 덫을 놓으면 상대 덫은 해체되고, 해체는 양쪽에 알린다. 새로 놓은 덫은 계속 숨긴다.
         [Fact]
         public void PlacingATrapOnAHiddenEnemyTrap_DisarmsIt_AndTellsBothTeams()
         {
@@ -213,7 +213,7 @@ namespace MiniChess.Core.Tests
             return game;
         }
 
-        // 착탄 전에 시전자가 죽어도 포격은 남는데(사용자 확정), 스냅샷에는 살아 있는 유닛만 실린다. 시전자 없이 복원되어야 한다.
+        // 착탄 전에 시전자가 죽어도 포격은 남는데, 스냅샷에는 살아 있는 유닛만 실린다. 시전자 없이 복원되어야 한다.
         [Fact]
         public void Restore_KeepsAStrikeWhoseCasterDiedBeforeItLanded()
         {

@@ -139,7 +139,7 @@ namespace MiniChess.Core.Tests
             Assert.Empty(u[1].Statuses);
         }
 
-        // 명세 14: "압축열탄 화상: 대상 소유자 Turn End에 피해"
+        // 지속 피해는 대상 소유자의 Turn End 에 들어가고, 그 뒤 지속시간이 줄어든다(예: 압축열탄 화상)
         [Fact]
         public void DoT_TriggersOnTargetOwnersTurnEnd_BeforeDurationTick()
         {
@@ -206,7 +206,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveBlockReason.None, MovementControl.Check(state, u[0], u[1], MoveKind.Knockback, 1));
         }
 
-        // 볼라 누적 제한안: 이동 명령을 나눠도 합산되어 우회 불가
+        // 볼라 같은 누적 제한: 이동 명령을 나눠도 합산되어 우회할 수 없다
         [Fact]
         public void DistanceLimitStatus_UsesAccumulatedCells()
         {
@@ -227,7 +227,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveFailReason.DistanceLimited, new MoveAction(u[0], new Position(0, 3)).Validate(state));
         }
 
-        // 이동 거리 제한은 일반 이동에만 걸리므로, 돌진/도약/워프 같은 스킬 이동은 누적에 넣지 않는다
+        // 이동 거리 제한은 일반 이동에만 걸리므로, 돌진/워프 같은 스킬 이동은 누적에 넣지 않는다
         [Theory]
         [InlineData(MoveKind.Dash)]
         [InlineData(MoveKind.Warp)]
@@ -242,7 +242,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(1, u[0].TurnState.VoluntaryCellsMoved);
         }
 
-        // 같은 Id 라도 정의가 다르면(점령 보상 화상 vs 스킬 화상) 나중에 건 정의의 수치를 따른다
+        // 같은 건이라도 정의 객체가 다르면 나중에 건 정의로 바꾸고 그 수치를 따른다
         [Fact]
         public void Refresh_WithDifferentDefinitionOfSameId_UsesNewDefinition()
         {

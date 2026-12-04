@@ -16,7 +16,7 @@ using Xunit;
 namespace MiniChess.Core.Tests
 {
     /// <summary>
-    /// 2차 검수 대응: 네트워크 입력 방어, 공용 JSON 형식, 배치 숨김, 무효 처리, 복원 경기 읽기 전용, 상태 정의 복원 일치.
+    /// 방어와 일관성 검사: 네트워크 입력 방어, 공용 JSON 형식, 배치 숨김, 무효 처리, 복원 경기 읽기 전용, 상태 정의 복원 일치.
     /// </summary>
     public class HardeningTests
     {

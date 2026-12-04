@@ -25,7 +25,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveFailReason.None, new MoveAction(u[0], new Position(1, 0)).Validate(state));
         }
 
-        // 명세 14: "A 공격 후 B가 A를 워프" → 외부 이동은 허용, A의 기본 공격 기록은 회복되지 않음
+        // 공격한 유닛을 다른 유닛이 옮기는 외부 이동은 허용되고, 기본 공격 기록은 회복되지 않는다
         [Theory]
         [InlineData(MoveKind.Warp)]
         [InlineData(MoveKind.Knockback)]

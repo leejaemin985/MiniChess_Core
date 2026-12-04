@@ -20,7 +20,7 @@ using Xunit;
 namespace MiniChess.Core.Tests
 {
     /// <summary>
-    /// 토큰(사용자 확정 규칙):
+    /// 토큰:
     /// 토큰 라운드의 각 팀 턴 시작에 빈 칸(벽/유닛/장애물/점령 칸 제외) 하나에 토큰이 생기고, 그 턴 종료에 사라진다.
     /// 그 팀 유닛이 칸에 들어가면(지나가기 포함) 먹는다. 힐은 유닛 회복, AP 는 팀 AP. 최대치에 막혀도 토큰은 사라진다.
     /// </summary>
@@ -66,7 +66,7 @@ namespace MiniChess.Core.Tests
             new EndTurnAction(Team.Player2).Execute(state);
         }
 
-        // 아래 줄 P1 (0,0), P2 (4,0). 후보는 (1,0) (2,0) (3,0) 과 위 줄 전부.
+        // 아래 줄 P1 (0,0), P2 (4,0). 위 줄은 벽이라 후보는 (1,0) (2,0) (3,0) 뿐이다.
         private static readonly string[] Corridor =
         {
             "#####",
@@ -75,7 +75,6 @@ namespace MiniChess.Core.Tests
 
         #region 주기
 
-        // 사용자 예시: 3 라운드 힐, 4 없음, 5 AP, 7 힐 ...
         [Theory]
         [InlineData(1, null)]
         [InlineData(2, null)]
@@ -228,7 +227,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(2, Assert.Single(state.Events.All.OfType<TokenConsumedEvent>()).Amount);
         }
 
-        // 덫에 걸려 도중에 멈추면 못 간 칸의 비용은 돌려받는다(이동 비용을 먼저 내도록 바꾼 뒤에도 기존 규칙 유지).
+        // 덫에 걸려 도중에 멈추면 못 간 칸의 비용은 돌려받는다. 도중에 먹은 토큰 AP 는 그대로 남는다.
         [Fact]
         public void MoveStoppedByTrap_RefundsUnmovedCells_AndKeepsTokenAp()
         {
@@ -283,7 +282,7 @@ namespace MiniChess.Core.Tests
             Assert.Empty(state.Events.All.OfType<TokenConsumedEvent>());
         }
 
-        // 사용자 확정: 소환체(사신 분신)는 같은 팀이어도 토큰을 먹지 않는다(점령과 같은 규칙)
+        // 소환물(낫 분신)은 같은 팀이어도 토큰을 먹지 않는다(점령과 같은 규칙)
         [Fact]
         public void Summon_DoesNotConsume()
         {
