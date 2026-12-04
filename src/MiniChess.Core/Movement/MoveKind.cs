@@ -20,8 +20,5 @@ namespace MiniChess.Core.Movement
 
         /// <summary>밀려남.</summary>
         Knockback,
-
-        /// <summary>당겨짐.</summary>
-        Pull,
     }
 }

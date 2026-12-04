@@ -29,7 +29,6 @@ namespace MiniChess.Core.Tests
         [Theory]
         [InlineData(MoveKind.Warp)]
         [InlineData(MoveKind.Knockback)]
-        [InlineData(MoveKind.Pull)]
         public void ExternalMove_AfterAttack_IsAllowed_AndDoesNotRestoreBasicAttack(MoveKind kind)
         {
             var (state, u) = new TestGame()

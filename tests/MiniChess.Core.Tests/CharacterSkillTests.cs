@@ -878,7 +878,7 @@ namespace MiniChess.Core.Tests
 
             Statuses.StatusSystem.Apply(state, StatusLibrary.Stunned(1), u[0], u[1]);
 
-            foreach (MoveKind kind in new[] { MoveKind.Knockback, MoveKind.Pull, MoveKind.Swap, MoveKind.Warp })
+            foreach (MoveKind kind in new[] { MoveKind.Knockback, MoveKind.Swap, MoveKind.Warp })
                 Assert.Equal(MoveBlockReason.None, MovementControl.Check(state, u[0], u[1], kind, 1));
             Assert.Equal(MoveBlockReason.Stunned, MovementControl.Check(state, u[0], u[0], MoveKind.Warp, 1));
             Assert.True(u[0].IsTargetable);
