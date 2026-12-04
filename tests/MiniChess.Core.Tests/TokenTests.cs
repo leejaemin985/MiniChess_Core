@@ -7,6 +7,7 @@ using MiniChess.Core.Data;
 using MiniChess.Core.Effects;
 using MiniChess.Core.Effects.Zones;
 using MiniChess.Core.Events;
+using MiniChess.Core.Movement;
 using MiniChess.Core.Statuses.Library;
 using MiniChess.Core.Presets;
 using MiniChess.Core.Snapshots;
@@ -241,6 +242,26 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new Position(2, 0), u[0].Position);
             Assert.Null(state.Token);
             Assert.Equal(apBefore - 2 + 4, state.GetPlayer(Team.Player1).Ap.Current);
+
+            // 칸 효과(덫)가 먼저 발동하고 토큰을 먹는다
+            List<GameEvent> events = state.Events.All.ToList();
+            Assert.True(events.FindIndex(e => e is CellEffectTriggeredEvent) < events.FindIndex(e => e is TokenConsumedEvent));
+        }
+
+        // 밀려남이나 순간이동처럼 이동 방식과 무관하게 그 팀 유닛이 칸에 들어가면 먹는다
+        [Theory]
+        [InlineData(MoveKind.Knockback)]
+        [InlineData(MoveKind.Warp)]
+        public void NonPathMoveIntoTokenCell_Consumes(MoveKind kind)
+        {
+            var (state, u) = TokenAtMiddle(TokenKind.Ap);
+            Position[] path = kind == MoveKind.Warp ? new[] { new Position(2, 0) } : new[] { new Position(1, 0), new Position(2, 0) };
+
+            MovementResolver.Resolve(state, u[0], u[1], kind, path);
+
+            Assert.Equal(new Position(2, 0), u[0].Position);
+            Assert.Null(state.Token);
+            Assert.Single(state.Events.All.OfType<TokenConsumedEvent>());
         }
 
         [Fact]

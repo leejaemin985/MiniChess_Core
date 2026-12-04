@@ -235,6 +235,59 @@ namespace MiniChess.Core.Tests
             Assert.Equal(3, u[0].Stats.Shield); // 쌓이지 않음
         }
 
+        // 상대 턴 시작에는 채우지 않는다. 점령 뒤 보드에 올라온 소환물(분신)도 다음 재생 때 받는다
+        [Fact]
+        public void RegeneratingShieldReward_SkipsOpponentTurnStart_AndCoversSummonsPlacedLater()
+        {
+            var (state, u) = new TestGame()
+                .WithMap(CaptureMap)
+                .WithRules(r => r.Capture.RewardPool = new() { new ShieldReward(3, regenerate: true) })
+                .Place(Team.Player1, 3, 2)
+                .Place(Team.Player2, 4, 4)
+                .Start();
+            new MoveAction(u[0], Tile).Execute(state);
+            PassRound(state);
+            PassRound(state);
+            Assert.Equal(3, u[0].Stats.Shield);
+
+            Combat.DamageSystem.Apply(state, new Combat.DamageRequest(null, u[0], 2, Combat.DamageType.Direct));
+            Unit clone = state.CreateUnit(Team.Player1, TestGame.Stats("clone"));
+            clone.IsSummon = true;
+            Assert.True(state.Board.TrySpawn(clone, new Position(1, 0)));
+
+            new EndTurnAction(Team.Player1).Execute(state); // P2 턴 시작: 채우지 않음
+            Assert.Equal(1, u[0].Stats.Shield);
+            Assert.Equal(0, clone.Stats.Shield);
+
+            new EndTurnAction(Team.Player2).Execute(state); // P1 턴 시작: 재생
+            Assert.Equal(3, u[0].Stats.Shield);
+            Assert.Equal(3, clone.Stats.Shield);
+        }
+
+        // 점령 판정은 시작 단계의 마지막이다. 시작 효과로 점령 칸의 유닛이 죽으면 세지 않는다
+        [Fact]
+        public void UnitKilledByTurnStartEffect_IsNotCounted()
+        {
+            var (state, u) = new TestGame()
+                .WithMap(CaptureMap)
+                .Place(Team.Player1, 3, 2)
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 0, 6)
+                .Start();
+            new MoveAction(u[0], Tile).Execute(state);
+            var lethal = new TestStatusBehavior
+            {
+                Triggered = c => Combat.DamageSystem.Apply(c.State, new Combat.DamageRequest(null, c.Target, 100, Combat.DamageType.Area)),
+            };
+            StatusSystem.Apply(state, new StatusDefinition("lethal", 1, StatusStackPolicy.Refresh, null,
+                new StatusTiming(TurnStep.StartScheduledEffects, TimingOwner.TargetOwner, includeApplicationTurn: true), lethal), u[0], u[2]);
+
+            PassRound(state);
+
+            Assert.False(u[0].IsAlive);
+            Assert.DoesNotContain(state.Events.All, e => e is CaptureProgressChangedEvent changed && changed.Team == Team.Player1 && changed.Progress > 0);
+        }
+
         [Fact]
         public void BasicAttackStatusReward_AppliesStatusOnBasicAttack()
         {

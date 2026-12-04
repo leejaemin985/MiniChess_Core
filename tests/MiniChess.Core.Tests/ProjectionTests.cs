@@ -169,6 +169,17 @@ namespace MiniChess.Core.Tests
             Assert.Single(game.GetVisibleEvents(Team.Player1, new GameEvent[] { removed }));
         }
 
+        // 숨긴 덫이 덮어써져 사라질 때도 상대에게 알리지 않는다
+        [Fact]
+        public void OwnTrapReplaced_IsHiddenFromOpponent()
+        {
+            var removed = new CellEffectRemovedEvent(TrapCell, CellEffectLayer.Trap, CellEffectKinds.RootTrap, Team.Player1, CellEffectRemoveReason.Replaced);
+            GameController game = StartedGame();
+
+            Assert.Empty(game.GetVisibleEvents(Team.Player2, new GameEvent[] { removed }));
+            Assert.Single(game.GetVisibleEvents(Team.Player1, new GameEvent[] { removed }));
+        }
+
         #endregion
 
         #region Restore

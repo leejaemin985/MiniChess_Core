@@ -317,6 +317,28 @@ namespace MiniChess.Core.Tests
             Assert.Equal(AttackFailReason.None, new AttackAction(u[0], u[1]).Validate(state));
         }
 
+        // 분신은 점령을 유지하지 못한다: 점령 칸의 본체가 분신과 자리를 바꾸면 진행도가 바로 0 이 되고, 분신은 진행하지 못한다
+        [Fact]
+        public void CloneSwap_OwnerLeavesCaptureTile_CloneCannotKeepIt()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", "...C...", ".......", ".......", ".......")
+                .Place(Team.Player1, 3, 3, ScytheWithSwap())
+                .Place(Team.Player2, 6, 6)
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            Assert.Equal(1, state.Capture.GetProgress(Team.Player1));
+
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 2);
+            Use(state, u[0], ScythePiece.CloneSwapId, 3, 2);
+
+            Assert.Equal(new Position(3, 3), CloneOf(state, u[0]).Position);
+            Assert.Equal(0, state.Capture.GetProgress(Team.Player1));
+            EndTurn(state);
+            EndTurn(state);
+            Assert.Equal(0, state.Capture.GetProgress(Team.Player1));
+        }
+
         // 소환한 턴에도 바로 교환할 수 있고, 공격 후에도 교환할 수 있다
         [Fact]
         public void CloneSwap_AllowedOnSummonTurn_AndAfterAttacking()
