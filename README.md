@@ -13,7 +13,7 @@
 | `src/MiniChess.Core/` | 규칙 엔진. 이 문서의 대부분 |
 | `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 명령 실행(`CommandExecutor`) |
 | `tests/MiniChess.Core.Tests/` | xUnit 테스트(net8.0). Unity 는 컴파일하지 않는다(asmdef 의 `MINICHESS_DOTNET_TESTS_ONLY`) |
-| `ASSUMPTIONS.md` | 확정되지 않은 수치와 임시 정책. 프리셋 값을 바꾸면 같이 고친다 |
+| `GAME_DESIGN.md` | 게임 규칙과 기획 결정(명세 이후 정하거나 바꾼 것, 확정/가정 표시, 수치 조정 기록). 규칙이나 프리셋 값을 바꾸면 같이 고친다 |
 | `MiniChessSpec_v0.7_KO.pdf` | 기획 명세 |
 | `MiniChess.Core.asmdef` | Unity 어셈블리 정의. Core 와 Protocol 을 한 어셈블리로 묶는다 |
 | `Directory.Build.props` | 빌드 결과물을 `.artifacts/` 로 모은다(Unity 가 bin/obj 의 DLL 을 가져가지 않게) |
@@ -114,7 +114,7 @@
 2. `Characters/PieceModules.cs` 의 `All` 에 한 줄 추가
 3. `Characters/SkillTuning.cs` 에 `{이름}Tuning` 속성 추가
 4. `Presets/PrototypeTestPreset.cs`: `CreateCharacters` 에 능력치, `CreateSkillTuning` 에 스킬 수치
-5. `ASSUMPTIONS.md` 에 임시 값과 근거
+5. `GAME_DESIGN.md` 8장에 규칙과 수치 근거
 6. 테스트: `CharacterSkillTests`
 
 - 수치는 Piece 파일에 직접 쓰지 않는다. `{이름}Tuning` 으로 받고 프리셋에서 채운다. 값이 비면 그 스킬은 설정 누락(`ConfigMissing`)으로 쓸 수 없다.
@@ -136,7 +136,7 @@
 - 클라이언트 연출이 그 이벤트를 쓰는지 확인한다(Core 밖).
 
 ### 규칙과 수치 변경
-- **수치만**: `PrototypeTestPreset` 과 `ASSUMPTIONS.md`. `ConfigHash` 는 자동으로 바뀐다.
+- **수치만**: `PrototypeTestPreset` 과 `GAME_DESIGN.md`(해당 줄과 부록 A). `ConfigHash` 는 자동으로 바뀐다.
 - **규칙 코드**: `ConfigHash` 에 잡히지 않으므로 `ProtocolInfo.Version` 을 올린다.
 - **개발용 규칙**(`GameRuleData.Test`): 로컬 경기 전용이다. 온라인 설정에서는 비어 있다(null).
 

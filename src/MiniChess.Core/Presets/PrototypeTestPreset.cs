@@ -15,7 +15,7 @@ namespace MiniChess.Core.Presets
     /// 플레이 테스트용 프리셋. 확정 밸런스가 아니다.
     ///   - 규칙/맵: 기획 v0.7 의 [프로토타입] 값
     ///   - 캐릭터 수치: 명세상 TBD 이며 이 프리셋에서만 임시로 채운다
-    /// 임시로 정한 값과 근거는 저장소 루트의 ASSUMPTIONS.md 에 기록한다. 값을 바꾸면 그 문서도 함께 갱신한다.
+    /// 임시로 정한 값과 근거는 저장소 루트의 GAME_DESIGN.md 에 기록한다. 값을 바꾸면 그 문서도 함께 갱신한다.
     /// </summary>
     public static class PrototypeTestPreset
     {
@@ -31,7 +31,7 @@ namespace MiniChess.Core.Presets
                     TurnRecoveryAp = 10,
                     CarryOver = true,
                     // 선공 보정: 후공 시작 AP 에 한 번 더하는 값. 값은 여기에만 둔다.
-                    // 바꾸면 ASSUMPTIONS.md "선공 보정"의 현재 값과 조정 기록도 함께 고친다.
+                    // 바꾸면 GAME_DESIGN.md "선공 보정"의 현재 값(1장)과 조정 기록(부록 A)도 함께 고친다.
                     SecondPlayerStartBonus = 4,
                 },
                 ActionCost = new ActionCostData
@@ -63,7 +63,7 @@ namespace MiniChess.Core.Presets
                 // 사용자 확정: 8 라운드부터 매 턴 종료 시 전체 피해 1, 라운드마다 +1.
                 Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 1, DamageIncreasePerRound = 1 },
                 // 사용자 확정: 3 라운드부터 2 라운드마다 양 팀 턴에 각자 토큰, 힐 → AP 순. 수치(AP 4, 체력 3)는 플레이 테스트로 조정
-                // 값을 바꾸면 ASSUMPTIONS.md "토큰"도 함께 고친다.
+                // 값을 바꾸면 GAME_DESIGN.md "토큰"(7장)도 함께 고친다.
                 Token = new TokenRuleData
                 {
                     StartRound = 3,
@@ -97,7 +97,7 @@ namespace MiniChess.Core.Presets
             };
         }
 
-        /// <summary>모든 캐릭터에 임시 수치를 채운 정의. [가정] ASSUMPTIONS.md 참고.</summary>
+        /// <summary>모든 캐릭터에 임시 수치를 채운 정의. [가정] GAME_DESIGN.md 8장 참고.</summary>
         public static List<CharacterDefinition> CreateCharacters()
         {
             var temporaryStats = new Dictionary<string, (int Hp, int Attack, int Range)>
@@ -134,7 +134,7 @@ namespace MiniChess.Core.Presets
             return PieceModules.CreateSkillCatalog(CreateSkillTuning());
         }
 
-        /// <summary>스킬 임시 수치. [가정] 모두 명세상 TBD. ASSUMPTIONS.md 참고.</summary>
+        /// <summary>스킬 임시 수치. [가정] 모두 명세상 TBD. GAME_DESIGN.md 8장 참고.</summary>
         public static SkillTuning CreateSkillTuning()
         {
             var t = new SkillTuning();
