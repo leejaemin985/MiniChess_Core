@@ -367,6 +367,21 @@ namespace MiniChess.Core.Tests
             Assert.Equal(3, ObstacleAt(state, 1, 2).Hp);
         }
 
+        // 장애물 공격과 기본 공격은 턴당 한 번을 함께 쓴다(기본 공격을 먼저 해도 막힌다)
+        [Fact]
+        public void Obstacle_AttackAfterBasicAttack_IsRejected()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player2, 0, 1, TestGame.Stats(hp: 20))
+                .Start();
+            CellEffectSystem.Place(state, new Position(1, 0), new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[1], 99, state.TurnNumber), 4));
+
+            new AttackAction(u[0], u[1]).Execute(state);
+
+            Assert.Equal(AttackFailReason.AlreadyUsedThisTurn, new AttackObstacleAction(u[0], new Position(1, 0)).Validate(state));
+        }
+
         [Fact]
         public void Obstacle_AttackRequiresRangeAndAnObstacle()
         {

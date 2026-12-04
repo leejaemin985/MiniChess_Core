@@ -117,8 +117,9 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new[] { (TurnStep.StartPositiveEffects, Team.Player1) }, field.Calls);
         }
 
+        // 단계 사이의 순서는 TurnOrderTests 가 본다
         [Fact]
-        public void EndAreaEffect_RunsAfterDoTStep()
+        public void EndAreaEffect_RunsOnceAtItsStep_OnOccupantOwnersTurnEnd()
         {
             var (state, u) = new TestGame().Place(Team.Player1, 0, 0).Place(Team.Player2, 6, 6).Start();
             var area = new TestTurnCellEffect { Step = TurnStep.EndAreaEffects };

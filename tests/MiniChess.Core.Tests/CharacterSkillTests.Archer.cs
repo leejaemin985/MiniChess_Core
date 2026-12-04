@@ -73,11 +73,12 @@ namespace MiniChess.Core.Tests
                 .Place(Team.Player2, 2, 2)
                 .Start();
             Use(state, u[0], ArcherPiece.BolaId, 2, 2);
+            EndTurn(state); // 제한이 걸리는 대상의 턴
 
-            MovementResult result = MovementResolver.Resolve(
-                state, u[1], u[0], MoveKind.Knockback, new[] { new Position(3, 2), new Position(4, 2), new Position(5, 2) });
+            MovementResult result = Knockback.PushToward(state, u[1], u[0], (1, 0), 3);
 
             Assert.Equal(3, result.CellsMoved);
+            Assert.Equal(new Position(5, 2), u[1].Position);
         }
 
         [Fact]

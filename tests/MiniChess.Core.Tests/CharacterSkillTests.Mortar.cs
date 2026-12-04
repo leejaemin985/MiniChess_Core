@@ -264,6 +264,85 @@ namespace MiniChess.Core.Tests
             Assert.Equal(9, u[3].Stats.CurrentHp);
         }
 
+        // 밀려나며 지나는 칸의 효과가 발동한다: 적의 덫을 밟으면 피해와 속박을 받고 그 칸에서 멈춘다
+        [Fact]
+        public void ShockShell_PushThroughEnemyTrap_TriggersItAndStopsThere()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 1, Mortar())
+                .Place(Team.Player2, 3, 2)
+                .Start();
+            var zone = new FieldZone(ChemistPiece.RootTrapId, u[0], 99, state.TurnNumber);
+            CellEffectSystem.Place(state, new Position(3, 3), new RootTrap(zone, 2, StatusLibrary.Root(1, false), singleUse: true));
+
+            Use(state, u[0], MortarPiece.ShockShellId, 3, 2);
+
+            Assert.Equal(new Position(3, 3), u[1].Position);
+            Assert.Equal(7, u[1].Stats.CurrentHp); // 충격탄 1 + 덫 2
+            Assert.NotNull(u[1].FindStatus(StatusLibrary.RootId));
+        }
+
+        // 밀리는 길이 유닛이나 장애물에 막히면 그 앞에서 멈춘다. 덜 밀리거나 못 밀려도 이동 거리 제한은 걸린다
+        [Fact]
+        public void ShockShell_BlockedByUnitOrObstacle_StopsBeforeIt_AndStillLimitsMovement()
+        {
+            var (state, u) = Game()
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Place(Team.Player1, 3, 1, Mortar())
+                .Place(Team.Player2, 3, 2)
+                .Place(Team.Player2, 3, 4)
+                .Place(Team.Player1, 5, 1, Mortar())
+                .Place(Team.Player2, 5, 2)
+                .Start();
+            var zone = new FieldZone(SeamstressPiece.ObstacleId, u[0], 99, state.TurnNumber);
+            CellEffectSystem.Place(state, new Position(5, 3), new Obstacle(zone, 4));
+
+            Use(state, u[0], MortarPiece.ShockShellId, 3, 2); // 2칸째(3,4)에 유닛
+            Use(state, u[3], MortarPiece.ShockShellId, 5, 2); // 1칸째(5,3)에 장애물
+
+            Assert.Equal(new Position(3, 3), u[1].Position);
+            Assert.Equal(new Position(5, 2), u[4].Position);
+            Assert.Equal(9, u[1].Stats.CurrentHp);
+            Assert.Equal(9, u[4].Stats.CurrentHp);
+            Assert.NotNull(u[1].FindStatus(StatusLibrary.DistanceLimitId));
+            Assert.NotNull(u[4].FindStatus(StatusLibrary.DistanceLimitId));
+        }
+
+        // 충격탄 피해로 죽으면 밀지 않고 이동 거리 제한도 걸지 않는다
+        [Fact]
+        public void ShockShell_KillingBlow_NoPushAndNoLimit()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 1, Mortar())
+                .Place(Team.Player2, 3, 2, TestGame.Stats(hp: 1))
+                .Place(Team.Player2, 6, 6)
+                .Start();
+
+            Use(state, u[0], MortarPiece.ShockShellId, 3, 2);
+
+            Assert.False(u[1].IsAlive);
+            Assert.DoesNotContain(state.Events.All, e => e is UnitMovedEvent);
+            Assert.DoesNotContain(state.Events.All, e => e is StatusAppliedEvent applied && applied.Status.StatusId == StatusLibrary.DistanceLimitId);
+        }
+
+        // 밀어내기는 외부 이동이라 속박의 외부 이동 정책을 따른다(외부 이동까지 막는 속박이면 피해만 받고 밀리지 않는다)
+        [Theory]
+        [InlineData(false, 3, 4)]
+        [InlineData(true, 3, 2)]
+        public void ShockShell_FollowsRootsExternalMovePolicy(bool blocksExternalMoves, int x, int y)
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 1, Mortar())
+                .Place(Team.Player2, 3, 2)
+                .Start();
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Root(1, blocksExternalMoves), u[1], u[0]);
+
+            Use(state, u[0], MortarPiece.ShockShellId, 3, 2);
+
+            Assert.Equal(new Position(x, y), u[1].Position);
+            Assert.Equal(9, u[1].Stats.CurrentHp);
+        }
+
         #endregion
     }
 }

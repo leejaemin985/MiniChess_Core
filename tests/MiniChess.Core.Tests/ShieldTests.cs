@@ -21,6 +21,25 @@ namespace MiniChess.Core.Tests
                 .Start();
         }
 
+        // 피해 종류와 무관하게 보호막이 먼저 흡수한다
+        [Theory]
+        [InlineData(DamageType.Direct)]
+        [InlineData(DamageType.DoT)]
+        [InlineData(DamageType.Area)]
+        [InlineData(DamageType.MarkBonus)]
+        [InlineData(DamageType.Redirected)]
+        [InlineData(DamageType.Fatigue)]
+        public void Shield_AbsorbsEveryDamageType(DamageType type)
+        {
+            var (state, u) = Game();
+            DamageSystem.AddShield(state, u[1], "A", 3, source: null);
+
+            DamageSystem.Apply(state, new DamageRequest(null, u[1], 2, type));
+
+            Assert.Equal(1, u[1].Stats.Shield);
+            Assert.Equal(10, u[1].Stats.CurrentHp);
+        }
+
         [Fact]
         public void DifferentIds_Coexist_AndSum()
         {

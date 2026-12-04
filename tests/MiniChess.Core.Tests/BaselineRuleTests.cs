@@ -233,7 +233,7 @@ namespace MiniChess.Core.Tests
         public void SecondPlayerStartBonus_AddsToSecondPlayerStartApOnce()
         {
             var (state, _) = new TestGame()
-                .WithRules(r => { r.Ap = new ApRuleData { MaxAp = 14, StartAp = 8, TurnRecoveryAp = 10, CarryOver = true, SecondPlayerStartBonus = 3 }; })
+                .WithRules(r => { r.Ap = new ApRuleData { MaxAp = 30, StartAp = 8, TurnRecoveryAp = 10, CarryOver = true, SecondPlayerStartBonus = 3 }; })
                 .Place(Team.Player1, 0, 0)
                 .Place(Team.Player2, 6, 6)
                 .Start();
@@ -246,7 +246,7 @@ namespace MiniChess.Core.Tests
 
             new EndTurnAction(Team.Player2).Execute(state);
             new EndTurnAction(Team.Player1).Execute(state);
-            Assert.Equal(14, state.GetPlayer(Team.Player2).Ap.Current); // 11 + 10, 최대 14
+            Assert.Equal(21, state.GetPlayer(Team.Player2).Ap.Current); // 11 + 10. 보정을 다시 더하면 24 가 된다(최대치에 닿지 않게 둔다)
         }
 
         [Fact]

@@ -107,6 +107,7 @@ namespace MiniChess.Core.Tests
         [Theory]
         [InlineData(DamageType.DoT)]
         [InlineData(DamageType.Area)]
+        [InlineData(DamageType.MarkBonus)]
         public void Guard_DoesNotRedirectNonDirectDamage(DamageType type)
         {
             var (state, u) = Game()
@@ -120,6 +121,28 @@ namespace MiniChess.Core.Tests
 
             Assert.Equal(8, u[1].Stats.CurrentHp);
             Assert.Equal(10, u[0].Stats.CurrentHp);
+        }
+
+        // 호위가 보호막보다 먼저 처리된다: 넘어간 피해는 호위자의 보호막이 흡수하고, 보호 대상의 보호막은 그대로이며 피해 0 의 피격이 남는다
+        [Fact]
+        public void Guard_RedirectedDamage_IsAbsorbedByGuardiansShield_TargetKeepsItsShield()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0)
+                .Place(Team.Player1, 1, 0)
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            Statuses.StatusSystem.Apply(state, GuardStatus, u[1], u[0]);
+            DamageSystem.AddShield(state, u[0], "GUARDIAN", 5, source: null);
+            DamageSystem.AddShield(state, u[1], "TARGET", 5, source: null);
+
+            Hit(state, u[1], 3);
+
+            Assert.Equal(5, u[1].Stats.Shield);
+            Assert.Equal(10, u[1].Stats.CurrentHp);
+            Assert.Equal(2, u[0].Stats.Shield); // GuardStatus 는 감소량 0
+            Assert.Equal(10, u[0].Stats.CurrentHp);
+            Assert.Contains(state.Events.All, e => e is UnitDamagedEvent d && d.TargetId == u[1].Id && d.Type == DamageType.Direct && d.AppliedAmount == 0);
         }
 
         [Fact]
