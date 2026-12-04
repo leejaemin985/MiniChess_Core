@@ -23,8 +23,6 @@ namespace MiniChess.Core.Effects.Zones
             return CellEnterResult.Continue;
         }
 
-        public virtual void OnStop(CellEffectContext context) { }
-
         public void OnTurnStep(CellTurnContext context)
         {
             OnZoneTurnStep(context);

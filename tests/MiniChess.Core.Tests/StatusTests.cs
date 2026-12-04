@@ -80,19 +80,6 @@ namespace MiniChess.Core.Tests
             Assert.Equal(StatusRemoveReason.Replaced, state.Events.All.OfType<StatusRemovedEvent>().Single().Reason);
         }
 
-        [Fact]
-        public void Ignore_KeepsExisting()
-        {
-            var (state, u) = TwoUnits();
-            StatusDefinition def = Def(stack: StatusStackPolicy.Ignore);
-            StatusEffect first = StatusSystem.Apply(state, def, u[1], u[0]);
-
-            StatusEffect second = StatusSystem.Apply(state, def, u[1], u[0]);
-
-            Assert.Null(second);
-            Assert.Same(first, Assert.Single(u[1].Statuses));
-        }
-
         #endregion
 
         #region Timing

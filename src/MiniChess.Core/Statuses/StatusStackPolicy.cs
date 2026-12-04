@@ -11,8 +11,5 @@ namespace MiniChess.Core.Statuses
 
         /// <summary>기존 효과를 제거하고 새 효과로 교체한다.</summary>
         Replace,
-
-        /// <summary>기존 효과를 유지하고 새 부여는 무시한다.</summary>
-        Ignore,
     }
 }

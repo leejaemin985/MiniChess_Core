@@ -47,8 +47,7 @@ namespace MiniChess.Core.Actions
             PayCost(state, Attacker);
             state.Events.Record(new UnitAttackedEvent(Attacker.Id, Target.Id));
 
-            int damage = Attacker.Stats.Attack + StatusSystem.ConsumeBasicAttackBonus(state, Attacker);
-            var request = new DamageRequest(Attacker, Target, damage, DamageType.Direct);
+            var request = new DamageRequest(Attacker, Target, Attacker.Stats.Attack, DamageType.Direct);
             DamageOutcome outcome = DamageSystem.Apply(state, request);
             ApplyOnHitStatuses(state);
 

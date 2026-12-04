@@ -154,7 +154,7 @@ namespace MiniChess.Core.Tests
 
             Warp(u[0], (1, 0), (3, 0)).Execute(state);
 
-            Assert.Equal((1, 1), (atDestination.EnterCount, atDestination.StopCount));
+            Assert.Equal(1, atDestination.EnterCount);
         }
 
         [Fact]

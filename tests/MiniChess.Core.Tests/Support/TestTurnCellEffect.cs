@@ -16,8 +16,6 @@ namespace MiniChess.Core.Tests.Support
 
         public CellEnterResult OnEnter(CellEffectContext context) => CellEnterResult.Continue;
 
-        public void OnStop(CellEffectContext context) { }
-
         public void OnTurnStep(CellTurnContext context)
         {
             var occupant = context.Cell.Occupant;

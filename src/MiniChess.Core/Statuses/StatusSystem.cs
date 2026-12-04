@@ -36,9 +36,6 @@ namespace MiniChess.Core.Statuses
             {
                 switch (definition.StackPolicy)
                 {
-                    case StatusStackPolicy.Ignore:
-                        return null;
-
                     // 같은 정의면 갱신한다. 같은 건이라도 정의 객체가 다르면 수치가 다를 수 있어 새 정의로 교체한다.
                     case StatusStackPolicy.Refresh when ReferenceEquals(existing.Definition, definition):
                         existing.Reapply(source, sourceTeam,
@@ -175,24 +172,6 @@ namespace MiniChess.Core.Statuses
         {
             return unit.Statuses.Any(status =>
                 status.Definition.Behavior != null && status.Definition.Behavior.BlocksHpChange(new StatusContext(state, status)));
-        }
-
-        /// <summary>기본 공격 추가 피해를 주는 상태들의 합을 구하고, 그 상태들을 소모(Consumed)한다.</summary>
-        internal static int ConsumeBasicAttackBonus(GameState state, Unit attacker)
-        {
-            int total = 0;
-
-            foreach (StatusEffect status in attacker.Statuses.ToList())
-            {
-                int bonus = status.Definition.Behavior?.BasicAttackBonus(new StatusContext(state, status)) ?? 0;
-                if (bonus <= 0)
-                    continue;
-
-                total += bonus;
-                Remove(state, status, StatusRemoveReason.Consumed);
-            }
-
-            return total;
         }
 
         private static void Decrement(GameState state, StatusEffect status)

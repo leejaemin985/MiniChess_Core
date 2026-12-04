@@ -61,9 +61,6 @@ namespace MiniChess.Core.Movement
             if (cellsMoved > 0 && kind == MoveKind.Path && MovementControl.IsVoluntary(unit, initiator))
                 unit.TurnState.AddVoluntaryCellsMoved(cellsMoved);
 
-            if (cellsMoved > 0 && unit.IsAlive)
-                TriggerStop(state, unit);
-
             if (cellsMoved > 0)
                 CaptureSystem.OnOccupancyChanged(state);
 
@@ -72,7 +69,7 @@ namespace MiniChess.Core.Movement
         }
 
         /// <summary>
-        /// 두 유닛의 자리를 맞바꾼다(경로 없음). 각자 도착 칸의 효과가 a → b 순으로 발동한다(OnEnter 후 OnStop).
+        /// 두 유닛의 자리를 맞바꾼다(경로 없음). 각자 도착 칸의 효과가 a → b 순으로 발동한다.
         /// 이미 도착한 칸이므로 Stop 요청은 의미가 없다. 앞선 발동으로 경기가 끝나면 나머지는 처리하지 않는다.
         /// </summary>
         /// <param name="initiator">교환을 일으킨 유닛. 이동 이벤트 기록용.</param>
@@ -95,8 +92,6 @@ namespace MiniChess.Core.Movement
                     continue;
 
                 TriggerEnter(state, unit);
-                if (unit.IsAlive)
-                    TriggerStop(state, unit);
             }
 
             CaptureSystem.OnOccupancyChanged(state);
@@ -121,19 +116,6 @@ namespace MiniChess.Core.Movement
 
             TokenSystem.OnUnitEntered(state, unit);
             return stopRequested;
-        }
-
-        private static void TriggerStop(GameState state, Unit unit)
-        {
-            CellEffectContext context = CreateContext(state, unit);
-
-            foreach (ICellEffect effect in context.Cell.GetEffectsInOrder().ToList())
-            {
-                effect.OnStop(context);
-
-                if (!unit.IsAlive)
-                    break;
-            }
         }
 
         private static CellEffectContext CreateContext(GameState state, Unit unit)

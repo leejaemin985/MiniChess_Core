@@ -157,7 +157,7 @@ namespace MiniChess.Core.Tests
             Assert.Equal(new Position(0, 2), result.StoppedAt);
             Assert.True(result.WasInterrupted);
             Assert.Equal(2, state.GetPlayer(Team.Player1).Ap.Current); // 4 - 2칸
-            Assert.Equal(1, trap.StopCount);
+            Assert.Equal(1, trap.EnterCount);
             Assert.Contains(result.Events, e => e is UnitDamagedEvent d && d.Type == DamageType.Area);
         }
 

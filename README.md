@@ -88,8 +88,8 @@
 여러 대상에게 한 번에 주는 피해는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다.
 
 ### 이동 (`MovementResolver.Resolve`)
-경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 다 가면 도착 칸 효과의 `OnStop`, 그다음 점령 상태를 갱신한다.
-걷기(`MoveAction`), 돌진, 순간이동, 워프, 연속 베기, 밀려남(`Knockback`)이 모두 이 경로를 쓰고, 자리 교환은 `ResolveSwap` 을 쓴다.
+경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 다 가면 점령 상태를 갱신한다.
+걷기(`MoveAction`), 돌진, 워프, 연속 베기, 밀려남(`Knockback`)이 모두 이 경로를 쓰고, 자리 교환은 `ResolveSwap` 을 쓴다.
 
 ### 턴 (`TurnSystem`)
 - **종료**(`EndTurn`): 토큰 소멸 → `EndHeal` → `EndDamageOverTime` → `EndAreaEffects` → 피로도(`FatigueSystem`) → `EndDurationTick` → `TurnEndedEvent` → 최대 턴이면 판정으로 종료, 아니면 상대 턴 시작

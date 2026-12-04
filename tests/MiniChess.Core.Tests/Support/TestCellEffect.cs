@@ -12,7 +12,6 @@ namespace MiniChess.Core.Tests.Support
         public bool StopOnEnter { get; init; }
 
         public int EnterCount { get; private set; }
-        public int StopCount { get; private set; }
 
         public CellEnterResult OnEnter(CellEffectContext context)
         {
@@ -22,11 +21,6 @@ namespace MiniChess.Core.Tests.Support
                 DamageSystem.Apply(context.State, new DamageRequest(null, context.Unit, Damage, DamageType.Area));
 
             return StopOnEnter ? CellEnterResult.Stop : CellEnterResult.Continue;
-        }
-
-        public void OnStop(CellEffectContext context)
-        {
-            StopCount++;
         }
     }
 }
