@@ -12,7 +12,7 @@ namespace MiniChess.Core.Effects
 
         public Board Board => State.Board;
 
-        public CellEffectContext(GameState state, BoardCell cell, Unit unit)
+        internal CellEffectContext(GameState state, BoardCell cell, Unit unit)
         {
             State = state;
             Cell = cell;

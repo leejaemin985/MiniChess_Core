@@ -23,7 +23,7 @@ namespace MiniChess.Core.Combat
         }
 
         /// <summary>칸의 장애물에 피해를 준다. 장애물이 없거나 경기가 끝났으면 아무것도 하지 않는다. 파괴되었으면 true.</summary>
-        public static bool Apply(GameState state, Unit source, Position position, int amount, DamageType type)
+        internal static bool Apply(GameState state, Unit source, Position position, int amount, DamageType type)
         {
             if (state.IsGameOver || amount <= 0)
                 return false;
@@ -33,7 +33,7 @@ namespace MiniChess.Core.Combat
         }
 
         /// <summary>칸들(순서대로, 같은 칸은 한 번)의 장애물에 피해를 준다. 범위 스킬/포격 공용.</summary>
-        public static void ApplyInCells(GameState state, Unit source, IEnumerable<Position> cells, int amount, DamageType type)
+        internal static void ApplyInCells(GameState state, Unit source, IEnumerable<Position> cells, int amount, DamageType type)
         {
             foreach (Position position in cells.Distinct())
             {

@@ -12,7 +12,7 @@ namespace MiniChess.Core.Turns
         /// <summary>지금 턴을 진행 중인(시작/종료 중인) 팀.</summary>
         public Team ActiveTeam { get; }
 
-        public TurnContext(GameState state, TurnStep step, Team activeTeam)
+        internal TurnContext(GameState state, TurnStep step, Team activeTeam)
         {
             State = state;
             Step = step;

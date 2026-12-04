@@ -12,7 +12,7 @@ namespace MiniChess.Core.Combat
         public int Amount { get; }
         public DamageType Type { get; }
 
-        public DamageRequest(Unit source, Unit target, int amount, DamageType type)
+        internal DamageRequest(Unit source, Unit target, int amount, DamageType type)
         {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
 

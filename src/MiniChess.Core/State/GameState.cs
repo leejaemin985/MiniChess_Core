@@ -55,7 +55,7 @@ namespace MiniChess.Core.State
         public long Seed { get; }
 
         /// <summary>규칙이 쓰는 무작위 값(점령 보상 선택 등). Seed 로 만들며, 테스트에서 고정값으로 바꿀 수 있다.</summary>
-        public IRandomSource Random { get; internal set; }
+        internal IRandomSource Random { get; set; }
 
         public GamePhase Phase { get; internal set; }
 

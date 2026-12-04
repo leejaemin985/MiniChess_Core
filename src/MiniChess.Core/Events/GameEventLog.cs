@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace MiniChess.Core.Events
 {
@@ -7,9 +8,17 @@ namespace MiniChess.Core.Events
     public class GameEventLog
     {
         private readonly List<GameEvent> _events = new List<GameEvent>();
+        private readonly ReadOnlyCollection<GameEvent> _all;
+
+        public GameEventLog()
+        {
+            _all = _events.AsReadOnly();
+        }
 
         public int Count => _events.Count;
-        public IReadOnlyList<GameEvent> All => _events;
+
+        /// <summary>읽기 전용 보기. 내부 목록을 그대로 내주면 List 로 바꿔 고칠 수 있다.</summary>
+        public IReadOnlyList<GameEvent> All => _all;
 
         internal void Record(GameEvent gameEvent)
         {

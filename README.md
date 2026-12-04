@@ -27,7 +27,7 @@
 
 ## 2. 깨면 안 되는 규칙
 
-1. **진입점은 `GameController` 하나다.** 외부(클라이언트, 서버, 봇)는 명령과 조회만 쓰고 `State` 는 읽기만 한다. 상태를 바꾸는 setter 와 시스템 메서드는 `internal` 이다(테스트는 `InternalsVisibleTo` 로 접근).
+1. **진입점은 `GameController` 하나다.** 외부(클라이언트, 서버, 봇)는 명령과 조회만 쓰고 `State` 는 읽기만 한다. 상태를 바꾸는 setter 와 시스템 메서드는 `internal` 이다(테스트는 `InternalsVisibleTo` 로 접근). 스킬 효과, 상태이상, 칸 효과의 훅은 파생 클래스를 위해 공개되어 있지만, 훅에 넘길 실행 문맥(`SkillContext`, `StatusContext`, `CellEffectContext`, `TurnContext`)과 `DamageRequest` 를 밖에서 만들 수 없어 부를 수 없다.
 2. **실패한 명령은 상태를 바꾸지 않는다.** 모든 명령은 `XxxAction.Validate` 로 먼저 검사하고 통과했을 때만 `Execute` 한다. 네트워크에서 온 잘못된 요청은 예외가 아니라 실패 사유로 돌려준다(서버는 명령 처리 중 예외가 나면 경기를 무효 처리한다). `MalformedCommandTests` 가 무작위 경기에 잘못된 명령을 넣어 확인한다.
 3. **같은 설정, 시드, 명령 순서면 결과가 같다.** 무작위는 `GameState.Random`(`IRandomSource`)만 쓴다. 시드는 경기마다 `GameRandom.NewSeed` 로 만들고, 무작위 흐름은 경기마다 따로 둔다(경기끼리, 원본과 복사본끼리 나눠 쓰지 않는다).
 4. **일어난 일은 이벤트로 남긴다**(`state.Events.Record`). 이동, 피해, 상태이상, 칸 효과, 턴 진행 같은 변화가 이벤트이고, 클라이언트 연출의 원본이다. AP 와 유닛의 이번 턴 행동 기록은 이벤트 없이 바뀌며 스냅샷으로 전달된다. 연출이 필요한 새 변화를 만들면 이벤트도 같이 만든다.

@@ -13,7 +13,7 @@ namespace MiniChess.Core.Statuses
 
         public Unit Target => Status.Target;
 
-        public StatusContext(GameState state, StatusEffect status)
+        internal StatusContext(GameState state, StatusEffect status)
         {
             State = state;
             Status = status;

@@ -19,7 +19,7 @@ namespace MiniChess.Core.Effects
 
         public GameState State => Turn.State;
 
-        public CellTurnContext(TurnContext turn, BoardCell cell)
+        internal CellTurnContext(TurnContext turn, BoardCell cell)
         {
             Turn = turn;
             Cell = cell;
