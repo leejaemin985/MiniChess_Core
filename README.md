@@ -127,18 +127,18 @@
 2. **스냅샷**: `SnapshotBuilder` 와 `UnitSnapshot` / `BoardSnapshots` / `GameSnapshot`
 3. **복원**: `SnapshotRestorer`
 4. **숨김**: 상대에게 숨길 정보면 `GameVisibility`
-5. **프로토콜**: 메시지 모양이 바뀌므로 `ProtocolInfo.Version` 을 올린다
+5. **프로토콜**: 메시지 모양이 바뀌므로 `ProtocolInfo.Version` 을 올린다(빠뜨리면 `ProtocolShapeTests` 가 실패하고 고칠 값을 알려 준다)
 6. **테스트**: `ForkTests`, `RestoreTests`, `ProjectionTests`, `ProtocolTests`. `ForkTests` 와 `RestoreTests` 는 무작위 경기로 복사와 복원에서 빠진 값을 찾는다(그 값이 스냅샷이나 조회 결과에 드러날 때).
 
 ### 이벤트 추가와 변경
 - `Events/` 에 `GameEvent` 파생 클래스를 만든다. 프로토콜의 종류 이름이 클래스 이름이라, 이름을 바꾸면 서버와 클라이언트가 서로 읽지 못한다.
 - 상대에게 숨길 이벤트면 `GameProjection.FilterEvents` 에서 거른다.
-- 모양이 바뀌면 `ProtocolInfo.Version` 을 올린다.
+- 모양이 바뀌면 `ProtocolInfo.Version` 을 올린다(`ProtocolShapeTests` 가 확인한다).
 - 클라이언트 연출이 그 이벤트를 쓰는지 확인한다(Core 밖).
 
 ### 규칙과 수치 변경
 - **수치만**: `PrototypeTestPreset` 과 `GAME_DESIGN.md`(해당 줄과 부록 A). `ConfigHash` 는 자동으로 바뀐다.
-- **규칙 코드**: `ConfigHash` 에 잡히지 않으므로 `ProtocolInfo.Version` 을 올린다.
+- **규칙 코드**: `ConfigHash` 에 잡히지 않으므로 `ProtocolInfo.Version` 을 올린다. 모양이 그대로면 테스트도 잡지 못하므로 직접 챙긴다.
 - **개발용 규칙**(`GameRuleData.Test`): 로컬 경기 전용이다. 온라인 설정에서는 비어 있다(null).
 
 ## 6. 이 문서를 고쳐야 할 때
