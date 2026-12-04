@@ -1,0 +1,24 @@
+# main 에 push 하거나 PR 을 올리면 빌드와 테스트를 돌린다.
+# 빌드 경고도 실패로 본다(경고 0 개를 유지한다). 서버가 리눅스에서 돌므로 리눅스에서 검사한다.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build MiniChess.sln -warnaserror
+
+      - name: Test
+        run: dotnet test MiniChess.sln --no-build

@@ -18,7 +18,7 @@
 | `MiniChess.Core.asmdef` | Unity 어셈블리 정의. Core 와 Protocol 을 한 어셈블리로 묶는다 |
 | `Directory.Build.props` | 빌드 결과물을 `.artifacts/` 로 모은다(Unity 가 bin/obj 의 DLL 을 가져가지 않게) |
 
-테스트는 이 폴더에서 `dotnet test tests/MiniChess.Core.Tests` 로 돌린다.
+테스트는 이 폴더에서 `dotnet test tests/MiniChess.Core.Tests` 로 돌린다. main 에 push 하거나 PR 을 올리면 GitHub Actions(`.github/workflows/ci.yml`)가 빌드와 테스트를 돌리며, 빌드 경고도 실패로 본다.
 
 ### 이 코드를 쓰는 곳
 - **Unity 클라이언트**(`MiniChess_unity`): `Assets/Scripts/Core` 서브모듈. 클라이언트(`MiniChess.Client`)와 봇(`MiniChess.Bot`) 어셈블리가 참조한다. 로컬 경기는 `LocalMatchHost` 가 `CommandExecutor` 로 실행한다.
@@ -127,7 +127,7 @@
 3. **복원**: `SnapshotRestorer`
 4. **숨김**: 상대에게 숨길 정보면 `GameVisibility`
 5. **프로토콜**: 메시지 모양이 바뀌므로 `ProtocolInfo.Version` 을 올린다
-6. **테스트**: `ForkTests`, `ProjectionTests`, `ProtocolTests`
+6. **테스트**: `ForkTests`, `RestoreTests`, `ProjectionTests`, `ProtocolTests`. `ForkTests` 와 `RestoreTests` 는 무작위 경기로 복사와 복원에서 빠진 값을 찾는다(그 값이 스냅샷이나 조회 결과에 드러날 때).
 
 ### 이벤트 추가와 변경
 - `Events/` 에 `GameEvent` 파생 클래스를 만든다. 프로토콜의 종류 이름이 클래스 이름이라, 이름을 바꾸면 서버와 클라이언트가 서로 읽지 못한다.
@@ -155,3 +155,4 @@
 - 수치는 `PrototypeTestPreset` 에만 둔다. 주석에 프리셋 값이나 바로 옆 상수의 값을 다시 적지 않는다.
 - 명세 절 번호를 적지 않는다(원본이 저장소에 없다).
 - 동작을 바꾸면 그 동작을 설명하는 주석도 같이 고친다. 다른 파일(요약 주석, 호출하는 쪽, 테스트)에 있는 설명도 찾아서 고친다.
+- 출처와 확정 여부 표기, 명세 절 번호는 `CommentRuleTests` 가 검사한다. 나머지 규칙은 검사하지 않는다.
