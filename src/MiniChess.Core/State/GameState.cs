@@ -52,7 +52,7 @@ namespace MiniChess.Core.State
         public Token Token { get; internal set; }
 
         /// <summary>이 경기의 무작위 시드. 로그에 남겨두면 같은 경기를 재현할 수 있다.</summary>
-        public int Seed { get; }
+        public long Seed { get; }
 
         /// <summary>규칙이 쓰는 무작위 값(점령 보상 선택 등). Seed 로 만들며, 테스트에서 고정값으로 바꿀 수 있다.</summary>
         public IRandomSource Random { get; internal set; }
@@ -78,10 +78,10 @@ namespace MiniChess.Core.State
         public PlayerState CurrentPlayer => GetPlayer(CurrentTeam);
 
         /// <summary>유닛 없이 Setup 단계로 만든다. 외부에서는 GameController.Create 를 쓴다.</summary>
-        internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, int seed = 0)
+        internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, long seed = 0)
         {
             Seed = seed;
-            Random = new SystemRandomSource(seed);
+            Random = new SeededRandomSource(seed);
             Rules = rules ?? throw new ArgumentNullException(nameof(rules));
             Board = new Board(map);
             Skills = skills ?? SkillCatalog.Empty;
@@ -104,16 +104,16 @@ namespace MiniChess.Core.State
         /// viewer 를 주면 그 팀에게 숨기는 정보(GameVisibility)를 뺀다. 이벤트 기록은 비어 있고, 무작위 값은 원본과 다른 흐름이다.
         /// randomSeed 를 주면 복사본의 무작위 흐름을 그 값으로 만든다(봇이 무작위 결과를 여러 번 뽑아 볼 때).
         /// </summary>
-        internal GameState Fork(Team? viewer, int? randomSeed = null)
+        internal GameState Fork(Team? viewer, long? randomSeed = null)
         {
             return new GameState(this, viewer, randomSeed);
         }
 
-        private GameState(GameState source, Team? viewer, int? randomSeed)
+        private GameState(GameState source, Team? viewer, long? randomSeed)
         {
             Seed = source.Seed;
             // 원본의 무작위 흐름을 이어 쓰면 복사본에서 앞으로 나올 결과(점령 보상 등)를 미리 알 수 있어 따로 둔다.
-            Random = new SystemRandomSource(randomSeed ?? unchecked(source.Seed * 397 ^ source.TurnNumber));
+            Random = new SeededRandomSource(randomSeed ?? unchecked(source.Seed * 397 ^ source.TurnNumber));
             Rules = source.Rules;
             Skills = source.Skills;
             Characters = source.Characters;

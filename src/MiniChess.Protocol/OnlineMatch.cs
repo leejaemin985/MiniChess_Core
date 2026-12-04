@@ -45,7 +45,7 @@ namespace MiniChess.Protocol
             return new PlaceUnitsRequest(team, lineup.Select((id, i) => new UnitPlacement(id, cells[i])).ToList());
         }
 
-        public static GameConfig CreateConfig(int? seed = null)
+        public static GameConfig CreateConfig(long? seed = null)
         {
             return new GameConfig
             {
@@ -73,7 +73,7 @@ namespace MiniChess.Protocol
         }
 
         /// <summary>서버의 경기.</summary>
-        public static GameController Create(int seed)
+        public static GameController Create(long seed)
         {
             return GameController.Create(CreateConfig(seed));
         }

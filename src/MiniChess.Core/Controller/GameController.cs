@@ -39,7 +39,7 @@ namespace MiniChess.Core.Controller
             if (config.Map == null) throw new ArgumentException("Map 이 없음", nameof(config));
 
             var characters = new CharacterCatalog(config.Characters ?? Array.Empty<CharacterDefinition>());
-            int seed = config.Seed ?? (int)DateTime.UtcNow.Ticks;
+            long seed = config.Seed ?? GameRandom.NewSeed();
             return new GameController(new GameState(config.Rules, config.Map, config.Skills, characters, seed));
         }
 
@@ -68,7 +68,7 @@ namespace MiniChess.Core.Controller
         /// (주지 않으면 원본 시드와 턴 번호로 정해져, 같은 턴의 복사본은 모두 같은 결과를 낸다).
         /// 스냅샷으로 복원한 경기(Restore)는 효과 동작이 없어 복사할 수 없다.
         /// </summary>
-        public GameController Fork(Team? viewer = null, int? randomSeed = null)
+        public GameController Fork(Team? viewer = null, long? randomSeed = null)
         {
             if (IsReadOnly)
                 throw new InvalidOperationException("스냅샷으로 복원한 경기는 효과 동작이 없어 복사해 실행할 수 없다.");

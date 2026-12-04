@@ -212,6 +212,37 @@ namespace MiniChess.Core.Tests
                 Enumerable.Range(0, 10).Select(_ => b.Random.Next(100)).ToList());
         }
 
+        // 시드를 비우면 경기마다 새 시드를 만든다(생성 시각이 같아도 다르다)
+        [Fact]
+        public void Seed_WhenNotGiven_IsNewForEveryGame()
+        {
+            var config = new GameConfig { Rules = PrototypeTestPreset.CreateRules(), Map = PrototypeTestPreset.CreateTestMap() };
+
+            List<long> seeds = Enumerable.Range(0, 20).Select(_ => GameController.Create(config).State.Seed).ToList();
+
+            Assert.Equal(seeds.Count, seeds.Distinct().Count());
+        }
+
+        // 시드 흐름: 같은 시드면 같은 값, 다른 시드면 다른 값. 값은 범위 안에서 고르게 나온다
+        [Fact]
+        public void SeededRandom_IsRepeatable_DiffersBySeed_AndSpreadsEvenly()
+        {
+            List<int> Draws(long seed, int count, int max)
+            {
+                var random = new SeededRandomSource(seed);
+                return Enumerable.Range(0, count).Select(_ => random.Next(max)).ToList();
+            }
+
+            Assert.Equal(Draws(42, 50, 1000), Draws(42, 50, 1000));
+            Assert.NotEqual(Draws(42, 50, 1000), Draws(43, 50, 1000));
+            Assert.NotEqual(Draws(42, 50, 1000), Draws(42L << 32, 50, 1000)); // 시드의 위쪽 32비트도 쓴다
+
+            List<int> dice = Draws(7, 6000, 6);
+            for (int face = 0; face < 6; face++)
+                Assert.InRange(dice.Count(value => value == face), 850, 1150);
+            Assert.All(Draws(9, 200, 1), value => Assert.Equal(0, value));
+        }
+
         #endregion
     }
 }
