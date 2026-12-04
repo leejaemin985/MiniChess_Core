@@ -28,7 +28,7 @@ namespace MiniChess.Core.Skills.Areas
 
         public AreaAnchor Anchor { get; }
 
-        /// <summary>회전하면 덮는 칸이 달라지는지(대칭 모양이나 한 칸이면 false). 회전 버튼 표시와 봇의 회전 후보 판단용.</summary>
+        /// <summary>회전하면 덮는 칸이 달라지는지(90도 회전 대칭 모양이나 한 칸이면 false). 회전 버튼 표시와 봇의 회전 후보 판단용.</summary>
         public bool ChangesWithRotation => Shape != null && Shape.ChangesWithRotation();
 
         public PatternArea(AreaShape shape, AreaAnchor anchor)

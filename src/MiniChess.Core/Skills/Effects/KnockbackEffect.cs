@@ -16,7 +16,7 @@ namespace MiniChess.Core.Skills.Effects
 
         public TargetFilter Filter { get; }
 
-        /// <summary>밀어낸 뒤 그 대상에게 이어서 실행할 효과(넉백 후 기절 등).</summary>
+        /// <summary>밀어낸 뒤 그 대상에게 이어서 실행할 효과(충격탄: 밀어낸 뒤 이동 거리 제한).</summary>
         public IReadOnlyList<SkillEffect> AfterPush { get; }
 
         public KnockbackEffect(int? cells, TargetFilter filter = TargetFilter.Enemy, IReadOnlyList<SkillEffect> afterPush = null)

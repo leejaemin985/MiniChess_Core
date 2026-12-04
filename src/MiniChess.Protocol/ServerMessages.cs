@@ -37,7 +37,7 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 경기 상태가 바뀌었다(누군가의 명령 성공, 연결 끊김으로 인한 종료). 양쪽 모두에게 각자의 시점으로 걸러서 보낸다.
+    /// 경기 상태가 바뀌었다(명령 성공, 턴/배치 시간 초과, 연결 끊김이나 서버 오류로 인한 종료). 양쪽 모두에게 각자의 시점으로 걸러서 보낸다.
     /// 클라이언트는 Snapshot 으로 경기를 다시 만들고, Events 로 연출(행동 아이콘 등)을 한다.
     /// </summary>
     public class StateUpdateMessage : ServerMessage
@@ -73,7 +73,7 @@ namespace MiniChess.Protocol
     {
     }
 
-    /// <summary>경기와 무관한 오류(프로토콜 버전 불일치, 해석할 수 없는 메시지 등).</summary>
+    /// <summary>오류 알림(프로토콜 버전 불일치, 해석할 수 없는 메시지, 상태 전송 실패로 경기가 무효 처리됨 등).</summary>
     public class ErrorMessage : ServerMessage
     {
         public string Message { get; set; }

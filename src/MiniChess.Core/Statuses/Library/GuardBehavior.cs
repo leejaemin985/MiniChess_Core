@@ -64,7 +64,7 @@ namespace MiniChess.Core.Statuses.Library
         public int MaxDistance { get; }
         public int DamageReduction { get; }
 
-        // [정책] 다른 가로채기(피해 감소 등)보다 먼저: 대상이 바뀌면 이후 단계는 호위자 기준으로 다시 처리된다.
+        // 다른 가로채기가 생겨도 가장 먼저 처리한다. 대신 받는 피해는 호위자에게 새 피해로 적용된다(보호막 흡수 등을 다시 거침).
         public int Order => 0;
 
         public GuardInterceptor(StatusEffect status, int maxDistance, int damageReduction)

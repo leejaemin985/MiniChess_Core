@@ -11,7 +11,7 @@ namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
     /// 수리검 / 연속 베기 암살자(닌자). 낮은 체력의 근접 암살자.
-    /// 스킬 1 수리검(멀리서 적 한 명), 스킬 2 연속 베기(적 사이를 순간이동하며 베고 마지막 대상 옆에 착지).
+    /// 스킬 1 수리검(멀리서 적 한 명), 스킬 2 연속 베기(지정한 적을 차례로 벤 뒤 마지막 대상 옆으로 순간이동).
     /// </summary>
     public class AssassinPiece : PieceModule
     {
@@ -46,7 +46,8 @@ namespace MiniChess.Core.Characters.Pieces
 
         /// <summary>
         /// 연속 베기: 사거리 안의 적을 고르고, 그 적의 연쇄 거리 안에 다른 적이 있으면 그 적까지(최대 2명, 같은 적 제외) 고른 뒤,
-        /// 마지막 대상의 상하좌우 칸에 착지 칸을 고른다. 차례로 베고(1명이면 SingleDamage, 2명이면 각자 MultiDamage) 착지 칸으로 순간이동한다.
+        /// 마지막 대상 주변 8칸(대각선 포함) 중 빈 칸이나 시전자가 선 칸을 착지 칸으로 고른다.
+        /// 차례로 베고(1명이면 SingleDamage, 2명이면 각자 MultiDamage) 착지 칸으로 순간이동한다. 벨 때는 움직이지 않는다.
         /// 속박 등 자발적 순간이동을 막는 상태면 쓸 수 없다. 착지할 칸이 없는 대상은 고를 수 없다.
         /// </summary>
         public static SkillDefinition ChainSlash(ChainSlashTuning t)

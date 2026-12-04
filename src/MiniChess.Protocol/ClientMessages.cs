@@ -36,7 +36,8 @@ namespace MiniChess.Protocol
     /// </summary>
     public abstract class CommandMessage : ClientMessage
     {
-        /// <summary>클라이언트가 정하는 요청 번호(연결마다 1씩 증가). 결과 메시지에 그대로 돌려준다. 이미 처리한 번호 이하면 무시한다.</summary>
+        /// <summary>클라이언트가 정하는 요청 번호(연결마다 1씩 증가). 결과 메시지에 그대로 돌려준다.
+        /// 서버는 마지막으로 처리한 번호보다 작으면 무시하고, 같으면 저장해 둔 결과를 다시 보낸다(재전송 대비).</summary>
         public int RequestId { get; set; }
 
         /// <summary>클라이언트가 알고 있는 경기 턴 번호(GameSnapshot.TurnNumber). 서버의 턴 번호와 다르면 오래된 요청으로 보고 거절한다.</summary>

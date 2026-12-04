@@ -10,7 +10,7 @@ namespace MiniChess.Core.Controller
         public GameRuleData Rules { get; set; }
         public MapData Map { get; set; }
 
-        /// <summary>배치할 때 고를 수 있는 캐릭터.</summary>
+        /// <summary>경기에 등록할 캐릭터. 설정이 빠진 캐릭터도 넣을 수 있으나 배치하면 CharacterNotConfigured 로 거절된다.</summary>
         public IReadOnlyList<CharacterDefinition> Characters { get; set; }
 
         /// <summary>캐릭터들이 쓰는 스킬 정의.</summary>

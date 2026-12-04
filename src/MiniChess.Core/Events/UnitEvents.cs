@@ -16,7 +16,7 @@ namespace MiniChess.Core.Events
         /// <summary>이동을 일으킨 유닛 Id. 출처가 유닛이 아니면 null.</summary>
         public int? InitiatorId { get; }
 
-        /// <summary>자기 의지로 한 이동인지(일반 이동, 돌진 등). 넉백/당기기/교환당함은 false.</summary>
+        /// <summary>자기 의지로 한 이동인지(일반 이동, 돌진 등). 넉백, 다른 유닛이 옮긴 순간이동, 교환당함은 false.</summary>
         public bool IsVoluntary { get; }
 
         public UnitMovedEvent(int unitId, Position from, Position to, MoveKind kind, int? initiatorId, bool isVoluntary)

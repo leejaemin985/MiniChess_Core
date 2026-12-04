@@ -32,7 +32,7 @@ namespace MiniChess.Core.Actions
             return AttackAction.ValidateRangeAndAp(state, Attacker, Target);
         }
 
-        /// <summary>장애물을 친다. 파괴되었으면 true.</summary>
+        /// <summary>장애물을 친다. 파괴 여부는 결과의 Destroyed. 공격력이 0 이면 비용만 내고 피해는 없다.</summary>
         public AttackObstacleResult Execute(GameState state)
         {
             AttackFailReason reason = Validate(state);

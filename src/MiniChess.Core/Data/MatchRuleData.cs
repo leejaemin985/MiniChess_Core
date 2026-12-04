@@ -27,7 +27,7 @@ namespace MiniChess.Core.Data
         public Team FirstTeam { get; set; }
 
         /// <summary>
-        /// [TBD] 소환물의 전멸 판정 포함 여부(명세 3.1, 14). 확정 전까지 Undecided.
+        /// 소환물의 전멸 판정 포함 여부. 기본값 Undecided 는 소환물만 남으면 GameConfigException 을 낸다. 경기에 쓰는 값은 프리셋이 정한다.
         /// </summary>
         public SummonEliminationPolicy SummonElimination { get; set; } = SummonEliminationPolicy.Undecided;
 

@@ -6,7 +6,7 @@ namespace MiniChess.Core.Statuses
     /// </summary>
     public enum StatusStackScope
     {
-        /// <summary>대상당 하나. 누가 어떤 스킬로 걸었든 같은 건이다(호위, 저주 표식, 차징, 설치, 봉인 등).</summary>
+        /// <summary>대상당 하나. 누가 어떤 스킬로 걸었든 같은 건이다(호위, 저주 표식, 봉인).</summary>
         PerTarget,
 
         /// <summary>

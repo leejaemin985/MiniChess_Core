@@ -10,6 +10,7 @@ namespace MiniChess.Core.Snapshots
     ///   - 상대가 설치한 덫(ROOT_TRAP)의 위치
     ///   - 상대가 예약한 포격의 조준 칸
     /// 숨김 규칙을 바꾸면 온라인 화면, 로컬 봇전 화면, 봇의 판단에 함께 적용된다.
+    /// 배치 단계의 상대 배치 숨김은 여기가 아니라 GameProjection 이 따로 처리한다.
     /// </summary>
     public static class GameVisibility
     {

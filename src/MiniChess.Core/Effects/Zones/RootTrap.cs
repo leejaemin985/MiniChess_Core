@@ -5,7 +5,7 @@ using MiniChess.Core.Statuses;
 namespace MiniChess.Core.Effects.Zones
 {
     /// <summary>
-    /// 속박 덫: 적이 칸에 들어오면(OnEnterTile) 피해 + 속박을 주고 진행 중인 이동을 멈춘다(명세 9.2 [설계안]).
+    /// 속박 덫: 적이 칸에 들어오면(OnEnter) 피해 + 속박을 주고 진행 중인 이동을 멈춘다.
     /// 덫의 진입 이벤트(피해/멈춤)와 속박 상태는 분리되어 있어, 멈춤을 무시하는 이동(돌진)도 속박은 받는다.
     /// 아군은 발동시키지 않는다.
     /// </summary>

@@ -15,7 +15,7 @@ namespace MiniChess.Core.Actions
         /// <summary>공격하는 유닛이 보드 위에 없거나 사망.</summary>
         AttackerNotOnBoard,
 
-        /// <summary>대상이 보드 위에 없거나 사망.</summary>
+        /// <summary>대상이 없거나(Id 없음, 장애물 없음), 보드 위에 없거나 사망했거나, 지정할 수 없음(봉인 등).</summary>
         InvalidTarget,
 
         TargetNotEnemy,

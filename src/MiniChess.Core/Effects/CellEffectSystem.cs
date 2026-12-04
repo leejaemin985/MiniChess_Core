@@ -57,7 +57,7 @@ namespace MiniChess.Core.Effects
             return CellEffectPlaceFailReason.None;
         }
 
-        /// <summary>규칙을 검사하고 설치한다. 같은 레이어의 기존 효과는 제거(Replaced) 후 설치된다.</summary>
+        /// <summary>규칙을 검사하고 설치한다. 같은 레이어의 기존 효과는 제거(Replaced, 설치자에게 숨겨진 상대 효과면 Disarmed) 후 설치된다.</summary>
         internal static CellEffectPlaceFailReason Place(GameState state, Position position, ICellEffect effect)
         {
             CellEffectPlaceFailReason reason = CanPlace(state, position, effect);
@@ -72,7 +72,7 @@ namespace MiniChess.Core.Effects
             return CellEffectPlaceFailReason.None;
         }
 
-        /// <summary>덮어쓰는 효과가 설치자에게 숨겨져 있던 상대 효과면 해체(양쪽에 공개), 아니면 교체.</summary>
+        /// <summary>덮어써지는 기존 효과가 설치자에게 숨겨져 있던 상대 효과면 해체(양쪽에 공개), 아니면 교체.</summary>
         private static CellEffectRemoveReason ReplaceReason(ICellEffect existing, ICellEffect placed)
         {
             Team? placer = (placed as ZoneCellEffect)?.Zone.OwnerTeam;

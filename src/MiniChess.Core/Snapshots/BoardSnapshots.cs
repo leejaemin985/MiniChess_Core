@@ -5,7 +5,7 @@ using MiniChess.Core.State;
 
 namespace MiniChess.Core.Snapshots
 {
-    /// <summary>칸 하나의 고정 정보(지형, 점령 칸 여부). 경기 중 바뀌지 않는다.</summary>
+    /// <summary>칸 하나의 지형과 점령 칸 여부. 지형은 경기 중 바뀌지 않고, 점령 칸 여부는 점령이 끝나면 false 가 된다.</summary>
     public class CellSnapshot
     {
         public Position Position { get; }

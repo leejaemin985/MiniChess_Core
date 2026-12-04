@@ -8,7 +8,7 @@ namespace MiniChess.Core.Skills.Areas
     /// <code>
     ///   @ = 기준점(범위 포함)   o = 기준점(범위 미포함)   # = 범위   . = 빈칸
     /// </code>
-    /// 회전하는 범위는 그린 모양이 회전 0(AreaRotation.R0)이다.
+    /// 그린 모양이 회전 0(AreaRotation.R0)이다.
     /// </summary>
     public class AreaShape
     {

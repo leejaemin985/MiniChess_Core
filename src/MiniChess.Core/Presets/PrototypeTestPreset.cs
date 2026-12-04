@@ -13,9 +13,8 @@ namespace MiniChess.Core.Presets
 {
     /// <summary>
     /// 플레이 테스트용 프리셋. 확정 밸런스가 아니다.
-    ///   - 규칙/맵: 기획 v0.7 의 [프로토타입] 값
-    ///   - 캐릭터 수치: 명세상 TBD 이며 이 프리셋에서만 임시로 채운다
-    /// 임시로 정한 값과 근거는 저장소 루트의 GAME_DESIGN.md 에 기록한다. 값을 바꾸면 그 문서도 함께 갱신한다.
+    /// 규칙, 맵, 캐릭터 능력치, 스킬 수치의 실제 값은 여기에만 둔다.
+    /// 값의 근거와 확정 여부는 저장소 루트의 GAME_DESIGN.md 에 기록한다. 값을 바꾸면 그 문서도 함께 갱신한다.
     /// </summary>
     public static class PrototypeTestPreset
     {
@@ -290,7 +289,7 @@ namespace MiniChess.Core.Presets
             return t;
         }
 
-        /// <summary>QuickBattle 에서 양 팀이 쓰는 4인 구성. [가정] 기존 샘플(전사/궁수/수호/암살)과 비슷한 역할 분포.</summary>
+        /// <summary>QuickBattleFactory 에서 양 팀이 쓰는 4인 구성.</summary>
         public static string[] CreateStartingLineup()
         {
             return new[]

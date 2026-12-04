@@ -9,7 +9,7 @@ namespace MiniChess.Core.State
 {
     public class PlayerState
     {
-        /// <summary>죽은 유닛도 포함한다(부활 대상 보존). 보드에서만 제거된다.</summary>
+        /// <summary>죽은 유닛도 포함한다(Id 조회, 전멸 판정용). 보드에서만 제거된다.</summary>
         private readonly List<Unit> _units = new List<Unit>();
         private readonly List<StatusDefinition> _basicAttackStatuses = new List<StatusDefinition>();
 

@@ -145,7 +145,7 @@ namespace MiniChess.Core.State
             return path;
         }
 
-        /// <summary>경로의 모든 칸에 유닛이 놓일 수 있는지(벽/유닛/범위 밖이 없는지).</summary>
+        /// <summary>경로의 모든 칸에 유닛이 놓일 수 있는지(벽/유닛/장애물/범위 밖이 없는지).</summary>
         public bool IsPathClear(IReadOnlyList<Position> path)
         {
             foreach (Position position in path)

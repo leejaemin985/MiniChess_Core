@@ -14,7 +14,7 @@ namespace MiniChess.Core.State
         /// <summary>보유 중인 보호막(받은 순서). 흡수도 이 순서(먼저 받은 것부터)로 한다.</summary>
         private readonly List<ShieldInstance> _shields = new List<ShieldInstance>();
 
-        /// <summary>기본 능력치(같은 종류 유닛끼리 공유).</summary>
+        /// <summary>기본 능력치. 경기 복사본, 소환물끼리 공유할 수 있으므로 바꾸지 않는다.</summary>
         public IReadOnlyUnitBaseStats Base { get; }
 
         public int CurrentHp { get; private set; }
@@ -26,7 +26,7 @@ namespace MiniChess.Core.State
         /// <summary>보유 중인 보호막(받은 순서). Id 가 다르면 함께 존재하고, 같은 Id 는 중첩되지 않는다.</summary>
         public IReadOnlyList<ShieldInstance> Shields => _shields;
 
-        /// <summary>남은 보호막의 합. HP 보다 먼저 피해를 흡수하며, 소모될 때까지 유지된다.</summary>
+        /// <summary>남은 보호막의 합. HP 보다 먼저 피해를 흡수하며, 소모되거나 제거될 때까지 유지된다.</summary>
         public int Shield => _shields.Sum(shield => shield.Amount);
 
         public bool IsAlive => CurrentHp > 0;

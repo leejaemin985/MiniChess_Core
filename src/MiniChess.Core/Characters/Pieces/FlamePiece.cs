@@ -58,7 +58,7 @@ namespace MiniChess.Core.Characters.Pieces
                 requiredTuning: SkillBuildUtil.Require((nameof(t.Damage), t.Damage)));
         }
 
-        /// <summary>압축열탄: 단일 대상 화상. 화상은 대상 소유자 Turn End 피해, 스택 대신 갱신(명세 10.3).</summary>
+        /// <summary>압축열탄: 적 한 명에게 즉시 피해(0 이면 없음)를 주고 화상을 건다. 화상은 대상 소유자 Turn End 피해, 다시 걸면 갱신.</summary>
         public static SkillDefinition CompressedShell(CompressedShellTuning t)
         {
             var effects = new List<SkillEffect>();

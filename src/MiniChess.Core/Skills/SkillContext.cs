@@ -39,7 +39,7 @@ namespace MiniChess.Core.Skills
             return AtCell(Caster.Position.Value);
         }
 
-        /// <summary>지정 칸과 범위를 cell 한 칸으로 바꾼 정보. 옮겨진 대상에게 이어서 거는 효과(넉백 후 기절 등)에 쓴다.</summary>
+        /// <summary>지정 칸과 범위를 cell 한 칸으로 바꾼 정보. 옮겨진 대상에게 이어서 거는 효과(밀어낸 뒤 이동 거리 제한 등)에 쓴다.</summary>
         public SkillContext AtCell(Position cell)
         {
             return new SkillContext(State, Caster, Skill, new[] { cell }, new[] { cell });

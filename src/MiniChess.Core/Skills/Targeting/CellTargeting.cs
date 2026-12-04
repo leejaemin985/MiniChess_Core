@@ -12,7 +12,7 @@ namespace MiniChess.Core.Skills.Targeting
         /// <summary>벽이 아닌 칸(유닛 유무 무관).</summary>
         NotWall,
 
-        /// <summary>유닛을 놓을 수 있는 빈 칸(벽/유닛 없음).</summary>
+        /// <summary>유닛을 놓을 수 있는 빈 칸(벽/유닛/장애물 없음).</summary>
         Empty,
     }
 

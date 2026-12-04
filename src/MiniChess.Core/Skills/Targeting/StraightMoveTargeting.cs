@@ -5,7 +5,7 @@ using MiniChess.Core.State;
 namespace MiniChess.Core.Skills.Targeting
 {
     /// <summary>
-    /// 상하좌우 직선 이동의 도착 칸을 지정한다(돌진 등). 사거리 이내이고 경로(도착 칸 포함)에 벽/유닛이 없어야 한다.
+    /// 상하좌우 직선 이동의 도착 칸을 지정한다(돌진 등). 사거리 이내이고 경로(도착 칸 포함)에 벽/유닛/장애물이 없어야 한다.
     /// </summary>
     public class StraightMoveTargeting : SkillTargeting
     {

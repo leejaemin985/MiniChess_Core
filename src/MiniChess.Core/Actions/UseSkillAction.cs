@@ -11,14 +11,14 @@ namespace MiniChess.Core.Actions
 {
     /// <summary>
     /// 플레이어가 자기 유닛의 스킬을 지정한 칸(들)에 사용하는 명령.
-    /// 처리 순서: 검사 → SkillUsedEvent → AP 차감 → 행동 상태 반영 → 범위 계산 → 효과 순서대로 실행 → (옵션) 행동 종료.
+    /// 처리 순서: 검사 → 범위 계산 → SkillUsedEvent(영향 칸 포함) → AP 차감 → 사용 기록 → 효과 순서대로 실행 → (옵션) 행동 종료.
     /// </summary>
     internal class UseSkillAction
     {
         public Unit Caster { get; }
         public string SkillId { get; }
 
-        /// <summary>지정한 칸 전부(지정 순). 개수는 스킬의 Targeting.TargetCount 와 같아야 한다.</summary>
+        /// <summary>지정한 칸 전부(지정 순). 1 개 이상 Targeting.TargetCount 이하이고 Targeting.IsComplete 를 만족해야 한다.</summary>
         public IReadOnlyList<Position> Targets { get; }
 
         /// <summary>첫 번째 지정 칸.</summary>

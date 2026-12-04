@@ -30,7 +30,7 @@ namespace MiniChess.Core.Skills
         /// </summary>
         public IReadOnlyList<(string Name, object Value)> RequiredTuning { get; }
 
-        /// <summary>사용 후 시전자의 이번 턴 행동을 모두 끝낸다(예: 분신 소환 후 본체 행동 불가).</summary>
+        /// <summary>사용 후 시전자의 이번 턴 행동을 모두 끝낸다. 지금 이 값을 켜는 캐릭터 스킬은 없다.</summary>
         public bool EndsCasterActions { get; }
 
         public SkillDefinition(

@@ -9,7 +9,7 @@ namespace MiniChess.Core.Effects.Zones
     /// 장판 위에 머무는 동안에는 대상 소유자의 턴마다 ExposureStep 에 다시 건다(사용자 확정: 계속 노출되면 재부여).
     /// 다시 걸 때는 상태의 StackPolicy 를 따른다. Refresh 상태면 남은 횟수가 처음 값으로 갱신되고, 정화 등으로 지워졌으면 새로 걸린다.
     /// 설치 순간 이미 서 있던 대상의 상태는 설치 스킬이 따로 건다.
-    /// 새 상태이상 장판은 이 클래스를 상속해 Kind 만 정하면 되고, 대상/시점이 다르면 Affects / ExposureStep 을 바꾼다.
+    /// 새 상태이상 장판은 이 클래스를 상속해 Kind 와 Fork(경기 복사용)를 구현하면 되고, 대상/시점이 다르면 Affects / ExposureStep 을 바꾼다.
     /// </summary>
     public abstract class StatusField : ZoneCellEffect
     {

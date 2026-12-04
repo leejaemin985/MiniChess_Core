@@ -26,7 +26,7 @@ namespace MiniChess.Core.Statuses
         /// <summary>Behavior.OnTrigger 가 호출되는 시점. 반복 발동이 없으면 null.</summary>
         public StatusTiming Trigger { get; }
 
-        /// <summary>실제 동작. 표식처럼 존재만 의미 있는 상태면 null.</summary>
+        /// <summary>실제 동작. 없으면 null(스냅샷 복원 때 라이브러리에 없는 상태 등).</summary>
         public StatusBehavior Behavior { get; }
 
         /// <summary>건 유닛이 사망하면 함께 제거되는지(호위처럼 건 유닛과 연결된 상태).</summary>

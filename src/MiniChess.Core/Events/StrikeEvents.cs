@@ -2,7 +2,7 @@ using MiniChess.Core.Snapshots;
 
 namespace MiniChess.Core.Events
 {
-    /// <summary>포격이 조준(예약)되었다. 표시 계층이 공개 여부를 정한다.</summary>
+    /// <summary>포격이 조준(예약)되었다. 시전자의 상대 팀에게는 숨긴다(GameProjection). 착탄은 StrikeLandedEvent 로 양 팀에 알린다.</summary>
     public class StrikeScheduledEvent : GameEvent
     {
         public StrikeSnapshot Strike { get; }
@@ -13,7 +13,7 @@ namespace MiniChess.Core.Events
         }
     }
 
-    /// <summary>예약 포격이 착탄했다. 이어서 범위 안 적의 피격 이벤트가 기록된다.</summary>
+    /// <summary>예약 포격이 착탄했다. 이어서 범위 안 적과 장애물의 피격 이벤트가 기록된다.</summary>
     public class StrikeLandedEvent : GameEvent
     {
         public StrikeSnapshot Strike { get; }

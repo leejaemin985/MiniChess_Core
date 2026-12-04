@@ -33,7 +33,7 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 회복 초원: 고정 회복 장판. 장판 위 아군을 매 턴 시작에 회복(명세 6.2). 자기 칸 중심 설치 허용.
+        /// 회복 초원: 고정 회복 장판. 장판 위 아군을 아군 팀의 턴 시작마다 회복. 자기 칸 중심 설치 허용.
         /// 시전자당 동시 구역 수는 MaxActive 까지(사용자 확정: 1, 다른 장판과 같다).
         /// </summary>
         public static SkillDefinition HealingMeadow(HealingMeadowTuning t)
@@ -98,7 +98,7 @@ namespace MiniChess.Core.Characters.Pieces
         /// <summary>장판 범위. [설계안] 3×3.</summary>
         public AreaTuning Area { get; } = new AreaTuning();
 
-        /// <summary>턴 시작마다 회복량.</summary>
+        /// <summary>아군 팀의 턴 시작마다 회복하는 양.</summary>
         public int? Heal { get; set; }
 
         /// <summary>장판 수명(설치한 쪽 소유자 턴 종료 횟수).</summary>

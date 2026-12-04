@@ -39,7 +39,7 @@ namespace MiniChess.Core.State
         /// <summary>경기 중 발생한 상태 변화 기록.</summary>
         public GameEventLog Events { get; } = new GameEventLog();
 
-        /// <summary>피해 적용 전에 끼어드는 규칙들(호위, 보호막 등). DamageSystem 이 Order 순으로 사용한다.</summary>
+        /// <summary>피해 적용 전에 끼어드는 규칙들(지금은 호위뿐). DamageSystem 이 Order 순으로 사용하며, 보호막은 그 뒤에 DamageSystem 이 따로 처리한다.</summary>
         public IReadOnlyList<IDamageInterceptor> DamageInterceptors => _damageInterceptors;
 
         /// <summary>조준되어 착탄을 기다리는 예약 포격(조준 순). 변경은 ScheduledStrikeSystem 을 통해서만 한다.</summary>

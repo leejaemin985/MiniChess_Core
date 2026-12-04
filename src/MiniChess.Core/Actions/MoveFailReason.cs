@@ -16,7 +16,7 @@ namespace MiniChess.Core.Actions
         /// <summary>상하좌우 직선이 아니거나 제자리.</summary>
         NotStraightLine,
 
-        /// <summary>경로에 벽/유닛/범위 밖 칸이 있음.</summary>
+        /// <summary>경로에 벽/유닛/장애물/범위 밖 칸이 있음.</summary>
         PathBlocked,
 
         NotEnoughAp,

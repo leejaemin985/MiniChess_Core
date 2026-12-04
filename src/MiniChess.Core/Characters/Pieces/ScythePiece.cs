@@ -69,9 +69,10 @@ namespace MiniChess.Core.Characters.Pieces
 
         /// <summary>
         /// 그림자 분신: 본체 주변 8칸(대각선 포함) 중 빈 칸에 분신을 소환한다(명세 4.3, 사용자 확정).
-        /// 본체당 1개(살아 있으면 재소환 불가). 소환한 턴에도 본체는 계속 행동할 수 있고(사용자 확정), 분신은 그 턴부터 팀 AP 로 이동/공격 가능.
+        /// 본체당 1개(살아 있으면 재소환 불가). 소환한 턴에도 본체는 계속 행동할 수 있고,
+        /// 분신은 그 턴부터 이동(AP 를 쓰지 않음)과 기본 공격(팀 AP)을 할 수 있다.
         /// 분신의 기본 공격은 피해 0 이며 적중 시 저주 표식을 건다. 본체가 죽으면 분신도 사라진다.
-        /// 분신은 점령과 전멸 판정에서 제외된다.
+        /// 분신은 점령을 진행하지 못한다. 전멸 판정에 넣을지는 MatchRuleData.SummonElimination 을 따른다.
         /// </summary>
         public static SkillDefinition ShadowClone(ShadowCloneTuning t)
         {

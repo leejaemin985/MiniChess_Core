@@ -20,7 +20,7 @@ namespace MiniChess.Core.Effects.Scheduled
 
         /// <summary>
         /// 예약 효과 단계에서 현재 팀 시전자의 예약을 발사한다(조준한 턴 제외).
-        /// 발사: 예약 제거 → 범위 안 적에게 장판 피해. 시전자의 행동은 소모하지 않는다.
+        /// 발사: 예약 제거 → 범위 안 적, 이어서 범위 안 장애물에 장판 피해. 시전자의 행동은 소모하지 않는다.
         /// 시전자가 착탄 전에 죽어도 예약은 남아 그 팀의 다음 턴 시작에 그대로 발사된다(사용자 확정).
         /// </summary>
         internal static void RunStep(TurnContext context)

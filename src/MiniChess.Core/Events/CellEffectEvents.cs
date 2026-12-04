@@ -39,7 +39,7 @@ namespace MiniChess.Core.Events
         Disarmed,
     }
 
-    /// <summary>유닛이 장애물을 기본 공격했다(UnitAttackedEvent 의 장애물판). 이어서 ObstacleDamagedEvent 가 기록된다.</summary>
+    /// <summary>유닛이 장애물을 기본 공격했다(UnitAttackedEvent 의 장애물판). 공격력이 0 보다 크면 이어서 ObstacleDamagedEvent 가 기록된다.</summary>
     public class ObstacleHitEvent : GameEvent
     {
         public int AttackerId { get; }

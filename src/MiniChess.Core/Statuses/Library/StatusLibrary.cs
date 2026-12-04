@@ -32,11 +32,11 @@ namespace MiniChess.Core.Statuses.Library
             new StatusTiming(TurnStep.StartPositiveEffects, TimingOwner.SourceOwner, includeApplicationTurn: false);
 
         /// <summary>
-        /// 속박: 자발적 이동 불가. 공격/스킬은 가능하다.
+        /// 속박: 자발적 이동 불가. 기본 공격과 스킬은 쓸 수 있지만, 자신을 옮기는 스킬(분신 교환, 연속 베기)은 이동 조건에서 막힌다.
         /// 다시 걸면 남은 횟수를 갱신한다.
         /// </summary>
         /// <param name="targetTurns">지속 횟수(대상 소유자의 턴 종료 횟수).</param>
-        /// <param name="blocksExternalMoves">넉백/당기기/워프 같은 외부 강제 이동도 막는지.</param>
+        /// <param name="blocksExternalMoves">밀어내기/순간이동 같은 외부 강제 이동도 막는지.</param>
         public static StatusDefinition Root(int? targetTurns, bool? blocksExternalMoves)
         {
             if (targetTurns == null || blocksExternalMoves == null)

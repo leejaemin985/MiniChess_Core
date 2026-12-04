@@ -15,7 +15,7 @@ namespace MiniChess.Core.Combat
     {
         /// <summary>
         /// 유닛이 죽었으면 보드에서 제거하고 경기 종료 여부를 판정한다.
-        /// 죽은 유닛이면 true. 플레이어의 유닛 목록에는 남겨둔다(부활 대상 보존).
+        /// 죽은 유닛이면 true. 플레이어의 유닛 목록에는 남겨둔다(Id 조회, 전멸 판정용).
         /// 이미 처리된 사망(보드에 없음)은 다시 기록하지 않는다.
         /// </summary>
         internal static bool HandleIfDead(GameState state, Unit unit)

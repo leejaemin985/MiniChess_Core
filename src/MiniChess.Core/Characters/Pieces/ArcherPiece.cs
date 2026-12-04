@@ -42,8 +42,8 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 볼라 투척: 적 단일 대상 공격/디버프. 대상의 다음 행동 턴 동안 자발적 이동을 누적 MaxCells 칸으로 제한한다(명세 8.3).
-        /// 속박(이동 완전 불가)과는 다른 상태다. 외부 강제 이동은 제한하지 않는다.
+        /// 볼라 투척: 적 단일 대상 공격/디버프. TargetTurns 동안 대상의 일반 이동을 한 턴 누적 MaxCells 칸으로 제한한다.
+        /// 속박(이동 완전 불가)과는 다른 상태다. 돌진, 순간이동 같은 스킬 이동과 외부 강제 이동은 제한하지 않는다.
         /// </summary>
         public static SkillDefinition Bola(BolaTuning t)
         {
@@ -85,7 +85,7 @@ namespace MiniChess.Core.Characters.Pieces
         /// <summary>명중 피해. 0 이면 없음.</summary>
         public int? Damage { get; set; }
 
-        /// <summary>제한 중 한 턴에 자발적으로 이동할 수 있는 최대 칸 수(누적).</summary>
+        /// <summary>제한 중 한 턴에 일반 이동으로 갈 수 있는 최대 칸 수(누적).</summary>
         public int? MaxCells { get; set; }
 
         /// <summary>제한 기간(대상 소유자 턴 종료 횟수).</summary>

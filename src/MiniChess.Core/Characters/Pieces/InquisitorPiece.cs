@@ -9,7 +9,7 @@ namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
     /// 이단심판관 (사용자 기획).
-    /// 스킬 1 정화, 스킬 2 심판. 아군의 나쁜 상태이상을 풀고, 가까운 적을 밀어내는 수호형.
+    /// 스킬 1 정화, 스킬 2 심판. 아군에게 상대가 건 상태를 풀고, 가까운 적을 밀어내는 수호형.
     /// </summary>
     public class InquisitorPiece : PieceModule
     {
@@ -30,8 +30,8 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
-        /// 정화: 사거리 안의 아군 하나(자신 포함)에게 걸린 나쁜 상태이상(StatusDefinition.IsHarmful)을 모두 지운다.
-        /// 나쁜 상태가 없는 아군에게도 쓸 수 있다(아무 일도 일어나지 않음).
+        /// 정화: 사거리 안의 아군 하나(자신 포함)에게 상대 팀이 건 상태를 종류와 상관없이 모두 지운다(CleanseEffect).
+        /// 지울 상태가 없는 아군에게도 쓸 수 있다(아무 일도 일어나지 않음).
         /// </summary>
         public static SkillDefinition Purify(PurifyTuning t)
         {

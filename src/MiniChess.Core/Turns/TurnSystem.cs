@@ -97,7 +97,7 @@ namespace MiniChess.Core.Turns
 
         /// <summary>
         /// 현재 팀의 턴 시작 처리.
-        /// AP 회복(첫 턴은 StartAp 만 적용) → 유닛 턴 상태 초기화 → 시작 단계 훅 → 토큰 생성 → 점령 판정.
+        /// AP 회복(각 팀 첫 턴은 회복 없이 게임 시작 때 받은 AP 그대로) → 유닛 턴 상태 초기화 → 시작 단계 훅 → 토큰 생성 → 점령 판정.
         /// </summary>
         private static void BeginTurn(GameState state)
         {

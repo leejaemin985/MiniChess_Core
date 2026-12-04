@@ -4,7 +4,7 @@ using MiniChess.Core.Snapshots;
 
 namespace MiniChess.Core.Events
 {
-    /// <summary>한 팀의 배치 확정. PvP 에서 상대에게 숨길지는 서버가 정한다.</summary>
+    /// <summary>한 팀의 배치 확정. 배치 단계 동안 상대 팀에게는 유닛 목록을 비워 보낸다(GameProjection).</summary>
     public class UnitsPlacedEvent : GameEvent
     {
         public Team Team { get; }
@@ -59,7 +59,7 @@ namespace MiniChess.Core.Events
 
     public class GameEndedEvent : GameEvent
     {
-        /// <summary>승리 팀. 무승부면 null.</summary>
+        /// <summary>승리 팀. 무승부이거나 승자 없이 끝나면(무효 처리, 배치 단계 연결 끊김) null.</summary>
         public Team? Winner { get; }
 
         public GameEndReason Reason { get; }
