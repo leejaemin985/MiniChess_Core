@@ -141,6 +141,28 @@ namespace MiniChess.Core.Tests
             Assert.True(state.Capture.IsActive);
         }
 
+        // 봉인된 점령자의 진행도는 그 팀의 다음 턴 시작에 0 이 된다. 그 전에 다른 유닛이 움직여도 바뀌지 않는다
+        [Fact]
+        public void Seal_OnCaptureTile_ResetsProgressAtThatTeamsNextTurnStart_NotEarlier()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", "...C...", ".......", ".......", ".......")
+                .Place(Team.Player1, 3, 0, Sculptor())
+                .Place(Team.Player2, 3, 3)
+                .Place(Team.Player1, 0, 0)
+                .Start();
+            EndTurn(state);
+            Assert.Equal(1, state.Capture.GetProgress(Team.Player2));
+            EndTurn(state);
+
+            Use(state, u[0], SculptorPiece.SealId, 3, 3);
+            new MoveAction(u[2], new Position(0, 1)).Execute(state);
+            Assert.Equal(1, state.Capture.GetProgress(Team.Player2));
+
+            EndTurn(state);
+            Assert.Equal(0, state.Capture.GetProgress(Team.Player2));
+        }
+
         // 상하좌우로 2칸 안의 칸을 골라 그 칸까지(1칸 또는 2칸) 강제 이동. 결과 예측 지원
         [Theory]
         [InlineData(4, 5)] // 1칸

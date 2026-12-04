@@ -41,20 +41,21 @@ namespace MiniChess.Core.Capture
         }
 
         /// <summary>
-        /// 유닛 배치가 바뀐 뒤(이동, 사망) 호출한다. 점령 칸에 자기 유닛이 없는 팀의 진행도를 0 으로 돌린다.
+        /// 유닛 배치가 바뀐 뒤(이동, 사망) 호출한다. 점령 칸에 자기 유닛(소환물 제외)이 없는 팀의 진행도를 0 으로 돌린다.
+        /// 봉인된 유닛은 칸에 있으므로 여기서는 초기화하지 않고, 그 팀의 다음 턴 시작 판정(OnTurnStart)에서 0 이 된다.
         /// </summary>
         internal static void OnOccupancyChanged(GameState state)
         {
             if (!state.Capture.IsActive)
                 return;
 
-            ResetIfNotHeld(state, Team.Player1);
-            ResetIfNotHeld(state, Team.Player2);
+            ResetIfNotOnTile(state, Team.Player1);
+            ResetIfNotOnTile(state, Team.Player2);
         }
 
-        private static void ResetIfNotHeld(GameState state, Team team)
+        private static void ResetIfNotOnTile(GameState state, Team team)
         {
-            if (!IsHeldBy(state, team))
+            if (!IsOnTile(state, team))
                 ResetProgress(state, team);
         }
 
@@ -68,11 +69,17 @@ namespace MiniChess.Core.Capture
             state.Events.Record(new CaptureProgressChangedEvent(team, 0, capture.Required));
         }
 
+        /// <summary>그 팀의 유닛(소환물 제외)이 점령 칸에 있는지. 소환물(분신)은 점령을 진행하거나 유지하지 못한다.</summary>
+        private static bool IsOnTile(GameState state, Team team)
+        {
+            Unit occupant = state.Board.GetLivingUnit(state.Capture.Tile.Value);
+            return occupant != null && !occupant.IsSummon && occupant.Team == team;
+        }
+
+        /// <summary>점령 칸의 유닛이 점령을 진행할 수 있는지. 봉인된 유닛(대상 지정 불가)은 점령하지 않은 것으로 본다.</summary>
         private static bool IsHeldBy(GameState state, Team team)
         {
-            // 소환물(분신)과 봉인된 유닛은 점령을 진행하거나 유지하지 못한다.
-            Unit occupant = state.Board.GetLivingUnit(state.Capture.Tile.Value);
-            return occupant != null && !occupant.IsSummon && occupant.IsTargetable && occupant.Team == team;
+            return IsOnTile(state, team) && state.Board.GetLivingUnit(state.Capture.Tile.Value).IsTargetable;
         }
 
         private static void Complete(GameState state, Team team)
