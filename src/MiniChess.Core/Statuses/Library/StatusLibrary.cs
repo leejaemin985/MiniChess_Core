@@ -167,7 +167,7 @@ namespace MiniChess.Core.Statuses.Library
                 case BurnId: return Burn(Get(nameof(DamageOverTimeBehavior.DamagePerTrigger)), duration);
                 case PoisonId: return Poison(Get(nameof(DamageOverTimeBehavior.DamagePerTrigger)), duration);
                 case DistanceLimitId: return DistanceLimit(Get(nameof(DistanceLimitBehavior.MaxCells)), duration);
-                case GuardId: return Guard(Get(nameof(GuardBehavior.MaxDistance)));
+                case GuardId: return Guard(Get(nameof(GuardBehavior.MaxDistance)), Get(nameof(GuardBehavior.DamageReduction)));
                 case CurseMarkId: return CurseMark(Get(nameof(CurseMarkBehavior.BonusDamage)));
                 case SealedId: return Sealed();
                 case StunnedId: return Stunned(duration);

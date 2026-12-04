@@ -191,14 +191,17 @@ namespace MiniChess.Core.Tests
 
         #region Status definitions survive restore
 
-        /// <summary>StatusLibrary 의 모든 공개 정의(테스트 값). 새 정의를 추가하면 여기에도 추가해야 아래 검사가 통과한다.</summary>
+        /// <summary>
+        /// StatusLibrary 의 모든 공개 정의(테스트 값). 새 정의를 추가하면 여기에도 추가해야 아래 검사가 통과한다.
+        /// 수치는 기본값과 다르게 둔다. 기본값이면 복원에서 빠뜨려도 같은 값이 나와 누락이 가려진다.
+        /// </summary>
         private static readonly Dictionary<string, StatusDefinition> LibraryDefinitions = new()
         {
             [nameof(StatusLibrary.Root)] = StatusLibrary.Root(2, true),
             [nameof(StatusLibrary.Burn)] = StatusLibrary.Burn(3, 4),
             [nameof(StatusLibrary.Poison)] = StatusLibrary.Poison(5, 6),
             [nameof(StatusLibrary.DistanceLimit)] = StatusLibrary.DistanceLimit(2, 3),
-            [nameof(StatusLibrary.Guard)] = StatusLibrary.Guard(2),
+            [nameof(StatusLibrary.Guard)] = StatusLibrary.Guard(2, 1),
             [nameof(StatusLibrary.CurseMark)] = StatusLibrary.CurseMark(4),
             [nameof(StatusLibrary.Sealed)] = StatusLibrary.Sealed(),
             [nameof(StatusLibrary.Stunned)] = StatusLibrary.Stunned(2),
