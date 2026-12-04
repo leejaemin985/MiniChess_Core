@@ -47,6 +47,7 @@ namespace MiniChess.Core.Controller
         /// 한 팀 시점의 스냅샷(GetSnapshot)으로 경기를 다시 만든다. 온라인 클라이언트가 서버 상태를 화면에 옮길 때 쓴다.
         /// config 는 서버 경기와 같은 규칙/맵/캐릭터/스킬이어야 한다(Seed 는 쓰지 않는다).
         /// 만든 경기는 표시와 조회(Get*) 전용이다. 숨겨진 정보가 빠져 있고 효과의 발동 동작과 이벤트 기록은 복원하지 않는다.
+        /// 스냅샷에는 살아 있는 유닛만 있으므로, 죽은 유닛이 건 상태와 장판은 건 유닛(Source) 없이 복원된다.
         /// 명령을 부르면 InvalidOperationException 을 던진다(IsReadOnly). 명령은 서버로 보낸다.
         /// </summary>
         public static GameController Restore(GameConfig config, GameSnapshot snapshot)
