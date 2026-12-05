@@ -52,10 +52,10 @@ namespace MiniChess.Core.Presets
                     // 기본 공격 화상 보상(BasicAttackStatusReward)은 꺼 두고 보호막 보상만 준다.
                     RewardPool = new List<CaptureReward>
                     {
-                        new ShieldReward(amount: 2, regenerate: true),
+                        new ShieldReward(amount: 4, regenerate: true),
                     },
                 },
-                Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 1, DamageIncreasePerRound = 1 },
+                Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 2, DamageIncreasePerRound = 2 },
                 // 값을 바꾸면 GAME_DESIGN.md "토큰"(7장)도 함께 고친다.
                 Token = new TokenRuleData
                 {
@@ -63,7 +63,7 @@ namespace MiniChess.Core.Presets
                     PeriodRounds = 2,
                     Sequence = new List<TokenKind> { TokenKind.Heal, TokenKind.Ap },
                     ApAmount = 4,
-                    HealAmount = 3,
+                    HealAmount = 6,
                 },
             };
         }
@@ -93,20 +93,21 @@ namespace MiniChess.Core.Presets
         /// <summary>모든 캐릭터의 능력치. 근거는 GAME_DESIGN.md 8장.</summary>
         public static List<CharacterDefinition> CreateCharacters()
         {
+            // 공격(기본 공격 피해)은 사거리 등급으로 정한다: 사거리 1 은 6, 2 는 5, 3 은 4. 수호형(원예부, 사슬 수호기사, 이단심판관)만 4.
             var temporaryStats = new Dictionary<string, (int Hp, int Attack, int Range)>
             {
-                { ScythePiece.PieceId,     (10, 3, 1) },
-                { MortarPiece.PieceId,     (9,  2, 3) },
-                { GardenerPiece.PieceId,   (16, 2, 1) },
-                { WarriorPiece.PieceId,    (12, 3, 1) },
-                { ArcherPiece.PieceId,     (8,  2, 3) },
-                { ChemistPiece.PieceId,    (9,  2, 2) },
-                { FlamePiece.PieceId,      (9,  3, 2) },
-                { SeamstressPiece.PieceId, (9,  2, 2) },
-                { ChainGuardPiece.PieceId, (15, 2, 1) },
-                { AssassinPiece.PieceId,   (9,  4, 1) },
-                { SculptorPiece.PieceId,   (9,  2, 2) },
-                { InquisitorPiece.PieceId, (14, 2, 1) },
+                { ScythePiece.PieceId,     (28, 6, 1) },
+                { MortarPiece.PieceId,     (26, 4, 3) },
+                { GardenerPiece.PieceId,   (40, 4, 1) },
+                { WarriorPiece.PieceId,    (32, 6, 1) },
+                { ArcherPiece.PieceId,     (24, 4, 3) },
+                { ChemistPiece.PieceId,    (26, 5, 2) },
+                { FlamePiece.PieceId,      (26, 5, 2) },
+                { SeamstressPiece.PieceId, (26, 5, 2) },
+                { ChainGuardPiece.PieceId, (38, 4, 1) },
+                { AssassinPiece.PieceId,   (26, 6, 1) },
+                { SculptorPiece.PieceId,   (26, 5, 2) },
+                { InquisitorPiece.PieceId, (36, 4, 1) },
             };
 
             return PieceModules.CreateDefinitions()
@@ -136,15 +137,15 @@ namespace MiniChess.Core.Presets
 
             t.Warrior.Smash.ApCost = 3;
             t.Warrior.Smash.Range = 1;
-            t.Warrior.Smash.Damage = 5;
+            t.Warrior.Smash.Damage = 10;
 
             t.Warrior.Dash.ApCost = 3;
             t.Warrior.Dash.Range = 3;
-            t.Warrior.Dash.Damage = 3;
+            t.Warrior.Dash.Damage = 6;
 
             t.Archer.AimedShot.ApCost = 3;
             t.Archer.AimedShot.Range = 5;
-            t.Archer.AimedShot.Damage = 3;
+            t.Archer.AimedShot.Damage = 6;
 
             t.Flame.FlameZone.ApCost = 5;
             t.Flame.FlameZone.Range = 3;
@@ -154,22 +155,22 @@ namespace MiniChess.Core.Presets
                 "#@#",
                 ".#.",
             };
-            t.Flame.FlameZone.ImpactDamage = 2;
-            t.Flame.FlameZone.Damage = 3;
+            t.Flame.FlameZone.ImpactDamage = 4;
+            t.Flame.FlameZone.Damage = 6;
             t.Flame.FlameZone.Lifetime = 2;
-            t.Flame.FlameZone.MaxActive = 1;
+            t.Flame.FlameZone.MaxActive = 2;
 
             t.Flame.CompressedShell.ApCost = 3;
             t.Flame.CompressedShell.Range = 3;
-            t.Flame.CompressedShell.ImpactDamage = 3;
-            t.Flame.CompressedShell.BurnDamage = 1;
+            t.Flame.CompressedShell.ImpactDamage = 5;
+            t.Flame.CompressedShell.BurnDamage = 2;
             t.Flame.CompressedShell.BurnTriggers = 2;
 
             t.Chemist.RootTrap.ApCost = 3;
             t.Chemist.RootTrap.Range = 3;
-            t.Chemist.RootTrap.Damage = 4;
+            t.Chemist.RootTrap.Damage = 8;
             t.Chemist.RootTrap.RootTurns = 1;
-            t.Chemist.RootTrap.MaxActive = 2;
+            t.Chemist.RootTrap.MaxActive = 3;
             t.Chemist.RootTrap.Lifetime = 3;
             t.Chemist.RootTrap.SingleUse = true;
 
@@ -180,15 +181,15 @@ namespace MiniChess.Core.Presets
                 "##",
                 "@#",
             };
-            t.Chemist.PoisonGas.PoisonDamage = 1;
+            t.Chemist.PoisonGas.PoisonDamage = 4;
             t.Chemist.PoisonGas.PoisonTurns = 2;
             t.Chemist.PoisonGas.Lifetime = 2;
-            t.Chemist.PoisonGas.MaxActive = 1;
+            t.Chemist.PoisonGas.MaxActive = 2;
 
             t.ChainGuard.Guard.ApCost = 3;
             t.ChainGuard.Guard.Range = 2;
             t.ChainGuard.Guard.MaxDistance = 2;
-            t.ChainGuard.Guard.DamageReduction = 1;
+            t.ChainGuard.Guard.DamageReduction = 2;
 
             t.ChainGuard.ChainBind.ApCost = 3;
             t.ChainGuard.ChainBind.Range = 2;
@@ -203,13 +204,13 @@ namespace MiniChess.Core.Presets
                 "#@#",
                 "###",
             };
-            t.Gardener.HealingMeadow.Heal = 2;
+            t.Gardener.HealingMeadow.Heal = 4;
             t.Gardener.HealingMeadow.Lifetime = 2;
             t.Gardener.HealingMeadow.MaxActive = 1;
 
             t.Gardener.SingleShield.ApCost = 3;
             t.Gardener.SingleShield.Range = 2;
-            t.Gardener.SingleShield.Amount = 3;
+            t.Gardener.SingleShield.Amount = 6;
 
             t.Mortar.Bombard.ApCost = 4;
             t.Mortar.Bombard.Range = 4;
@@ -219,15 +220,15 @@ namespace MiniChess.Core.Presets
                 "#@#",
                 ".#.",
             };
-            t.Mortar.Bombard.Damage = 5;
+            t.Mortar.Bombard.Damage = 10;
             t.Mortar.Bombard.MaxActive = 1;
-            t.Mortar.Bombard.InstallShieldAmount = 2;
+            t.Mortar.Bombard.InstallShieldAmount = 4;
 
             t.Mortar.Uninstall.ApCost = 2;
 
             t.Mortar.ShockShell.ApCost = 3;
             t.Mortar.ShockShell.Range = 3;
-            t.Mortar.ShockShell.Damage = 1;
+            t.Mortar.ShockShell.Damage = 4;
             t.Mortar.ShockShell.PushCells = 2;
             t.Mortar.ShockShell.LimitCells = 2;
             t.Mortar.ShockShell.LimitTurns = 1;
@@ -235,13 +236,13 @@ namespace MiniChess.Core.Presets
             t.Scythe.Slash.ApCost = 3;
             t.Scythe.Slash.Range = 2;
             t.Scythe.Slash.Area.Shape = new[] { "#@##" };
-            t.Scythe.Slash.Damage = 3;
+            t.Scythe.Slash.Damage = 6;
 
             t.Scythe.ShadowClone.ApCost = 3;
             t.Scythe.ShadowClone.Range = 1;
-            t.Scythe.ShadowClone.CloneHp = 4;
+            t.Scythe.ShadowClone.CloneHp = 8;
             t.Scythe.ShadowClone.CloneAttackRange = 1;
-            t.Scythe.ShadowClone.MarkBonusDamage = 2;
+            t.Scythe.ShadowClone.MarkBonusDamage = 5;
             t.Scythe.CloneSwap.ApCost = 1;
 
             t.Seamstress.Warp.ApCost = 2;
@@ -250,37 +251,37 @@ namespace MiniChess.Core.Presets
             t.Seamstress.Obstacle.ApCost = 3;
             t.Seamstress.Obstacle.Range = 3;
             t.Seamstress.Obstacle.Area.Shape = new[] { "@#" };
-            t.Seamstress.Obstacle.Hp = 4;
+            t.Seamstress.Obstacle.Hp = 8;
             t.Seamstress.Obstacle.Lifetime = 2;
-            t.Seamstress.Obstacle.MaxActive = 1;
+            t.Seamstress.Obstacle.MaxActive = 3;
 
             t.Assassin.Shuriken.ApCost = 2;
             t.Assassin.Shuriken.Range = 3;
-            t.Assassin.Shuriken.Damage = 2;
+            t.Assassin.Shuriken.Damage = 4;
             t.Assassin.ChainSlash.ApCost = 4;
             t.Assassin.ChainSlash.Range = 3;
             t.Assassin.ChainSlash.ChainRange = 2;
             t.Assassin.ChainSlash.MaxTargets = 2;
-            t.Assassin.ChainSlash.SingleDamage = 5;
-            t.Assassin.ChainSlash.MultiDamage = 3;
+            t.Assassin.ChainSlash.SingleDamage = 10;
+            t.Assassin.ChainSlash.MultiDamage = 6;
 
             t.Sculptor.Seal.ApCost = 4;
             t.Sculptor.Seal.Range = 3;
             t.Sculptor.Correction.ApCost = 2;
             t.Sculptor.Correction.Range = 3;
-            t.Sculptor.Correction.Damage = 2;
+            t.Sculptor.Correction.Damage = 4;
             t.Sculptor.Correction.PushCells = 2;
 
             t.Inquisitor.Purify.ApCost = 3;
             t.Inquisitor.Purify.Range = 2;
             t.Inquisitor.Judgment.ApCost = 3;
             t.Inquisitor.Judgment.Range = 1;
-            t.Inquisitor.Judgment.Damage = 3;
+            t.Inquisitor.Judgment.Damage = 8;
             t.Inquisitor.Judgment.PushCells = 2;
 
             t.Archer.Bola.ApCost = 3;
             t.Archer.Bola.Range = 3;
-            t.Archer.Bola.Damage = 1;
+            t.Archer.Bola.Damage = 2;
             t.Archer.Bola.MaxCells = 1;
             t.Archer.Bola.TargetTurns = 1;
 
