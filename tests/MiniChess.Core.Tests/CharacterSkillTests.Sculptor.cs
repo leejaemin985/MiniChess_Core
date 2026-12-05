@@ -74,16 +74,18 @@ namespace MiniChess.Core.Tests
             DamageSystem.Apply(state, new DamageRequest(u[0], u[1], 5, DamageType.Direct));
             DamageSystem.Heal(state, u[0], u[1], 3);
             EndTurn(state);
-            EndTurn(state); // 대상(P2) 턴 종료: 화상 발동은 무효, 봉인 해제
+            EndTurn(state); // 대상(P2) 턴 종료: 화상 발동은 무효
+            EndTurn(state); // 건 쪽(P1) 턴 종료: 봉인 해제
 
             Assert.Equal(7, u[1].Stats.CurrentHp);
             Assert.Null(u[1].FindStatus(StatusLibrary.SealedId));
             Assert.NotNull(u[1].FindStatus(StatusLibrary.BurnId)); // 다른 상태의 지속시간은 정상 감소
         }
 
-        // 대상 소유자의 다음 턴 종료에 해제. 자신/아군에게 걸면 상대 턴을 지나 내 다음 턴 끝까지
+        // 건 쪽 팀의 다음 턴 종료에 해제. 적이든 자신/아군이든 상대 턴을 지나 건 쪽의 다음 턴 끝까지 유지된다.
+        // 그래서 적을 봉인하면 다음 내 턴에는 다시 봉인할 수 없고(대상 지정 불가), 적은 그다음 자기 턴에 행동한다
         [Fact]
-        public void Seal_ReleasesAtEndOfTargetOwnersNextTurn()
+        public void Seal_ReleasesAtEndOfCastersNextTurn_ForAnyTarget()
         {
             var (state, u) = Game()
                 .WithRules(r => { r.Ap.MaxAp = 12; r.Ap.StartAp = 12; })
@@ -94,13 +96,16 @@ namespace MiniChess.Core.Tests
             Use(state, u[0], SculptorPiece.SealId, 3, 4);
             Use(state, u[1], SculptorPiece.SealId, 0, 0);
 
-            EndTurn(state);
+            EndTurn(state); // P1 종료: 건 턴은 세지 않는다
+            EndTurn(state); // P2 종료: 봉인된 적은 행동하지 못하고 턴을 넘겼다
             Assert.NotNull(u[2].FindStatus(StatusLibrary.SealedId));
-            EndTurn(state);
-            Assert.Null(u[2].FindStatus(StatusLibrary.SealedId));
             Assert.NotNull(u[1].FindStatus(StatusLibrary.SealedId));
-            EndTurn(state);
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], SculptorPiece.SealId, 3, 4));
+
+            EndTurn(state); // P1 종료: 둘 다 풀린다
+            Assert.Null(u[2].FindStatus(StatusLibrary.SealedId));
             Assert.Null(u[1].FindStatus(StatusLibrary.SealedId));
+            Assert.Equal(MoveFailReason.None, new MoveAction(u[2], new Position(3, 5)).Validate(state));
         }
 
         // 봉인된 호위자는 호위하지 못한다(피해는 원래 대상이 받음)
@@ -274,7 +279,7 @@ namespace MiniChess.Core.Tests
                 .Place(Team.Player2, 3, 4, TestGame.Stats(hp: 20))
                 .Start();
             Use(state, u[0], MortarPiece.BombardId, 3, 4);
-            Seal(state, u[0], u[1]);
+            Seal(state, u[0], u[0]); // 내 턴에 아군(자신) 봉인: 내 다음 턴 종료에 풀린다
             Statuses.StatusSystem.Apply(state, StatusLibrary.Burn(1, 2), u[0], u[1]);
 
             EndTurn(state);

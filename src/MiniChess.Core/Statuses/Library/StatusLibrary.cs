@@ -31,6 +31,10 @@ namespace MiniChess.Core.Statuses.Library
         private static readonly StatusTiming SourceTurnStart =
             new StatusTiming(TurnStep.StartPositiveEffects, TimingOwner.SourceOwner, includeApplicationTurn: false);
 
+        // 건 쪽 소유자의 턴 종료 단계. 걸린 그 턴은 세지 않아, 1 이면 상대 턴을 지나 건 쪽의 다음 턴 종료에 풀린다(대상이 누구든 같은 기간).
+        private static readonly StatusTiming SourceDurationTick =
+            new StatusTiming(TurnStep.EndDurationTick, TimingOwner.SourceOwner, includeApplicationTurn: false);
+
         /// <summary>
         /// 속박: 자발적 이동 불가. 기본 공격과 스킬은 쓸 수 있지만, 자신을 옮기는 스킬(분신 교환, 연속 베기)은 이동 조건에서 막힌다.
         /// 다시 걸면 남은 횟수를 갱신한다.
@@ -197,7 +201,9 @@ namespace MiniChess.Core.Statuses.Library
 
         /// <summary>
         /// 봉인: 이동·기본 공격·스킬 불가, 대상 지정 불가, 피해와 회복 무효. 다른 상태의 지속시간은 정상 감소한다.
-        /// 걸린 턴은 세지 않아 대상 소유자의 다음 턴 종료에 풀린다. 봉인 중에는 대상 지정이 안 되므로 다시 걸 수 없다.
+        /// 상태이상 공통 규칙(대상 소유자 기준)의 예외로, 건 쪽 팀의 다음 턴 종료에 풀린다(걸린 턴은 세지 않음).
+        /// 적에게 걸어도 아군에게 걸 때처럼 "상대 턴 + 건 쪽의 다음 턴" 동안 유지되어, 때리고 다시 봉인하는 반복이 안 된다.
+        /// 봉인 중에는 대상 지정이 안 되므로 다시 걸 수 없다.
         /// </summary>
         public static StatusDefinition Sealed()
         {
@@ -205,7 +211,7 @@ namespace MiniChess.Core.Statuses.Library
                 SealedId,
                 duration: 1,
                 StatusStackPolicy.Refresh,
-                TargetDurationTick,
+                SourceDurationTick,
                 behavior: new SealedBehavior());
         }
     }

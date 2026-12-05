@@ -107,7 +107,7 @@ namespace MiniChess.Core.Tests
         {
             var (state, units) = Game().Start();
             AdvanceTo(state, 13);
-            StatusSystem.Apply(state, StatusLibrary.Sealed(), units[0], units[1]);
+            StatusSystem.Apply(state, StatusLibrary.Sealed(), units[0], units[0]); // 자기 턴에 자신 봉인: 자기 다음 턴 종료에 풀린다
             AdvanceTo(state, 15);
 
             End(state);
