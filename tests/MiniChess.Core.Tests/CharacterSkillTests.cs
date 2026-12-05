@@ -54,7 +54,7 @@ namespace MiniChess.Core.Tests
         {
             SkillDefinition[] skills = PresetSkills();
 
-            Assert.Equal(26, skills.Length); // 슬롯 24 + 고유 기능 2(분신 교환, 해체)
+            Assert.Equal(27, skills.Length); // 슬롯 24 + 고유 기능 2(분신 교환, 해체) + 분신 전용 1(그림자 도약)
             Assert.All(skills, s => Assert.Empty(s.GetConfigIssues()));
         }
 

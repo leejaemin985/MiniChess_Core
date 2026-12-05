@@ -24,6 +24,7 @@ namespace MiniChess.Core.Characters.Pieces
         public const string ShadowCloneId = "SCYTHE_SHADOW_CLONE";
         public const string CloneUnitId = "SCYTHE_CLONE";
         public const string CloneSwapId = "SCYTHE_CLONE_SWAP";
+        public const string CloneBlinkId = "SCYTHE_CLONE_BLINK";
 
         public override string Id => PieceId;
         public override string Name => "낫 / 그림자 분신 전투원";
@@ -37,6 +38,7 @@ namespace MiniChess.Core.Characters.Pieces
             yield return Slash(tuning.Scythe.Slash);
             yield return ShadowClone(tuning.Scythe.ShadowClone);
             yield return CloneSwap(tuning.Scythe.CloneSwap);
+            yield return CloneBlink(tuning.Scythe.CloneBlink);
         }
 
         /// <summary>
@@ -55,6 +57,20 @@ namespace MiniChess.Core.Characters.Pieces
         }
 
         /// <summary>
+        /// 그림자 도약(분신 전용): 분신이 사거리 안(대각선 포함)의 빈 칸으로 순간이동한다. 벽과 유닛을 넘고, 도착 칸의 덫은 발동한다.
+        /// 분신 스스로 일으킨 이동이라 분신이 속박되면 쓸 수 없다. 본체의 스킬이 아니라 분신 능력치(CloneStats)에 붙는다.
+        /// </summary>
+        public static SkillDefinition CloneBlink(CloneBlinkTuning t)
+        {
+            return new SkillDefinition(
+                CloneBlinkId, "그림자 도약", t.ApCost,
+                new CellTargeting(t.Range, CellRequirement.Empty),
+                PatternArea.SingleCell,
+                new SkillEffect[] { new WarpCasterEffect() },
+                new SkillCondition[] { new CanMoveCondition(MoveKind.Warp) });
+        }
+
+        /// <summary>
         /// 일자 베기: 사거리 안(대각선 포함)에서 지정한 칸 기준의 일자 범위 안 적 전원에게 피해. 범위는 플레이어가 시계 방향으로 돌린다.
         /// 벽은 공격을 막지 않는다. 직접 피해라 이 본체의 저주 표식을 소모하고 추가 피해를 준다.
         /// </summary>
@@ -70,7 +86,7 @@ namespace MiniChess.Core.Characters.Pieces
         /// <summary>
         /// 그림자 분신: 본체에서 사거리 안(대각선 포함)의 빈 칸에 분신을 소환한다.
         /// 본체당 1개(살아 있으면 재소환 불가). 소환한 턴에도 본체는 계속 행동할 수 있고,
-        /// 분신은 그 턴부터 이동(AP 를 쓰지 않음)과 기본 공격(팀 AP)을 할 수 있다.
+        /// 분신은 그 턴부터 이동, 기본 공격, 그림자 도약을 할 수 있고 모두 팀 AP 를 쓴다.
         /// 분신의 기본 공격은 피해 0 이며 적중 시 저주 표식을 건다. 본체가 죽으면 분신도 사라진다.
         /// 분신은 점령을 진행하지 못하고 전멸 판정에서도 빠진다(분신만 남아도 전멸).
         /// </summary>
@@ -90,7 +106,7 @@ namespace MiniChess.Core.Characters.Pieces
                     (nameof(t.MarkBonusDamage), t.MarkBonusDamage)));
         }
 
-        /// <summary>분신 능력치. 기본 공격 피해는 0 으로 고정하고, 이동에 AP 를 쓰지 않는다.</summary>
+        /// <summary>분신 능력치. 기본 공격 피해는 0 으로 고정하고, 스킬은 그림자 도약 하나다.</summary>
         private static UnitBaseStats CloneStats(ShadowCloneTuning t)
         {
             if (t.CloneHp == null || t.CloneAttackRange == null)
@@ -103,7 +119,7 @@ namespace MiniChess.Core.Characters.Pieces
                 MaxHp = t.CloneHp.Value,
                 Attack = 0,
                 AttackRange = t.CloneAttackRange.Value,
-                MoveCostMultiplier = 0,
+                SkillIds = new[] { CloneBlinkId },
             };
         }
     }
@@ -113,6 +129,7 @@ namespace MiniChess.Core.Characters.Pieces
         public SlashTuning Slash { get; } = new SlashTuning();
         public ShadowCloneTuning ShadowClone { get; } = new ShadowCloneTuning();
         public CloneSwapTuning CloneSwap { get; } = new CloneSwapTuning();
+        public CloneBlinkTuning CloneBlink { get; } = new CloneBlinkTuning();
     }
 
     /// <summary>분신 교환.</summary>
@@ -120,6 +137,16 @@ namespace MiniChess.Core.Characters.Pieces
     {
         /// <summary>교환 AP(거리 무관 고정).</summary>
         public int? ApCost { get; set; }
+    }
+
+    /// <summary>그림자 도약(분신 전용 순간이동).</summary>
+    public class CloneBlinkTuning
+    {
+        /// <summary>도약 AP(거리 무관 고정).</summary>
+        public int? ApCost { get; set; }
+
+        /// <summary>도착 칸을 고를 수 있는 분신 기준 거리(대각선 포함).</summary>
+        public int? Range { get; set; }
     }
 
     /// <summary>일자 베기.</summary>

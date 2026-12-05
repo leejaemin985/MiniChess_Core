@@ -117,12 +117,12 @@ namespace MiniChess.Core.Tests
 
             Assert.Equal(0, attack.Damage);
             Assert.NotNull(u[1].FindStatus(StatusLibrary.CurseMarkId));
-            Assert.Equal(1, state.CurrentPlayer.Ap.Current); // 6 - 소환 3 - 이동 0(분신) - 공격 2
+            Assert.Equal(0, state.CurrentPlayer.Ap.Current); // 6 - 소환 3 - 이동 1 - 공격 2
         }
 
-        // 분신은 이동에 AP 를 쓰지 않는다(이동 AP 배율 0). 본체는 그대로 칸마다 쓴다.
+        // 분신도 다른 유닛처럼 이동 칸마다 AP 를 쓴다.
         [Fact]
-        public void ShadowClone_MovesWithoutAp_OwnerStillPaysPerCell()
+        public void ShadowClone_PaysApPerCellLikeOtherUnits()
         {
             var (state, u) = Game()
                 .Place(Team.Player1, 3, 0, Scythe())
@@ -132,11 +132,9 @@ namespace MiniChess.Core.Tests
             Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
             Unit clone = CloneOf(state, u[0]);
 
-            new MoveAction(clone, new Position(3, 4)).Execute(state);
-            Assert.Equal(3, state.CurrentPlayer.Ap.Current); // 6 - 소환 3 - 분신 3칸 0
+            new MoveAction(clone, new Position(3, 3)).Execute(state);
 
-            new MoveAction(u[0], new Position(1, 0)).Execute(state);
-            Assert.Equal(1, state.CurrentPlayer.Ap.Current); // 본체 2칸 2
+            Assert.Equal(1, state.CurrentPlayer.Ap.Current); // 6 - 소환 3 - 분신 2칸 2
         }
 
         [Fact]
@@ -405,17 +403,16 @@ namespace MiniChess.Core.Tests
         {
             var (state, u) = Game()
                 .Place(Team.Player1, 3, 0, ScytheWithSwap())
-                .Place(Team.Player2, 3, 3, TestGame.Stats(hp: 20))
+                .Place(Team.Player2, 3, 2, TestGame.Stats(hp: 20))
                 .WithRules(r => r.Ap.StartAp = 6)
                 .Start();
             Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
             Unit clone = CloneOf(state, u[0]);
-            new MoveAction(clone, new Position(3, 2)).Execute(state);
             new AttackAction(clone, u[1]).Execute(state);
 
-            Use(state, u[0], ScythePiece.CloneSwapId, 3, 2);
+            Use(state, u[0], ScythePiece.CloneSwapId, 3, 1);
 
-            Assert.Equal(new Position(3, 2), u[0].Position);
+            Assert.Equal(new Position(3, 1), u[0].Position);
             Assert.Equal(new Position(3, 0), clone.Position);
             Assert.True(clone.TurnState.BasicAttackUsed);
         }
@@ -476,6 +473,57 @@ namespace MiniChess.Core.Tests
             Statuses.StatusSystem.Apply(state, StatusLibrary.Root(targetTurns: 1, blocksExternalMoves: false), u[0], u[1]);
 
             Assert.Equal(SkillFailReason.ConditionNotMet, Check(state, u[0], ScythePiece.CloneSwapId, 3, 1));
+        }
+
+        #endregion
+
+        #region Clone blink
+
+        // 분신 전용 그림자 도약: 사거리 4(대각선 포함) 안의 빈 칸으로 순간이동하고, 벽을 넘는다. 소환한 턴에도 쓸 수 있다
+        [Fact]
+        public void CloneBlink_WarpsCloneToEmptyCellInRange_OverWalls()
+        {
+            var (state, u) = Game()
+                .WithMap(".......", ".......", ".......", ".......", "##.####", ".......", ".......")
+                .Place(Team.Player1, 3, 0, Scythe())
+                .Place(Team.Player2, 0, 4)
+                .WithRules(r => r.Ap.StartAp = 6)
+                .Start();
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
+            Unit clone = CloneOf(state, u[0]);
+
+            Assert.Contains(ScythePiece.CloneBlinkId, clone.Stats.Base.SkillIds);
+            Assert.Equal(SkillFailReason.None, Check(state, clone, ScythePiece.CloneBlinkId, 6, 5));          // 대각선 4칸
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, clone, ScythePiece.CloneBlinkId, 3, 6)); // 5칸
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, clone, ScythePiece.CloneBlinkId, 0, 4)); // 유닛
+            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, clone, ScythePiece.CloneBlinkId, 3, 2)); // 벽
+            Assert.Equal(SkillFailReason.SkillNotOwned, Check(state, u[0], ScythePiece.CloneBlinkId, 3, 3));  // 본체는 못 씀
+
+            Use(state, clone, ScythePiece.CloneBlinkId, 3, 5);
+
+            Assert.Equal(new Position(3, 5), clone.Position);
+            Assert.Equal(2, state.CurrentPlayer.Ap.Current); // 6 - 소환 3 - 도약 1
+            UnitMovedEvent moved = state.Events.All.OfType<UnitMovedEvent>().Last();
+            Assert.Equal(MoveKind.Warp, moved.Kind);
+            Assert.Equal(clone.Id, moved.InitiatorId);
+            Assert.Equal(SkillFailReason.AlreadyUsedThisTurn, Check(state, clone, ScythePiece.CloneBlinkId, 3, 3));
+        }
+
+        [Fact]
+        public void CloneBlink_BlockedWhileCloneIsRooted()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 0, Scythe())
+                .Place(Team.Player2, 6, 6)
+                .Start();
+            Use(state, u[0], ScythePiece.ShadowCloneId, 3, 1);
+            Unit clone = CloneOf(state, u[0]);
+            EndTurn(state);
+            EndTurn(state);
+
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Root(targetTurns: 1, blocksExternalMoves: false), clone, u[1]);
+
+            Assert.Equal(SkillFailReason.ConditionNotMet, Check(state, clone, ScythePiece.CloneBlinkId, 3, 3));
         }
 
         #endregion

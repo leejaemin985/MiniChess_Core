@@ -244,6 +244,8 @@ namespace MiniChess.Core.Presets
             t.Scythe.ShadowClone.CloneAttackRange = 1;
             t.Scythe.ShadowClone.MarkBonusDamage = 5;
             t.Scythe.CloneSwap.ApCost = 1;
+            t.Scythe.CloneBlink.ApCost = 1;
+            t.Scythe.CloneBlink.Range = 4;
 
             t.Seamstress.Warp.ApCost = 2;
             t.Seamstress.Warp.Range = 3;
