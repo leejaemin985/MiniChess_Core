@@ -12,7 +12,10 @@ namespace MiniChess.Protocol
     {
     }
 
-    /// <summary>경기 참가 요청. 서버는 대기 중인 상대와 짝지어 MatchStartedMessage 를 보낸다.</summary>
+    /// <summary>
+    /// 경기 참가 요청. 연결의 첫 메시지다. 서버는 Mode 대로 상대와 짝지어 MatchStartedMessage 를 보낸다.
+    /// 참가할 수 없으면(버전/설정 불일치, 없는 방 코드) ErrorMessage 로 이유를 보내고 연결을 닫는다.
+    /// </summary>
     public class JoinMatchMessage : ClientMessage
     {
         /// <summary>클라이언트의 ProtocolInfo.Version. 서버와 다르면 거절한다.</summary>
@@ -20,6 +23,40 @@ namespace MiniChess.Protocol
 
         /// <summary>클라이언트의 경기 설정 지문(OnlineMatch.ConfigHash). 서버와 다르면 거절한다(밸런스 수치가 다른 빌드).</summary>
         public string ConfigHash { get; set; }
+
+        /// <summary>짝짓기 방식. 기본은 빠른 대전.</summary>
+        public MatchMode Mode { get; set; }
+
+        /// <summary>참가할 방의 코드(Mode 가 JoinRoom 일 때). 방을 만든 쪽이 RoomCreatedMessage 로 받은 코드. 대소문자는 구분하지 않는다.</summary>
+        public string RoomCode { get; set; }
+    }
+
+    /// <summary>짝짓기 방식.</summary>
+    public enum MatchMode
+    {
+        /// <summary>빠른 대전: 빠른 대전으로 먼저 기다리던 사람과 짝짓는다.</summary>
+        Quick,
+
+        /// <summary>방 만들기(친구 대련): 서버가 방 코드를 발급하고(RoomCreatedMessage), 그 코드로 참가한 사람과 짝짓는다.</summary>
+        CreateRoom,
+
+        /// <summary>방 참가(친구 대련): JoinMatchMessage.RoomCode 의 방을 만든 사람과 짝짓는다. 코드는 한 번 쓰면 사라진다.</summary>
+        JoinRoom,
+    }
+
+    /// <summary>친구 대련 방 코드의 형식. 서버가 만들고, 클라이언트는 입력을 Normalize 해서 보낸다.</summary>
+    public static class RoomCodes
+    {
+        public const int Length = 6;
+
+        /// <summary>코드에 쓰는 글자: 헷갈리는 0, O, 1, I 를 뺀 영문 대문자와 숫자.</summary>
+        public const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+        /// <summary>입력한 코드를 비교할 형태로(앞뒤 공백 제거, 대문자). null 이면 null.</summary>
+        public static string Normalize(string input) => input?.Trim().ToUpperInvariant();
+
+        /// <summary>형식에 맞는 코드인지(Normalize 한 값 기준).</summary>
+        public static bool IsValid(string code) => code != null && code.Length == Length && code.All(c => Alphabet.IndexOf(c) >= 0);
     }
 
     /// <summary>

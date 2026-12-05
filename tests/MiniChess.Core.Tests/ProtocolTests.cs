@@ -133,6 +133,35 @@ namespace MiniChess.Core.Tests
             Assert.IsType<UnitsPlacedEvent>(Assert.Single(outcome.Events));
         }
 
+        // 참가 방식과 방 코드가 이름 문자열로 오가고, 방식을 빼면 빠른 대전이다.
+        [Fact]
+        public void JoinMatch_CarriesModeAndRoomCode()
+        {
+            string json = ProtocolJson.Encode(new JoinMatchMessage { Mode = MatchMode.JoinRoom, RoomCode = "K7M2QX" });
+
+            var join = Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient(json));
+            Assert.Contains("\"JoinRoom\"", json);
+            Assert.Equal(MatchMode.JoinRoom, join.Mode);
+            Assert.Equal("K7M2QX", join.RoomCode);
+            Assert.Equal(MatchMode.Quick, Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient("{\"Type\":\"JoinMatch\",\"Payload\":{}}")).Mode);
+
+            var created = Assert.IsType<RoomCreatedMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(new RoomCreatedMessage { RoomCode = "K7M2QX" })));
+            Assert.Equal("K7M2QX", created.RoomCode);
+        }
+
+        // 방 코드는 대소문자와 앞뒤 공백을 무시하고, 길이와 글자(헷갈리는 0, O, 1, I 제외)가 맞아야 한다.
+        [Theory]
+        [InlineData(" k7m2qx ", true)]
+        [InlineData("K7M2Q", false)]
+        [InlineData("K7M2QXX", false)]
+        [InlineData("K0M2QX", false)]
+        [InlineData("KOM2QX", false)]
+        [InlineData(null, false)]
+        public void RoomCode_IsNormalizedAndValidated(string input, bool valid)
+        {
+            Assert.Equal(valid, RoomCodes.IsValid(RoomCodes.Normalize(input)));
+        }
+
         [Fact]
         public void TypeRegistries_CoverEveryEventAndMessage()
         {

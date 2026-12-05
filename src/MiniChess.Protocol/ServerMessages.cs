@@ -10,6 +10,16 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
+    /// 방을 만들었다(JoinMatchMessage.Mode 가 CreateRoom). 친구가 이 코드로 참가하면 MatchStartedMessage 가 온다. 그때까지 기다린다.
+    /// 방은 만든 쪽의 연결이 끊기면 사라진다.
+    /// </summary>
+    public class RoomCreatedMessage : ServerMessage
+    {
+        /// <summary>방 코드(RoomCodes 형식). 친구에게 알려 준다.</summary>
+        public string RoomCode { get; set; }
+    }
+
+    /// <summary>
     /// 상대가 정해져 경기가 시작되었다(배치 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
     /// </summary>
     public class MatchStartedMessage : ServerMessage

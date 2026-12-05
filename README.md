@@ -102,6 +102,7 @@
 - **서버**: `OnlineMatch.Create(seed)` 로 경기를 만든다. 받은 명령 메시지를 `CommandExecutor` 로 실행하고, 팀마다 `GetSnapshot` 스냅샷과 `GetVisibleEvents` 로 거른 이벤트를 `StateUpdateMessage` 로 보낸다.
 - **클라이언트**: 스냅샷과 같은 설정으로 `GameController.Restore` 해서 상태를 맞추고, 이벤트로 연출한다(복원한 경기는 표시와 조회 전용). 명령은 서버로 보낸다.
 - **참가 검사**: `JoinMatchMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
+- **짝짓기**: `JoinMatchMessage.Mode` 로 정한다. 빠른 대전(`Quick`), 방 만들기(`CreateRoom`, 서버가 `RoomCreatedMessage` 로 코드 발급), 방 참가(`JoinRoom`, `RoomCode`). 코드 형식은 `RoomCodes`.
 - **형식**: 메시지는 `{ "Type": ..., "Payload": ... }` 봉투이고 enum 은 이름 문자열이다. 이벤트 종류 이름은 클래스 이름이다(`EventTypes`).
 
 ### 봇과 복사(`GameController.Fork`)
