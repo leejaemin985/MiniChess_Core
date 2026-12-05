@@ -38,7 +38,7 @@ namespace MiniChess.Core.Tests
                 new SkillEffect[] { new ApplyStatusEffect(Poison) });
 
         private static TestGame Game() => new TestGame()
-            .WithSkills(PieceModules.CreateSkillCatalog(PrototypeTestPreset.CreateSkillTuning()).All.ToArray())
+            .WithSkills(PieceModules.CreateSkillCatalog(TestSkillTuning.Create()).All.ToArray())
             .WithSkills(PoisonSkill(PoisonA), PoisonSkill(PoisonB));
 
         private static void EndTurn(GameState state) => new EndTurnAction(state.CurrentTeam).Execute(state);

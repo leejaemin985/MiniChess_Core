@@ -25,14 +25,15 @@ namespace MiniChess.Core.Tests
 {
     /// <summary>
     /// 구현된 캐릭터 스킬 동작 검증. 캐릭터별 파일(CharacterSkillTests.{캐릭터}.cs)로 나눈 partial 클래스이며,
-    /// 이 파일에는 공용 도우미와 캐릭터와 무관한 영역(설정, 기절, 사거리)이 있다. 수치는 PrototypeTestPreset, 규칙은 TestGame.CreateRules 를 쓴다.
+    /// 이 파일에는 공용 도우미와 캐릭터와 무관한 영역(설정, 기절, 사거리)이 있다.
+    /// 스킬 동작은 테스트 고정 수치(TestSkillTuning)와 규칙(TestGame.CreateRules)으로 확인하고, 설정 검사만 밸런스 프리셋을 쓴다.
     /// </summary>
     public partial class CharacterSkillTests
     {
         private static SkillDefinition[] PresetSkills() =>
             PieceModules.CreateSkillCatalog(PrototypeTestPreset.CreateSkillTuning()).All.ToArray();
 
-        private static TestGame Game() => new TestGame().WithSkills(PresetSkills());
+        private static TestGame Game() => new TestGame().WithSkills(PieceModules.CreateSkillCatalog(TestSkillTuning.Create()).All.ToArray());
 
         private static UnitBaseStats With(string skill, int hp = 10) => TestGame.Stats(skill, hp: hp, skills: skill);
 

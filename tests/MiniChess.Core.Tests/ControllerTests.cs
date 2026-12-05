@@ -96,6 +96,7 @@ namespace MiniChess.Core.Tests
         {
             var (game, p1, p2) = StartedGame();
             int archer = p1[1];
+            int apStart = Ap(game, Team.Player1);
 
             // 이동: 궁수 (1,1) → (1,2)
             Assert.Contains(new Position(1, 2), game.GetMoveDestinations(archer));
@@ -108,7 +109,7 @@ namespace MiniChess.Core.Tests
             Assert.Contains(enemyArcher, game.GetAttackTargets(archer));
             var attack = game.Attack(new AttackRequest(Team.Player1, archer, enemyArcher.Id));
             Assert.True(attack.Success);
-            Assert.Equal(6, enemyArcher.Stats.CurrentHp);
+            Assert.Equal(enemyArcher.Stats.MaxHp - game.State.FindUnit(archer).Stats.Attack, enemyArcher.Stats.CurrentHp);
 
             // 스킬: 낫 일자 베기, 시계 90도 회전
             int scythe = p1[3];
@@ -117,7 +118,9 @@ namespace MiniChess.Core.Tests
             var skill = game.UseSkill(new UseSkillRequest(Team.Player1, scythe, ScythePiece.SlashId, new Position(3, 3), AreaRotation.R90));
             Assert.True(skill.Success);
             Assert.Equal(preview, skill.Result.AffectedCells);
-            Assert.Equal(8 - 1 - 2 - 3, Ap(game, Team.Player1));
+            var cost = PrototypeTestPreset.CreateRules().ActionCost;
+            int slashCost = PrototypeTestPreset.CreateSkillTuning().Scythe.Slash.ApCost.Value;
+            Assert.Equal(apStart - cost.MoveCostPerCell - cost.BasicAttackCost - slashCost, Ap(game, Team.Player1));
 
             // 턴 종료
             var end = game.EndTurn(new EndTurnRequest(Team.Player1));
