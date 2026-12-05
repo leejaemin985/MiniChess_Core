@@ -39,7 +39,16 @@ namespace MiniChess.Core.Tests
 
         private static IEnumerable<Position> Sorted(IEnumerable<Position> cells) => cells.OrderBy(p => p.X).ThenBy(p => p.Y);
 
-        // 수리검: 사거리 3(정사각형) 안 적 한 명 피해 2. 벽은 막지 않는다
+        private static SkillResult UseShuriken(GameState state, Unit caster, Position target, Position step) =>
+            new UseSkillAction(caster, AssassinPiece.ShurikenId, new[] { target, step }).Execute(state);
+
+        private static SkillFailReason CheckShuriken(GameState state, Unit caster, Position target, Position step) =>
+            new UseSkillAction(caster, AssassinPiece.ShurikenId, new[] { target, step }).Validate(state);
+
+        private static List<Position> StepCandidates(GameState state, Unit caster, Position target) =>
+            state.Skills.Find(AssassinPiece.ShurikenId).Targeting.GetCandidates(state, caster, new[] { target }).ToList();
+
+        // 수리검: 사거리 3(정사각형) 안 적 한 명 피해 2. 벽은 막지 않는다. 제자리를 고르면 움직이지 않는다
         [Fact]
         public void Shuriken_DamagesOneEnemyInSquareRange()
         {
@@ -49,11 +58,79 @@ namespace MiniChess.Core.Tests
                 .Place(Team.Player2, 3, 3)
                 .Place(Team.Player2, 4, 0)
                 .Start();
+            var stay = new Position(0, 0);
 
-            Assert.Equal(SkillFailReason.InvalidTarget, Check(state, u[0], AssassinPiece.ShurikenId, 4, 0)); // 사거리 초과
+            Assert.Equal(SkillFailReason.InvalidTarget, CheckShuriken(state, u[0], new Position(4, 0), stay)); // 사거리 초과
 
-            Use(state, u[0], AssassinPiece.ShurikenId, 3, 3); // 대각선 3칸, 벽 줄 너머
+            SkillResult result = UseShuriken(state, u[0], new Position(3, 3), stay); // 대각선 3칸, 벽 줄 너머
             Assert.Equal(8, u[1].Stats.CurrentHp);
+            Assert.Equal(stay, u[0].Position);
+            Assert.DoesNotContain(result.Events, e => e is UnitMovedEvent);
+        }
+
+        // 던진 뒤 제자리나 상하좌우 1칸(빈 칸)으로 물러난다. 대각선, 2칸, 막힌 칸은 고를 수 없다.
+        // 스킬 이동이라 이동 거리 제한에 세지 않고, AP 는 수리검 비용만 든다
+        [Fact]
+        public void Shuriken_RetreatsOneOrthogonalCell_AfterThrowing()
+        {
+            var (state, u) = Game()
+                .WithRules(r => { r.Ap.MaxAp = 12; r.Ap.StartAp = 12; })
+                .Place(Team.Player1, 3, 3, Assassin())
+                .Place(Team.Player2, 3, 4, TestGame.Stats(hp: 10))
+                .Place(Team.Player1, 2, 3)
+                .Start();
+            var enemy = new Position(3, 4);
+
+            Assert.Equal(new[] { new Position(3, 2), new Position(3, 3), new Position(4, 3) },
+                Sorted(StepCandidates(state, u[0], enemy)));
+            Assert.Equal(SkillFailReason.InvalidTarget, CheckShuriken(state, u[0], enemy, new Position(4, 2))); // 대각선
+            Assert.Equal(SkillFailReason.InvalidTarget, CheckShuriken(state, u[0], enemy, new Position(3, 1))); // 2칸
+
+            SkillResult result = UseShuriken(state, u[0], enemy, new Position(3, 2));
+
+            Assert.Equal(8, u[1].Stats.CurrentHp);
+            Assert.Equal(new Position(3, 2), u[0].Position);
+            Assert.Equal(12 - 2, state.CurrentPlayer.Ap.Current);
+            Assert.Equal(0, u[0].TurnState.VoluntaryCellsMoved);
+            UnitMovedEvent moved = result.Events.OfType<UnitMovedEvent>().Single();
+            Assert.Equal(MoveKind.Dash, moved.Kind);
+            Assert.True(moved.IsVoluntary);
+        }
+
+        // 속박 중에도 던질 수는 있지만 물러날 수는 없다(제자리만)
+        [Fact]
+        public void Shuriken_WhileRooted_CanThrowButOnlyStay()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 3, Assassin())
+                .Place(Team.Player2, 3, 5, TestGame.Stats(hp: 10))
+                .Start();
+            Statuses.StatusSystem.Apply(state, StatusLibrary.Root(targetTurns: 1, blocksExternalMoves: false), u[0], u[1]);
+            var enemy = new Position(3, 5);
+
+            Assert.Equal(new[] { new Position(3, 3) }, StepCandidates(state, u[0], enemy));
+            Assert.Equal(SkillFailReason.InvalidTarget, CheckShuriken(state, u[0], enemy, new Position(3, 2)));
+
+            UseShuriken(state, u[0], enemy, new Position(3, 3));
+            Assert.Equal(8, u[1].Stats.CurrentHp);
+        }
+
+        // 물러난 칸의 적 덫은 일반 이동처럼 발동한다
+        [Fact]
+        public void Shuriken_RetreatOntoEnemyTrap_TriggersIt()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 3, 3, Assassin())
+                .Place(Team.Player2, 3, 5, TestGame.Stats(hp: 10))
+                .Start();
+            var zone = new FieldZone(ChemistPiece.RootTrapId, u[1], 99, state.TurnNumber);
+            CellEffectSystem.Place(state, new Position(3, 2), new RootTrap(zone, 3, StatusLibrary.Root(1, false), singleUse: true));
+
+            UseShuriken(state, u[0], new Position(3, 5), new Position(3, 2));
+
+            Assert.Equal(new Position(3, 2), u[0].Position);
+            Assert.Equal(9 - 3, u[0].Stats.CurrentHp);
+            Assert.NotNull(u[0].FindStatus(StatusLibrary.RootId));
         }
 
         // 한 명만 고르면 높은 피해, 마지막 대상 주변 1칸(대각선 포함) 중 고른 칸에 순간이동해 착지

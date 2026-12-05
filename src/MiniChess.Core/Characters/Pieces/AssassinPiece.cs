@@ -11,7 +11,7 @@ namespace MiniChess.Core.Characters.Pieces
 {
     /// <summary>
     /// 수리검 / 연속 베기 암살자(닌자). 낮은 체력의 근접 암살자.
-    /// 스킬 1 수리검(멀리서 적 한 명), 스킬 2 연속 베기(지정한 적을 차례로 벤 뒤 마지막 대상 옆으로 순간이동).
+    /// 스킬 1 수리검(멀리서 적 한 명, 던진 뒤 물러나기), 스킬 2 연속 베기(지정한 적을 차례로 벤 뒤 마지막 대상 옆으로 순간이동).
     /// </summary>
     public class AssassinPiece : PieceModule
     {
@@ -31,14 +31,17 @@ namespace MiniChess.Core.Characters.Pieces
             yield return ChainSlash(tuning.Assassin.ChainSlash);
         }
 
-        /// <summary>수리검: 사거리 안의 적 한 명에게 피해를 준다. 벽은 막지 않는다.</summary>
+        /// <summary>
+        /// 수리검: 사거리 안의 적 한 명에게 피해를 준 뒤, 고른 칸으로 상하좌우 직선으로 물러난다(RetreatCells 칸 안, 제자리도 가능). 벽은 수리검을 막지 않는다.
+        /// 물러나기는 스킬 이동이라 이동 거리 제한(볼라)에 세지 않고, 속박 등으로 자발적 이동이 막히면 제자리만 고를 수 있다.
+        /// </summary>
         public static SkillDefinition Shuriken(ShurikenTuning t)
         {
             return new SkillDefinition(
                 ShurikenId, "수리검", t.ApCost,
-                new UnitTargeting(TargetFilter.Enemy, t.Range),
+                new UnitThenStepTargeting(TargetFilter.Enemy, t.Range, t.RetreatCells),
                 PatternArea.SingleCell,
-                new SkillEffect[] { new DamageEffect(t.Damage) });
+                new SkillEffect[] { new DamageEffect(t.Damage), new StepCasterEffect() });
         }
 
         /// <summary>
@@ -73,6 +76,9 @@ namespace MiniChess.Core.Characters.Pieces
         public int? Range { get; set; }
 
         public int? Damage { get; set; }
+
+        /// <summary>던진 뒤 물러날 수 있는 최대 칸 수(상하좌우 직선).</summary>
+        public int? RetreatCells { get; set; }
     }
 
     /// <summary>연속 베기.</summary>

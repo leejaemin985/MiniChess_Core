@@ -9,7 +9,7 @@ namespace MiniChess.Core.Movement
         /// <summary>기본 경로 이동. 직교 직선, 칸당 AP.</summary>
         Path,
 
-        /// <summary>돌진. 공격을 포함하는 특수 이동.</summary>
+        /// <summary>스킬 직선 이동(돌진, 수리검 물러나기). 칸을 지나가지만 이번 턴 이동 칸 수(이동 거리 제한)에는 세지 않는다.</summary>
         Dash,
 
         /// <summary>위치 교환.</summary>

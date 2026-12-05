@@ -260,6 +260,7 @@ namespace MiniChess.Core.Presets
             t.Assassin.Shuriken.ApCost = 2;
             t.Assassin.Shuriken.Range = 3;
             t.Assassin.Shuriken.Damage = 4;
+            t.Assassin.Shuriken.RetreatCells = 1;
             t.Assassin.ChainSlash.ApCost = 4;
             t.Assassin.ChainSlash.Range = 3;
             t.Assassin.ChainSlash.ChainRange = 2;
