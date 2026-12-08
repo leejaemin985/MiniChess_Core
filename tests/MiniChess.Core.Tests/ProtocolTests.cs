@@ -163,6 +163,19 @@ namespace MiniChess.Core.Tests
             Assert.Equal("wss://example.com/minichess/game", new System.Uri(new System.Uri("wss://example.com/minichess/ws"), ProtocolInfo.GamePath).ToString());
         }
 
+        // 상대 연결 상태: 끊기면 재접속을 기다리는 남은 시간을 싣고, 돌아오면 남은 시간 없이 온다.
+        [Fact]
+        public void OpponentConnection_CarriesTheReconnectTimeOnlyWhileAway()
+        {
+            string away = ProtocolJson.Encode(new OpponentConnectionMessage { Connected = false, ReconnectTimeLeftMs = 20000 });
+            string back = ProtocolJson.Encode(new OpponentConnectionMessage { Connected = true });
+
+            Assert.Equal("{\"Type\":\"OpponentConnection\",\"Payload\":{\"Connected\":false,\"ReconnectTimeLeftMs\":20000}}", away);
+            var decoded = Assert.IsType<OpponentConnectionMessage>(ProtocolJson.DecodeServer(back));
+            Assert.True(decoded.Connected);
+            Assert.Null(decoded.ReconnectTimeLeftMs);
+        }
+
         // 연결 오류는 코드만 싣는다(문구는 클라이언트가 정한다). 코드 값은 상수 이름과 같다. 연결을 그대로 두는 것은 InvalidMessage 뿐이다.
         [Fact]
         public void ConnectionError_CarriesOnlyACode()

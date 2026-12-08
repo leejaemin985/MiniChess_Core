@@ -36,6 +36,7 @@ namespace MiniChess.Protocol
     /// <summary>
     /// 두 사람이 모두 인게임 연결로 들어와 경기가 시작되었다(배치 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
     /// 재접속(EnterGameMessage 를 같은 토큰으로 다시 보냄)하면 그때의 상태로 다시 온다. 그 연결의 요청 번호는 1부터 다시 센다.
+    /// 재접속했을 때 상대도 끊겨 있으면 이어서 OpponentConnectionMessage 가 온다.
     /// </summary>
     public class MatchStartedMessage : ServerMessage
     {
@@ -78,6 +79,19 @@ namespace MiniChess.Protocol
         /// 제한이 없으면(경기 종료) null.
         /// </summary>
         public int? TurnTimeLeftMs { get; set; }
+    }
+
+    /// <summary>
+    /// 경기 중 상대의 연결 상태가 바뀌었다. 상대가 끊기면 Connected 가 false 이고 재접속을 기다리는 남은 시간이 온다.
+    /// 그 안에 돌아오면 Connected 가 true 로 다시 오고, 돌아오지 않으면 연결 끊김으로 경기가 끝난다(GameEndReason.Disconnect).
+    /// 끊긴 동안에도 턴 시간은 흐른다.
+    /// </summary>
+    public class OpponentConnectionMessage : ServerMessage
+    {
+        public bool Connected { get; set; }
+
+        /// <summary>상대가 끊겼을 때 재접속을 기다리는 남은 시간(밀리초). 연결되어 있으면 null.</summary>
+        public int? ReconnectTimeLeftMs { get; set; }
     }
 
     /// <summary>이벤트 한 건. Payload 는 Type 이름의 이벤트 클래스(EventTypes.Find)로 읽는다.</summary>

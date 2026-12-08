@@ -104,7 +104,8 @@
 - **클라이언트**: 스냅샷과 같은 설정으로 `GameController.Restore` 해서 상태를 맞추고, 이벤트로 연출한다(복원한 경기는 표시와 조회 전용). 명령은 서버로 보낸다.
 - **참가 검사**: `JoinMatchMessage` 와 `EnterGameMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
 - **짝짓기**(로비 연결): `JoinMatchMessage.Mode` 로 정한다. 빠른 대전(`Quick`), 방 만들기(`CreateRoom`, 서버가 `RoomCreatedMessage` 로 코드 발급), 방 참가(`JoinRoom`, `RoomCode`). 코드 형식은 `RoomCodes`. 짝지어지면 서버가 `GameAssignedMessage`(세션 Id, 내 좌석 토큰)를 보내고 로비 연결을 닫는다.
-- **인게임 입장**(인게임 연결): 로비 주소에 대한 상대 경로 `ProtocolInfo.GamePath` 로 새로 접속해 `EnterGameMessage` 로 세션 Id 와 좌석 토큰을 보낸다. 두 사람이 다 들어오면 `MatchStartedMessage` 가 오고, 이후 명령과 상태는 이 연결로 주고받는다. 같은 토큰으로 다시 들어오면 재접속이다.
+- **인게임 입장**(인게임 연결): 로비 주소에 대한 상대 경로 `ProtocolInfo.GamePath` 로 새로 접속해 `EnterGameMessage` 로 세션 Id 와 좌석 토큰을 보낸다. 두 사람이 다 들어오면 `MatchStartedMessage` 가 오고, 이후 명령과 상태는 이 연결로 주고받는다.
+- **재접속**: 끊긴 쪽은 같은 세션 Id 와 토큰으로 `EnterGameMessage` 를 다시 보낸다. 서버가 앞 연결을 아직 끊긴 것으로 보지 못했어도 새 연결이 좌석을 넘겨받는다. 지금 상태가 `MatchStartedMessage` 로 다시 오고 요청 번호는 1부터 다시 센다. 남은 쪽은 `OpponentConnectionMessage` 로 상대가 끊겼는지(재접속을 기다리는 남은 시간)와 돌아왔는지를 받는다. 유예 시간은 서버 운영 설정이다.
 - **실패와 오류**: 두 도메인으로 나눈다. 둘 다 코드만 보내고 화면 문구는 클라이언트가 코드로 정한다.
   - 요청 실패(`Requests/RequestFailures`): 명령 하나가 거절된 이유. 명령(요청 번호가 있는 메시지)에 대한 답은 언제나 `CommandResultMessage` 이고 `Reason` 이 이 코드다. 요청 검사(`InvalidRequest`, `StaleTurn`, `NotReady`, `GameOver`)와 규칙(규칙 엔진 실패 enum 의 멤버 이름)으로 나뉜다. 코드만으로 읽으므로 enum 이 달라도 이름이 같으면 뜻도 같아야 한다.
   - 연결 오류(`Connection/ConnectionErrors`): 요청과 상관없는 접속, 짝짓기, 입장, 세션 수명의 알림. `ErrorMessage.Code` 로 보낸다. `InvalidMessage` 말고는 보낸 뒤 연결을 닫는다.
