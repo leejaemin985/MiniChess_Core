@@ -60,6 +60,26 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
+    /// 인게임 세션 입장. 인게임 연결의 첫 메시지다. 서버가 짝지을 때 세션마다 만든 세션 Id 와 좌석 토큰으로 그 좌석에 들어간다.
+    /// 두 좌석이 모두 들어오면 MatchStartedMessage 가 온다. 들어갈 수 없으면(버전/설정 불일치, 없는 세션, 맞지 않는 토큰, 이미 찬 좌석)
+    /// ErrorMessage 로 이유를 보내고 연결을 닫는다. 끊긴 뒤 같은 토큰으로 다시 들어오면(서버의 재접속 유예 안) 그때의 상태로 MatchStartedMessage 가 다시 온다.
+    /// </summary>
+    public class EnterGameMessage : ClientMessage
+    {
+        /// <summary>클라이언트의 ProtocolInfo.Version. 서버와 다르면 거절한다.</summary>
+        public int ProtocolVersion { get; set; }
+
+        /// <summary>클라이언트의 경기 설정 지문(OnlineMatch.ConfigHash). 서버와 다르면 거절한다.</summary>
+        public string ConfigHash { get; set; }
+
+        /// <summary>들어갈 세션의 Id.</summary>
+        public string SessionId { get; set; }
+
+        /// <summary>좌석 토큰. 이 토큰을 가진 쪽이 그 좌석(팀)의 주인이다. 남에게 보이지 않게 다룬다.</summary>
+        public string SessionToken { get; set; }
+    }
+
+    /// <summary>
     /// 연결 확인. 클라이언트는 ProtocolInfo.PingIntervalSeconds 마다 보내고, 서버는 PongMessage 로 답한다.
     /// 양쪽 모두 ProtocolInfo.ConnectionTimeoutSeconds 동안 아무 메시지도 받지 못하면 연결이 끊긴 것으로 본다.
     /// </summary>

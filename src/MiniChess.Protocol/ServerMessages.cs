@@ -21,6 +21,7 @@ namespace MiniChess.Protocol
 
     /// <summary>
     /// 상대가 정해져 경기가 시작되었다(배치 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
+    /// 재접속(EnterGameMessage 를 같은 토큰으로 다시 보냄)하면 그때의 상태로 다시 온다. 그 연결의 요청 번호는 1부터 다시 센다.
     /// </summary>
     public class MatchStartedMessage : ServerMessage
     {
