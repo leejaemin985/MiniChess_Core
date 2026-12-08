@@ -47,6 +47,17 @@ namespace MiniChess.Protocol
 
         /// <summary>배치 단계의 남은 시간(밀리초). 다 되면 서버가 아직 배치하지 않은 팀을 무작위로 배치한다. 제한이 없으면 null.</summary>
         public int? TurnTimeLeftMs { get; set; }
+
+        /// <summary>두 팀의 플레이어(닉네임, PlayerId). 팀마다 하나다.</summary>
+        public List<MatchPlayer> Players { get; set; }
+    }
+
+    /// <summary>경기의 플레이어 한 명. 닉네임은 겹칠 수 있고, PlayerId 로 구분한다(PlayerKeys).</summary>
+    public class MatchPlayer
+    {
+        public Team Team { get; set; }
+        public string Nickname { get; set; }
+        public string PlayerId { get; set; }
     }
 
     /// <summary>

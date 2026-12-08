@@ -14,7 +14,7 @@ namespace MiniChess.Protocol
 
     /// <summary>
     /// 경기 참가 요청. 로비 연결의 첫 메시지다. 서버는 Mode 대로 상대와 짝지어 GameAssignedMessage 를 보낸다.
-    /// 참가할 수 없으면(버전/설정 불일치, 없는 방 코드, 서버가 가득 참) ErrorMessage 로 이유를 보내고 연결을 닫는다.
+    /// 참가할 수 없으면(버전/설정 불일치, 규칙에 맞지 않는 닉네임, 없는 방 코드, 서버가 가득 참) ErrorMessage 로 이유를 보내고 연결을 닫는다.
     /// </summary>
     public class JoinMatchMessage : ClientMessage
     {
@@ -29,6 +29,15 @@ namespace MiniChess.Protocol
 
         /// <summary>참가할 방의 코드(Mode 가 JoinRoom 일 때). 방을 만든 쪽이 RoomCreatedMessage 로 받은 코드. 대소문자는 구분하지 않는다.</summary>
         public string RoomCode { get; set; }
+
+        /// <summary>이번 접속에서 쓸 닉네임(Nicknames 규칙). 계정이 아니라 연결이 끝나면 사라진다. 다른 사람과 겹쳐도 된다.</summary>
+        public string Nickname { get; set; }
+
+        /// <summary>
+        /// 이 앱 실행의 비밀 키(PlayerKeys 형식). 서버는 이 키로 PlayerId 를 계산하므로 같은 키면 경기가 바뀌어도 같은 ID 다.
+        /// 남에게 보이지 않게 다룬다(로그에 남기지 않는다). 없거나 형식이 틀리면 이번 참가에만 쓰는 ID 가 나온다.
+        /// </summary>
+        public string PlayerKey { get; set; }
     }
 
     /// <summary>짝짓기 방식.</summary>
@@ -59,9 +68,59 @@ namespace MiniChess.Protocol
         public static bool IsValid(string code) => code != null && code.Length == Length && code.All(c => Alphabet.IndexOf(c) >= 0);
     }
 
+    /// <summary>닉네임 규칙. 클라이언트가 먼저 막고, 서버가 다시 확인한다(맞지 않으면 ConnectionErrors.InvalidNickname).</summary>
+    public static class Nicknames
+    {
+        public const int MinLength = 2;
+        public const int MaxLength = 12;
+
+        /// <summary>입력한 닉네임을 검사하고 보낼 형태로(앞뒤 공백 제거). null 이면 null.</summary>
+        public static string Normalize(string input) => input?.Trim();
+
+        /// <summary>규칙에 맞는지(Normalize 한 값 기준): MinLength~MaxLength 자, 쓸 수 있는 글자만.</summary>
+        public static bool IsValid(string nickname) =>
+            nickname != null && nickname.Length >= MinLength && nickname.Length <= MaxLength && nickname.All(IsAllowed);
+
+        /// <summary>쓸 수 있는 글자: 완성형 한글(가~힣), 영문, 숫자. 자음이나 모음만 있는 글자, 공백, 특수문자는 안 된다.</summary>
+        public static bool IsAllowed(char c) =>
+            (c >= '가' && c <= '힣') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+    }
+
+    /// <summary>
+    /// 플레이어 식별. 서버가 JoinMatchMessage.PlayerKey(클라이언트가 앱을 켤 때 만든 비밀 키)로 PlayerId 를 계산한다.
+    /// 클라이언트는 ID 를 정할 수 없고, 키는 남에게 가지 않는다. 화면에는 ID 앞 TagLength 자를 닉네임 뒤 태그(닉네임#K7M2)로 보인다.
+    /// 태그는 같은 사람을 알아보는 단서일 뿐 신원 보증이 아니다(짧아서 같은 태그가 나오는 키를 찾을 수 있다).
+    /// </summary>
+    public static class PlayerKeys
+    {
+        /// <summary>키 길이(16진수 글자 수, 128비트).</summary>
+        public const int KeyLength = 32;
+
+        /// <summary>PlayerId 길이. 글자는 RoomCodes.Alphabet.</summary>
+        public const int IdLength = 8;
+
+        public const int TagLength = 4;
+
+        /// <summary>새 키(암호학적 난수, 소문자 16진수). 클라이언트가 앱을 켤 때 한 번 만든다.</summary>
+        public static string NewKey()
+        {
+            var bytes = new byte[KeyLength / 2];
+            using (var random = System.Security.Cryptography.RandomNumberGenerator.Create())
+                random.GetBytes(bytes);
+            return string.Concat(bytes.Select(b => b.ToString("x2")));
+        }
+
+        /// <summary>형식에 맞는 키인지(소문자 16진수 KeyLength 자).</summary>
+        public static bool IsValidKey(string key) =>
+            key != null && key.Length == KeyLength && key.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+
+        /// <summary>화면에 보일 태그(PlayerId 앞 TagLength 자). ID 가 짧거나 없으면 그대로(null 은 빈 문자열).</summary>
+        public static string Tag(string playerId) => playerId == null ? string.Empty : playerId.Length <= TagLength ? playerId : playerId.Substring(0, TagLength);
+    }
+
     /// <summary>
     /// 인게임 세션 입장. 인게임 연결(ProtocolInfo.GamePath)의 첫 메시지다. GameAssignedMessage 로 받은 세션 Id 와 좌석 토큰으로 그 좌석에 들어간다.
-    /// 두 좌석이 모두 들어오면 MatchStartedMessage 가 온다. 들어갈 수 없으면(버전/설정 불일치, 없는 세션, 맞지 않는 토큰, 이미 찬 좌석)
+    /// 두 좌석이 모두 들어오면 MatchStartedMessage 가 온다. 좌석에 앞 연결이 남아 있으면 이 연결이 넘겨받는다. 들어갈 수 없으면(버전/설정 불일치, 없는 세션, 끝난 경기, 맞지 않는 토큰)
     /// ErrorMessage 로 이유를 보내고 연결을 닫는다. 끊긴 뒤 같은 토큰으로 다시 들어오면(서버의 재접속 유예 안) 그때의 상태로 MatchStartedMessage 가 다시 온다.
     /// </summary>
     public class EnterGameMessage : ClientMessage

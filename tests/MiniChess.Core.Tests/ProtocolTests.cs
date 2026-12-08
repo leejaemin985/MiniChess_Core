@@ -228,6 +228,60 @@ namespace MiniChess.Core.Tests
             Assert.Equal(valid, RoomCodes.IsValid(RoomCodes.Normalize(input)));
         }
 
+        // 닉네임은 앞뒤 공백을 자른 뒤 2~12자, 완성형 한글, 영문, 숫자만 된다.
+        [Theory]
+        [InlineData(" 홍길동 ", true)]
+        [InlineData("Ab", true)]
+        [InlineData("가나다라마바사아자차카타", true)]
+        [InlineData("가", false)]
+        [InlineData("가나다라마바사아자차카타파", false)]
+        [InlineData("홍 길동", false)]
+        [InlineData("ㄱㄴ", false)]
+        [InlineData("가ㅏ", false)]
+        [InlineData("name_1", false)]
+        [InlineData("하트♥", false)]
+        [InlineData("웃음😀", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void Nickname_IsTrimmedAndValidated(string input, bool valid)
+        {
+            Assert.Equal(valid, Nicknames.IsValid(Nicknames.Normalize(input)));
+        }
+
+        // 플레이어 키는 소문자 16진수 32자의 새 난수이고, 화면 태그는 PlayerId 앞 4자다.
+        [Fact]
+        public void PlayerKey_IsARandomHexKey_AndTheTagIsTheIdPrefix()
+        {
+            string key = PlayerKeys.NewKey();
+
+            Assert.True(PlayerKeys.IsValidKey(key));
+            Assert.NotEqual(key, PlayerKeys.NewKey());
+            Assert.False(PlayerKeys.IsValidKey(key.ToUpperInvariant()));
+            Assert.False(PlayerKeys.IsValidKey(key.Substring(1)));
+            Assert.False(PlayerKeys.IsValidKey(null));
+            Assert.Equal("K7M2", PlayerKeys.Tag("K7M2QXAB"));
+            Assert.Equal(string.Empty, PlayerKeys.Tag(null));
+        }
+
+        // 경기 시작은 두 팀의 닉네임과 PlayerId 를 싣는다.
+        [Fact]
+        public void MatchStarted_CarriesBothPlayers()
+        {
+            var started = new MatchStartedMessage
+            {
+                YourTeam = Team.Player1,
+                Players = new List<MatchPlayer>
+                {
+                    new MatchPlayer { Team = Team.Player1, Nickname = "홍길동", PlayerId = "K7M2QXAB" },
+                    new MatchPlayer { Team = Team.Player2, Nickname = "홍길동", PlayerId = "ABCDEFGH" },
+                },
+            };
+
+            var decoded = Assert.IsType<MatchStartedMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(started)));
+            Assert.Equal(new[] { ("홍길동", "K7M2QXAB"), ("홍길동", "ABCDEFGH") }, decoded.Players.Select(p => (p.Nickname, p.PlayerId)));
+            Assert.Equal(Team.Player2, decoded.Players[1].Team);
+        }
+
         // 봉투는 공백 없이 Type 다음 Payload 순서로 쓰고, 읽은 메시지를 다시 쓰면 글자 하나 다르지 않다(이벤트 본문 포함).
         [Fact]
         public void Encode_WritesACompactEnvelope_ThatRoundTripsExactly()

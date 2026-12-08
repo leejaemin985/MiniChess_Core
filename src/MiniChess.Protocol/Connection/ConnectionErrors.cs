@@ -31,12 +31,15 @@ namespace MiniChess.Protocol.Connection
 
         // 짝짓기
 
+        /// <summary>닉네임이 규칙(Nicknames)에 맞지 않는다.</summary>
+        public const string InvalidNickname = "InvalidNickname";
+
         /// <summary>방 참가 코드의 방이 없다(잘못된 코드, 이미 쓴 코드, 만든 쪽이 나감).</summary>
         public const string RoomNotFound = "RoomNotFound";
 
         // 입장
 
-        /// <summary>인게임 입장 거절(없는 세션, 이미 끝난 경기, 맞지 않는 토큰, 이미 찬 좌석).</summary>
+        /// <summary>인게임 입장 거절(없는 세션, 이미 끝난 경기, 맞지 않는 토큰).</summary>
         public const string EntryDenied = "EntryDenied";
 
         // 경기 중단. 경기 중이었으면 이 알림보다 먼저 GameEndedEvent(Aborted) 가 온다.
