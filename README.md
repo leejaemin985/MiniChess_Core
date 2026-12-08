@@ -11,7 +11,7 @@
 | 경로 | 내용 |
 |---|---|
 | `src/MiniChess.Core/` | 규칙 엔진. 이 문서의 대부분 |
-| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 명령 실행(`CommandExecutor`) |
+| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 명령 실행(`CommandExecutor`), 연결 오류(`Connection/`)와 요청 실패(`Requests/`)의 코드 정의 |
 | `tests/MiniChess.Core.Tests/` | xUnit 테스트(net8.0). Unity 는 컴파일하지 않는다(asmdef 의 `MINICHESS_DOTNET_TESTS_ONLY`) |
 | `GAME_DESIGN.md` | 게임 규칙과 기획 결정(명세 이후 정하거나 바꾼 것, 확정/가정 표시, 수치 조정 기록). 규칙이나 프리셋 값을 바꾸면 같이 고친다 |
 | `MiniChessSpec_v0.7_KO.pdf` | 기획 명세 |
@@ -105,6 +105,10 @@
 - **참가 검사**: `JoinMatchMessage` 와 `EnterGameMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
 - **짝짓기**(로비 연결): `JoinMatchMessage.Mode` 로 정한다. 빠른 대전(`Quick`), 방 만들기(`CreateRoom`, 서버가 `RoomCreatedMessage` 로 코드 발급), 방 참가(`JoinRoom`, `RoomCode`). 코드 형식은 `RoomCodes`. 짝지어지면 서버가 `GameAssignedMessage`(세션 Id, 내 좌석 토큰)를 보내고 로비 연결을 닫는다.
 - **인게임 입장**(인게임 연결): 로비 주소에 대한 상대 경로 `ProtocolInfo.GamePath` 로 새로 접속해 `EnterGameMessage` 로 세션 Id 와 좌석 토큰을 보낸다. 두 사람이 다 들어오면 `MatchStartedMessage` 가 오고, 이후 명령과 상태는 이 연결로 주고받는다. 같은 토큰으로 다시 들어오면 재접속이다.
+- **실패와 오류**: 두 도메인으로 나눈다. 둘 다 코드만 보내고 화면 문구는 클라이언트가 코드로 정한다.
+  - 요청 실패(`Requests/RequestFailures`): 명령 하나가 거절된 이유. 명령(요청 번호가 있는 메시지)에 대한 답은 언제나 `CommandResultMessage` 이고 `Reason` 이 이 코드다. 요청 검사(`InvalidRequest`, `StaleTurn`, `NotReady`, `GameOver`)와 규칙(규칙 엔진 실패 enum 의 멤버 이름)으로 나뉜다. 코드만으로 읽으므로 enum 이 달라도 이름이 같으면 뜻도 같아야 한다.
+  - 연결 오류(`Connection/ConnectionErrors`): 요청과 상관없는 접속, 짝짓기, 입장, 세션 수명의 알림. `ErrorMessage.Code` 로 보낸다. `InvalidMessage` 말고는 보낸 뒤 연결을 닫는다.
+  - 코드는 추가만 하고 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 두 코드 목록은 프로토콜 모양에 들어가므로 코드를 더하면 `ProtocolInfo.Version` 을 올린다.
 - **형식**: 메시지는 `{ "Type": ..., "Payload": ... }` 봉투이고 enum 은 이름 문자열이다. 이벤트 종류 이름은 클래스 이름이다(`EventTypes`).
 
 ### 봇과 복사(`GameController.Fork`)

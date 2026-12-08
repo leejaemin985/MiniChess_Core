@@ -49,7 +49,7 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 명령 하나의 처리 결과. 보낸 쪽에게만 간다.
+    /// 명령 하나의 처리 결과. 보낸 쪽에게만 간다. 명령(요청 번호가 있는 메시지)에 대한 답은 언제나 이 메시지다.
     /// 성공이면 이 메시지보다 먼저 StateUpdateMessage 로 바뀐 상태가 와 있다.
     /// </summary>
     public class CommandResultMessage : ServerMessage
@@ -57,7 +57,7 @@ namespace MiniChess.Protocol
         public int RequestId { get; set; }
         public bool Success { get; set; }
 
-        /// <summary>실패 사유(코어 실패 enum 의 이름, 또는 StaleTurn/InvalidRequest 등 서버 사유). 성공이면 null.</summary>
+        /// <summary>실패 사유(Requests.RequestFailures 의 값). 성공이면 null.</summary>
         public string Reason { get; set; }
     }
 
@@ -95,9 +95,13 @@ namespace MiniChess.Protocol
     {
     }
 
-    /// <summary>오류 알림(프로토콜 버전 불일치, 해석할 수 없는 메시지, 상태 전송 실패로 경기가 무효 처리됨 등).</summary>
+    /// <summary>
+    /// 연결 오류 알림(요청과 상관없는 접속, 짝짓기, 입장, 세션 수명의 알림). 코드만 싣고, 화면 문구는 클라이언트가 코드로 정한다.
+    /// 요청(명령)에 대한 답은 이것이 아니라 CommandResultMessage 다. 코드마다 그 뒤 서버가 연결을 닫는지는 ConnectionErrors.ClosesConnection.
+    /// </summary>
     public class ErrorMessage : ServerMessage
     {
-        public string Message { get; set; }
+        /// <summary>오류 종류(Connection.ConnectionErrors 의 값).</summary>
+        public string Code { get; set; }
     }
 }

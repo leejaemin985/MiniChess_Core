@@ -6,6 +6,8 @@ using MiniChess.Core.Events;
 using MiniChess.Core.Presets;
 using MiniChess.Core.State;
 using MiniChess.Protocol;
+using MiniChess.Protocol.Connection;
+using MiniChess.Protocol.Requests;
 using Xunit;
 
 namespace MiniChess.Core.Tests
@@ -77,7 +79,7 @@ namespace MiniChess.Core.Tests
             CommandOutcome outcome = CommandExecutor.Execute(game, game.State.CurrentTeam,
                 new EndTurnMessage { TurnNumber = game.State.TurnNumber - 1 });
 
-            Assert.Equal(CommandOutcome.StaleTurn, outcome.Reason);
+            Assert.Equal(RequestFailures.StaleTurn, outcome.Reason);
             Assert.Equal(eventsBefore, game.State.Events.Count);
         }
 
@@ -86,9 +88,9 @@ namespace MiniChess.Core.Tests
         {
             GameController game = NewGame();
 
-            Assert.Equal(CommandOutcome.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, null).Reason);
-            Assert.Equal(CommandOutcome.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new PlaceUnitsMessage()).Reason);
-            Assert.Equal(CommandOutcome.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new UseSkillMessage { SkillId = "X" }).Reason);
+            Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, null).Reason);
+            Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new PlaceUnitsMessage()).Reason);
+            Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new UseSkillMessage { SkillId = "X" }).Reason);
         }
 
         // 필수 값이 빠진 명령은 0 이나 (0,0) 으로 실행하지 않고 형식 오류로 거절한다.
@@ -109,7 +111,7 @@ namespace MiniChess.Core.Tests
 
             var command = Assert.IsAssignableFrom<CommandMessage>(ProtocolJson.DecodeClient(json));
 
-            Assert.Equal(CommandOutcome.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, command).Reason);
+            Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, command).Reason);
             Assert.Equal(eventsBefore, game.State.Events.Count);
         }
 
@@ -119,7 +121,7 @@ namespace MiniChess.Core.Tests
             PlaceUnitsMessage place = Place(1);
             place.Placements[0].Position = null;
 
-            Assert.Equal(CommandOutcome.InvalidRequest, CommandExecutor.Execute(NewGame(), Team.Player1, place).Reason);
+            Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(NewGame(), Team.Player1, place).Reason);
         }
 
         [Fact]
@@ -159,6 +161,45 @@ namespace MiniChess.Core.Tests
             Assert.Equal(("0a1b2c3d4e5f", "token"), (assigned.SessionId, assigned.SessionToken));
             Assert.Equal("ws://192.168.0.2:5055/game", new System.Uri(new System.Uri("ws://192.168.0.2:5055/ws"), ProtocolInfo.GamePath).ToString());
             Assert.Equal("wss://example.com/minichess/game", new System.Uri(new System.Uri("wss://example.com/minichess/ws"), ProtocolInfo.GamePath).ToString());
+        }
+
+        // 연결 오류는 코드만 싣는다(문구는 클라이언트가 정한다). 코드 값은 상수 이름과 같다. 연결을 그대로 두는 것은 InvalidMessage 뿐이다.
+        [Fact]
+        public void ConnectionError_CarriesOnlyACode()
+        {
+            string json = ProtocolJson.Encode(new ErrorMessage { Code = ConnectionErrors.RoomNotFound });
+
+            Assert.Equal("{\"Type\":\"Error\",\"Payload\":{\"Code\":\"RoomNotFound\"}}", json);
+            Assert.Equal(ConnectionErrors.RoomNotFound, Assert.IsType<ErrorMessage>(ProtocolJson.DecodeServer(json)).Code);
+            Assert.All(
+                typeof(ConnectionErrors).GetFields().Where(field => field.IsLiteral),
+                field => Assert.Equal(field.Name, field.GetValue(null)));
+            Assert.Equal(new[] { ConnectionErrors.InvalidMessage }, ConnectionErrors.All.Where(code => !ConnectionErrors.ClosesConnection(code)));
+        }
+
+        // 두 도메인의 코드는 겹치지 않는다. 규칙 엔진의 실패 사유 이름은 요청 검사 코드와 겹치지 않는다(같은 뜻인 InvalidRequest 만 예외).
+        [Fact]
+        public void FailureCodes_AreDefinedOnce_AcrossBothDomains()
+        {
+            Assert.Empty(ConnectionErrors.All.Intersect(RequestFailures.All));
+            Assert.Equal(RequestFailures.All.Count, RequestFailures.All.Distinct().Count());
+
+            IEnumerable<string> ruleNames = RequestFailures.RuleReasonTypes.SelectMany(System.Enum.GetNames);
+            Assert.Equal(new[] { RequestFailures.InvalidRequest }, RequestFailures.RequestChecks.Intersect(ruleNames));
+        }
+
+        // GameController 의 명령이 돌려주는 실패 사유 enum 은 모두 요청 실패 목록에 들어 있다(새 명령의 사유가 빠지지 않게).
+        [Fact]
+        public void RuleReasonTypes_CoverEveryCommandOfTheGameController()
+        {
+            IEnumerable<System.Type> commandReasons = typeof(GameController).GetMethods()
+                .Select(method => method.ReturnType)
+                .Where(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(GameResponse<,>))
+                .Select(type => type.GetGenericArguments()[0])
+                .Distinct();
+
+            Assert.Empty(commandReasons.Except(RequestFailures.RuleReasonTypes));
+            Assert.Contains(nameof(MoveFailReason.PathBlocked), RequestFailures.All);
         }
 
         // 방 코드는 대소문자와 앞뒤 공백을 무시하고, 길이와 글자(헷갈리는 0, O, 1, I 제외)가 맞아야 한다.

@@ -3,30 +3,19 @@ using System.Collections.Generic;
 using MiniChess.Core.Common;
 using MiniChess.Core.Controller;
 using MiniChess.Core.Events;
+using MiniChess.Protocol.Requests;
 
 namespace MiniChess.Protocol
 {
     /// <summary>
     /// 명령 하나의 결과. 실패면 상태는 바뀌지 않았고 Events 는 비어 있다.
-    /// 예외: 서버 오류로 경기가 무효 처리되었으면(ServerError) 실패이지만 Events 에 경기 종료 이벤트가 담긴다.
+    /// 예외: 처리 중 오류로 경기가 무효 처리되었으면(Aborted) 실패(GameOver)이지만 Events 에 경기 종료 이벤트가 담긴다.
     /// </summary>
     public class CommandOutcome
     {
-        /// <summary>요청 턴 번호가 서버의 현재 턴과 다름(오래되었거나 중복된 요청).</summary>
-        public const string StaleTurn = "StaleTurn";
-
-        /// <summary>메시지 형식이 잘못됨(필수 값 누락 등).</summary>
-        public const string InvalidRequest = "InvalidRequest";
-
-        /// <summary>경기가 이미 끝남.</summary>
-        public const string GameOver = "GameOver";
-
-        /// <summary>처리 중 서버 오류가 나서 경기가 무효 처리됨.</summary>
-        public const string ServerError = "ServerError";
-
         public bool Success { get; }
 
-        /// <summary>실패 사유. 코어 실패 enum 의 이름이거나 위 상수. 성공이면 null.</summary>
+        /// <summary>실패 사유(RequestFailures 의 값). 성공이면 null.</summary>
         public string Reason { get; }
 
         public IReadOnlyList<GameEvent> Events { get; }
@@ -41,8 +30,11 @@ namespace MiniChess.Protocol
         public static CommandOutcome Ok(IReadOnlyList<GameEvent> events) => new CommandOutcome(true, null, events);
         public static CommandOutcome Fail(string reason) => new CommandOutcome(false, reason, Array.Empty<GameEvent>());
 
-        /// <summary>서버 오류로 경기를 무효 처리했다. abortEvents 는 GameController.Abort 가 돌려준 종료 이벤트.</summary>
-        public static CommandOutcome Aborted(IReadOnlyList<GameEvent> abortEvents) => new CommandOutcome(false, ServerError, abortEvents);
+        /// <summary>
+        /// 처리 중 오류로 경기를 무효 처리했다. abortEvents 는 GameController.Abort 가 돌려준 종료 이벤트.
+        /// 명령의 답은 GameOver 이고, 무효 이유는 연결 오류(MatchAborted)로 따로 알린다.
+        /// </summary>
+        public static CommandOutcome Aborted(IReadOnlyList<GameEvent> abortEvents) => new CommandOutcome(false, RequestFailures.GameOver, abortEvents);
     }
 
     /// <summary>
@@ -56,9 +48,9 @@ namespace MiniChess.Protocol
             if (game == null) throw new ArgumentNullException(nameof(game));
 
             if (command == null)
-                return CommandOutcome.Fail(CommandOutcome.InvalidRequest);
+                return CommandOutcome.Fail(RequestFailures.InvalidRequest);
             if (command.TurnNumber != game.State.TurnNumber)
-                return CommandOutcome.Fail(CommandOutcome.StaleTurn);
+                return CommandOutcome.Fail(RequestFailures.StaleTurn);
 
             GameRequest request = command.ToRequest(team);
             switch (request)
@@ -76,7 +68,7 @@ namespace MiniChess.Protocol
                 case EndTurnRequest endTurn:
                     return From(game.EndTurn(endTurn));
                 default:
-                    return CommandOutcome.Fail(CommandOutcome.InvalidRequest);
+                    return CommandOutcome.Fail(RequestFailures.InvalidRequest);
             }
         }
 
@@ -84,7 +76,7 @@ namespace MiniChess.Protocol
             where TReason : struct, Enum
             where TResult : class
         {
-            return response.Success ? CommandOutcome.Ok(response.Events) : CommandOutcome.Fail(response.Reason.ToString());
+            return response.Success ? CommandOutcome.Ok(response.Events) : CommandOutcome.Fail(RequestFailures.Of(response.Reason));
         }
     }
 }
