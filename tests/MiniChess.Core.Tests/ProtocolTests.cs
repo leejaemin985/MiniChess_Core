@@ -149,6 +149,18 @@ namespace MiniChess.Core.Tests
             Assert.Equal("K7M2QX", created.RoomCode);
         }
 
+        // 경기 배정은 세션 Id 와 좌석 토큰을 싣고, 인게임 연결 주소는 로비 주소에 대한 상대 경로로 만든다.
+        [Fact]
+        public void GameAssigned_CarriesTheSessionAndToken_AndTheGamePathIsRelativeToTheLobby()
+        {
+            string json = ProtocolJson.Encode(new GameAssignedMessage { SessionId = "0a1b2c3d4e5f", SessionToken = "token" });
+
+            var assigned = Assert.IsType<GameAssignedMessage>(ProtocolJson.DecodeServer(json));
+            Assert.Equal(("0a1b2c3d4e5f", "token"), (assigned.SessionId, assigned.SessionToken));
+            Assert.Equal("ws://192.168.0.2:5055/game", new System.Uri(new System.Uri("ws://192.168.0.2:5055/ws"), ProtocolInfo.GamePath).ToString());
+            Assert.Equal("wss://example.com/minichess/game", new System.Uri(new System.Uri("wss://example.com/minichess/ws"), ProtocolInfo.GamePath).ToString());
+        }
+
         // 방 코드는 대소문자와 앞뒤 공백을 무시하고, 길이와 글자(헷갈리는 0, O, 1, I 제외)가 맞아야 한다.
         [Theory]
         [InlineData(" k7m2qx ", true)]

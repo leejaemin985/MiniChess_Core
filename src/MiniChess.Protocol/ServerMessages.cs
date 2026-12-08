@@ -10,7 +10,7 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 방을 만들었다(JoinMatchMessage.Mode 가 CreateRoom). 친구가 이 코드로 참가하면 MatchStartedMessage 가 온다. 그때까지 기다린다.
+    /// 방을 만들었다(JoinMatchMessage.Mode 가 CreateRoom). 친구가 이 코드로 참가하면 GameAssignedMessage 가 온다. 그때까지 기다린다.
     /// 방은 만든 쪽의 연결이 끊기면 사라진다.
     /// </summary>
     public class RoomCreatedMessage : ServerMessage
@@ -20,7 +20,21 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 상대가 정해져 경기가 시작되었다(배치 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
+    /// 상대가 정해져 경기가 배정되었다. 로비 연결의 마지막 메시지이고, 서버는 이어서 로비 연결을 닫는다.
+    /// 클라이언트는 인게임 연결(ProtocolInfo.GamePath)을 새로 열어 이 세션 Id 와 토큰으로 EnterGameMessage 를 보낸다.
+    /// 두 사람이 모두 들어오면 MatchStartedMessage 가 온다. 서버가 정한 시간 안에 둘 다 들어오지 않으면 경기가 취소된다.
+    /// </summary>
+    public class GameAssignedMessage : ServerMessage
+    {
+        /// <summary>들어갈 세션의 Id.</summary>
+        public string SessionId { get; set; }
+
+        /// <summary>내 좌석 토큰. 이 토큰을 가진 쪽이 그 좌석(팀)의 주인이다. 남에게 보이지 않게 다룬다(로그에 남기지 않는다).</summary>
+        public string SessionToken { get; set; }
+    }
+
+    /// <summary>
+    /// 두 사람이 모두 인게임 연결로 들어와 경기가 시작되었다(배치 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
     /// 재접속(EnterGameMessage 를 같은 토큰으로 다시 보냄)하면 그때의 상태로 다시 온다. 그 연결의 요청 번호는 1부터 다시 센다.
     /// </summary>
     public class MatchStartedMessage : ServerMessage

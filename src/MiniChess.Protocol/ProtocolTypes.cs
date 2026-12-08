@@ -8,7 +8,13 @@ namespace MiniChess.Protocol
     public static class ProtocolInfo
     {
         /// <summary>메시지 형식과 규칙 코드의 버전. 메시지/이벤트/스냅샷의 모양이나 ConfigHash 에 잡히지 않는 규칙 코드가 바뀌면 올린다.</summary>
-        public const int Version = 15;
+        public const int Version = 16;
+
+        /// <summary>
+        /// 인게임 연결의 경로. 로비 연결 주소에 대한 상대 경로다(로비가 ws://host:5055/ws 면 ws://host:5055/game).
+        /// 클라이언트는 GameAssignedMessage 를 받으면 이 주소로 새로 접속해 EnterGameMessage 를 보낸다.
+        /// </summary>
+        public const string GamePath = "game";
 
         /// <summary>클라이언트가 PingMessage 를 보내는 간격(초).</summary>
         public const int PingIntervalSeconds = 10;
@@ -41,6 +47,7 @@ namespace MiniChess.Protocol
         public static readonly IReadOnlyList<Type> Server = new[]
         {
             typeof(RoomCreatedMessage),
+            typeof(GameAssignedMessage),
             typeof(MatchStartedMessage),
             typeof(CommandResultMessage),
             typeof(StateUpdateMessage),

@@ -13,8 +13,8 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 경기 참가 요청. 연결의 첫 메시지다. 서버는 Mode 대로 상대와 짝지어 MatchStartedMessage 를 보낸다.
-    /// 참가할 수 없으면(버전/설정 불일치, 없는 방 코드) ErrorMessage 로 이유를 보내고 연결을 닫는다.
+    /// 경기 참가 요청. 로비 연결의 첫 메시지다. 서버는 Mode 대로 상대와 짝지어 GameAssignedMessage 를 보낸다.
+    /// 참가할 수 없으면(버전/설정 불일치, 없는 방 코드, 서버가 가득 참) ErrorMessage 로 이유를 보내고 연결을 닫는다.
     /// </summary>
     public class JoinMatchMessage : ClientMessage
     {
@@ -60,7 +60,7 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 인게임 세션 입장. 인게임 연결의 첫 메시지다. 서버가 짝지을 때 세션마다 만든 세션 Id 와 좌석 토큰으로 그 좌석에 들어간다.
+    /// 인게임 세션 입장. 인게임 연결(ProtocolInfo.GamePath)의 첫 메시지다. GameAssignedMessage 로 받은 세션 Id 와 좌석 토큰으로 그 좌석에 들어간다.
     /// 두 좌석이 모두 들어오면 MatchStartedMessage 가 온다. 들어갈 수 없으면(버전/설정 불일치, 없는 세션, 맞지 않는 토큰, 이미 찬 좌석)
     /// ErrorMessage 로 이유를 보내고 연결을 닫는다. 끊긴 뒤 같은 토큰으로 다시 들어오면(서버의 재접속 유예 안) 그때의 상태로 MatchStartedMessage 가 다시 온다.
     /// </summary>
