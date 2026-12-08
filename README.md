@@ -22,7 +22,7 @@
 
 ### 이 코드를 쓰는 곳
 - **Unity 클라이언트**(`MiniChess_unity`): `Assets/Scripts/Core` 서브모듈. 클라이언트(`MiniChess.Client`)와 봇(`MiniChess.Bot`) 어셈블리가 참조한다. 로컬 경기는 `LocalMatchHost` 가 `CommandExecutor` 로 실행한다.
-- **서버**(`MiniChess_server`): `Core/` 서브모듈. 경기방(`MatchRoom`)이 `CommandExecutor` 로 실행한다.
+- **서버**(`MiniChess_server`): `Core/` 서브모듈. 인게임 세션(`GameSession`)이 `CommandExecutor` 로 실행한다.
 - Core 를 바꾸면 두 저장소의 서브모듈 포인터를 각각 올린다. 온라인 경기는 양쪽의 `ProtocolInfo.Version` 과 `OnlineMatch.ConfigHash()` 가 같아야 참가할 수 있다.
 
 ## 2. 깨면 안 되는 규칙
@@ -39,6 +39,7 @@
    - 칸 효과 설치와 제거: `CellEffectSystem`
    - 예외: 소환자가 죽어 소환물이 사라질 때(`SummonSystem.RemoveSummonsOf`)는 피해 없이 체력을 0 으로 만들고 `DeathSystem` 으로 사망 처리한다. `UnitDamagedEvent` 없이 바로 `UnitDiedEvent` 가 기록되고, 보호막과 봉인을 무시한다.
 6. **복원한 경기(`GameController.Restore`)는 표시와 조회 전용이다.** 숨겨진 정보와 효과 동작이 없어서 명령을 실행하면 예외가 난다.
+7. **규칙 엔진(`MiniChess.Core`)은 연결, 서버, 클라이언트를 모른다.** 참조 방향은 Protocol → Core 한쪽이다. 통신에만 있는 개념(메시지, 오류 코드, 연결 상태)은 Protocol 에 둔다. `GameController.EndByDisconnect` 와 `Abort` 는 이 규칙 전에 생긴 것으로, 경기 결과 규칙(몰수패, 무효)으로 옮길 대상이다.
 
 ## 3. 폴더 지도 (`src/MiniChess.Core/`)
 

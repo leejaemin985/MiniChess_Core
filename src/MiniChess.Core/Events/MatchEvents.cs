@@ -53,7 +53,7 @@ namespace MiniChess.Core.Events
         /// <summary>한쪽 연결이 끊김. 전투 중이면 끊긴 팀이 지고, 배치 단계면 승자 없이 끝난다.</summary>
         Disconnect,
 
-        /// <summary>서버 오류로 경기가 무효 처리됨. 승자 없음.</summary>
+        /// <summary>규칙 밖의 이유로 경기가 무효 처리됨. 승자 없음.</summary>
         Aborted,
     }
 
