@@ -162,6 +162,29 @@ namespace MiniChess.Core.Tests
             Assert.Equal(valid, RoomCodes.IsValid(RoomCodes.Normalize(input)));
         }
 
+        // 봉투는 공백 없이 Type 다음 Payload 순서로 쓰고, 읽은 메시지를 다시 쓰면 글자 하나 다르지 않다(이벤트 본문 포함).
+        [Fact]
+        public void Encode_WritesACompactEnvelope_ThatRoundTripsExactly()
+        {
+            GameController game = NewGame();
+            CommandOutcome placed = CommandExecutor.Execute(game, Team.Player1, Place(1));
+            var update = new StateUpdateMessage
+            {
+                Events = placed.Events.Select(ProtocolJson.Wrap).ToList(),
+                Snapshot = game.GetSnapshot(Team.Player1),
+                TurnTimeLeftMs = 1234,
+            };
+
+            string json = ProtocolJson.Encode(update);
+
+            Assert.StartsWith("{\"Type\":\"StateUpdate\",\"Payload\":{\"Events\":[{\"Type\":\"UnitsPlacedEvent\",", json);
+            Assert.DoesNotContain("\n", json);
+            Assert.Equal(json, ProtocolJson.Encode(ProtocolJson.DecodeServer(json)));
+            var move = new MoveMessage { RequestId = 1, TurnNumber = 2, UnitId = 3, Destination = new Position(1, 2) };
+            Assert.Equal("{\"Type\":\"Move\",\"Payload\":{\"UnitId\":3,\"Destination\":{\"X\":1,\"Y\":2},\"RequestId\":1,\"TurnNumber\":2}}",
+                ProtocolJson.Encode(move));
+        }
+
         [Fact]
         public void TypeRegistries_CoverEveryEventAndMessage()
         {

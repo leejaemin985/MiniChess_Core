@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -81,14 +83,21 @@ namespace MiniChess.Protocol
                 return string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2")));
         }
 
+        /// <summary>봉투를 문자열에 바로 쓴다. 본문을 JSON 트리(JObject)로 만든 뒤 다시 쓰지 않아 상태 갱신마다 드는 시간과 할당이 줄고, 결과 문자열은 같다.</summary>
         private static string EncodeEnvelope(object message)
         {
-            var envelope = new JObject
+            var text = new StringWriter(CultureInfo.InvariantCulture);
+            using (var writer = new JsonTextWriter(text))
             {
-                ["Type"] = MessageTypes.NameOf(message.GetType()),
-                ["Payload"] = JObject.FromObject(message, Serializer),
-            };
-            return envelope.ToString(Formatting.None);
+                writer.WriteStartObject();
+                writer.WritePropertyName("Type");
+                writer.WriteValue(MessageTypes.NameOf(message.GetType()));
+                writer.WritePropertyName("Payload");
+                Serializer.Serialize(writer, message);
+                writer.WriteEndObject();
+            }
+
+            return text.ToString();
         }
 
         private static T Decode<T>(string json) where T : class
