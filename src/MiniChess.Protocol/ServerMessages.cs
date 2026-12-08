@@ -11,19 +11,43 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 방을 만들었다(JoinMatchMessage.Mode 가 CreateRoom). 친구가 이 코드로 참가하면 GameAssignedMessage 가 온다. 그때까지 기다린다.
-    /// 방은 만든 쪽의 연결이 끊기면 사라진다.
+    /// 대기방 상태. 방에 들어갔을 때(만들기, 입장, 복귀)와 방이 바뀔 때마다(사람이 들어오고 나감, 준비, 경기가 끝남) 방에 있는 사람 모두에게 온다.
+    /// 경기가 배정되면 로비 연결이 닫히고, 경기가 끝나면 RoomToken 으로 이 방에 돌아온다(JoinMatchMessage.Mode 가 ReturnToRoom).
+    /// 방은 사람이 모두 나가면 사라진다.
     /// </summary>
-    public class RoomCreatedMessage : ServerMessage
+    public class RoomStateMessage : ServerMessage
     {
-        /// <summary>방 코드(RoomCodes 형식). 친구에게 알려 준다.</summary>
-        public string RoomCode { get; set; }
+        /// <summary>방 Id(RoomIds 형식). 친구에게 알려 주면 그 Id 로 들어온다(JoinRoom).</summary>
+        public string RoomId { get; set; }
+
+        /// <summary>이 방의 내 자리 토큰. 경기가 끝난 뒤 돌아올 때 쓴다. 받는 사람마다 다르고, 남에게 보이지 않게 다룬다(로그에 남기지 않는다).</summary>
+        public string RoomToken { get; set; }
+
+        /// <summary>들어온 차례대로의 자리. 첫 자리가 경기의 Player1 이다.</summary>
+        public List<RoomMember> Members { get; set; }
+
+        /// <summary>Members 에서 내 자리.</summary>
+        public int YourIndex { get; set; }
+    }
+
+    /// <summary>대기방의 자리 하나.</summary>
+    public class RoomMember
+    {
+        public string Nickname { get; set; }
+        public string PlayerId { get; set; }
+
+        /// <summary>준비했다. 두 사람이 모두 준비하면 경기가 배정된다.</summary>
+        public bool Ready { get; set; }
+
+        /// <summary>방에 있다. 경기가 끝나고 아직 돌아오지 않았으면 false 이고, 서버가 정한 시간 안에 돌아오지 않으면 자리에서 빠진다.</summary>
+        public bool InRoom { get; set; }
     }
 
     /// <summary>
-    /// 상대가 정해져 경기가 배정되었다. 로비 연결의 마지막 메시지이고, 서버는 이어서 로비 연결을 닫는다.
+    /// 방의 두 사람이 모두 준비해 경기가 배정되었다. 로비 연결의 마지막 메시지이고, 서버는 이어서 로비 연결을 닫는다(방의 자리는 남는다).
     /// 클라이언트는 인게임 연결(ProtocolInfo.GamePath)을 새로 열어 이 세션 Id 와 토큰으로 EnterGameMessage 를 보낸다.
     /// 두 사람이 모두 들어오면 MatchStartedMessage 가 온다. 서버가 정한 시간 안에 둘 다 들어오지 않으면 경기가 취소된다.
+    /// 경기가 끝나거나 취소되면 방 토큰으로 방에 돌아온다.
     /// </summary>
     public class GameAssignedMessage : ServerMessage
     {

@@ -13,8 +13,9 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 경기 참가 요청. 로비 연결의 첫 메시지다. 서버는 Mode 대로 상대와 짝지어 GameAssignedMessage 를 보낸다.
-    /// 참가할 수 없으면(버전/설정 불일치, 규칙에 맞지 않는 닉네임, 없는 방 코드, 서버가 가득 참) ErrorMessage 로 이유를 보내고 연결을 닫는다.
+    /// 대기방 참가 요청. 로비 연결의 첫 메시지다. 서버는 Mode 대로 방에 넣고 RoomStateMessage 를 보낸다.
+    /// 방의 두 사람이 모두 준비(ReadyMessage)하면 GameAssignedMessage 가 온다. 경기가 끝나면 받은 방 토큰으로 그 방에 돌아온다(ReturnToRoom).
+    /// 참가할 수 없으면(버전/설정 불일치, 규칙에 맞지 않는 닉네임, 없는 방, 들어갈 수 없는 방, 돌아갈 자리 없음) ErrorMessage 로 이유를 보내고 연결을 닫는다.
     /// </summary>
     public class JoinMatchMessage : ClientMessage
     {
@@ -24,13 +25,19 @@ namespace MiniChess.Protocol
         /// <summary>클라이언트의 경기 설정 지문(OnlineMatch.ConfigHash). 서버와 다르면 거절한다(밸런스 수치가 다른 빌드).</summary>
         public string ConfigHash { get; set; }
 
-        /// <summary>짝짓기 방식. 기본은 빠른 대전.</summary>
+        /// <summary>방에 들어가는 방식. 기본은 빠른 입장.</summary>
         public MatchMode Mode { get; set; }
 
-        /// <summary>참가할 방의 코드(Mode 가 JoinRoom 일 때). 방을 만든 쪽이 RoomCreatedMessage 로 받은 코드. 대소문자는 구분하지 않는다.</summary>
-        public string RoomCode { get; set; }
+        /// <summary>들어갈 방의 Id(Mode 가 JoinRoom, ReturnToRoom 일 때). RoomStateMessage.RoomId 로 받은 값. 대소문자는 구분하지 않는다.</summary>
+        public string RoomId { get; set; }
 
-        /// <summary>이번 접속에서 쓸 닉네임(Nicknames 규칙). 계정이 아니라 연결이 끝나면 사라진다. 다른 사람과 겹쳐도 된다.</summary>
+        /// <summary>그 방의 내 자리 토큰(Mode 가 ReturnToRoom 일 때). RoomStateMessage.RoomToken 으로 받은 값. 남에게 보이지 않게 다룬다(로그에 남기지 않는다).</summary>
+        public string RoomToken { get; set; }
+
+        /// <summary>
+        /// 이번 접속에서 쓸 닉네임(Nicknames 규칙). 계정이 아니라 연결이 끝나면 사라진다. 다른 사람과 겹쳐도 된다.
+        /// 방에 돌아올 때도 규칙은 검사하지만, 방에서는 처음 들어올 때의 닉네임을 그대로 쓴다.
+        /// </summary>
         public string Nickname { get; set; }
 
         /// <summary>
@@ -40,32 +47,35 @@ namespace MiniChess.Protocol
         public string PlayerKey { get; set; }
     }
 
-    /// <summary>짝짓기 방식.</summary>
+    /// <summary>방에 들어가는 방식. 방은 모두 열려 있다(어느 방이든 빠른 입장과 방 Id 로 들어올 수 있다).</summary>
     public enum MatchMode
     {
-        /// <summary>빠른 대전: 빠른 대전으로 먼저 기다리던 사람과 짝짓는다.</summary>
+        /// <summary>빠른 입장: 들어갈 수 있는 방(경기 중이 아니고 자리가 남은 방) 중 가장 오래된 곳에 들어가고, 없으면 방을 만든다.</summary>
         Quick,
 
-        /// <summary>방 만들기(친구 대련): 서버가 방 코드를 발급하고(RoomCreatedMessage), 그 코드로 참가한 사람과 짝짓는다.</summary>
+        /// <summary>방 만들기: 새 방을 만든다. 방 Id(RoomStateMessage.RoomId)를 알려 주면 친구가 JoinRoom 으로 들어온다.</summary>
         CreateRoom,
 
-        /// <summary>방 참가(친구 대련): JoinMatchMessage.RoomCode 의 방을 만든 사람과 짝짓는다. 코드는 한 번 쓰면 사라진다.</summary>
+        /// <summary>방 입장: JoinMatchMessage.RoomId 의 방에 들어간다.</summary>
         JoinRoom,
+
+        /// <summary>방 복귀: 경기가 끝난 뒤 JoinMatchMessage.RoomId 의 방, RoomToken 의 자리로 돌아간다. 서버가 정한 시간 안에 돌아와야 한다.</summary>
+        ReturnToRoom,
     }
 
-    /// <summary>친구 대련 방 코드의 형식. 서버가 만들고, 클라이언트는 입력을 Normalize 해서 보낸다.</summary>
-    public static class RoomCodes
+    /// <summary>방 Id 의 형식. 서버가 만들고, 클라이언트는 입력을 Normalize 해서 보낸다.</summary>
+    public static class RoomIds
     {
         public const int Length = 6;
 
-        /// <summary>코드에 쓰는 글자: 헷갈리는 0, O, 1, I 를 뺀 영문 대문자와 숫자.</summary>
+        /// <summary>Id 에 쓰는 글자: 헷갈리는 0, O, 1, I 를 뺀 영문 대문자와 숫자.</summary>
         public const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-        /// <summary>입력한 코드를 비교할 형태로(앞뒤 공백 제거, 대문자). null 이면 null.</summary>
+        /// <summary>입력한 Id 를 비교할 형태로(앞뒤 공백 제거, 대문자). null 이면 null.</summary>
         public static string Normalize(string input) => input?.Trim().ToUpperInvariant();
 
-        /// <summary>형식에 맞는 코드인지(Normalize 한 값 기준).</summary>
-        public static bool IsValid(string code) => code != null && code.Length == Length && code.All(c => Alphabet.IndexOf(c) >= 0);
+        /// <summary>형식에 맞는 Id 인지(Normalize 한 값 기준).</summary>
+        public static bool IsValid(string id) => id != null && id.Length == Length && id.All(c => Alphabet.IndexOf(c) >= 0);
     }
 
     /// <summary>닉네임 규칙. 클라이언트가 먼저 막고, 서버가 다시 확인한다(맞지 않으면 ConnectionErrors.InvalidNickname).</summary>
@@ -96,7 +106,7 @@ namespace MiniChess.Protocol
         /// <summary>키 길이(16진수 글자 수, 128비트).</summary>
         public const int KeyLength = 32;
 
-        /// <summary>PlayerId 길이. 글자는 RoomCodes.Alphabet.</summary>
+        /// <summary>PlayerId 길이. 글자는 RoomIds.Alphabet.</summary>
         public const int IdLength = 8;
 
         public const int TagLength = 4;
@@ -116,6 +126,15 @@ namespace MiniChess.Protocol
 
         /// <summary>화면에 보일 태그(PlayerId 앞 TagLength 자). ID 가 짧거나 없으면 그대로(null 은 빈 문자열).</summary>
         public static string Tag(string playerId) => playerId == null ? string.Empty : playerId.Length <= TagLength ? playerId : playerId.Substring(0, TagLength);
+    }
+
+    /// <summary>
+    /// 대기방에서 준비하거나 준비를 푼다(로비 연결). 방의 두 사람이 모두 준비하면 서버가 경기를 배정한다(GameAssignedMessage).
+    /// 새 사람이 들어오거나 경기가 배정되면 모두의 준비가 풀린다. 바뀐 방 상태는 RoomStateMessage 로 온다. 방에 없으면 무시한다.
+    /// </summary>
+    public class ReadyMessage : ClientMessage
+    {
+        public bool Ready { get; set; }
     }
 
     /// <summary>

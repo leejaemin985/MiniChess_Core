@@ -34,8 +34,11 @@ namespace MiniChess.Protocol.Connection
         /// <summary>닉네임이 규칙(Nicknames)에 맞지 않는다.</summary>
         public const string InvalidNickname = "InvalidNickname";
 
-        /// <summary>방 참가 코드의 방이 없다(잘못된 코드, 이미 쓴 코드, 만든 쪽이 나감).</summary>
+        /// <summary>그 Id 의 방이 없다(잘못된 Id, 모두 나가 사라진 방). 방 복귀면 돌아갈 자리가 없다(복귀 시간이 지남, 맞지 않는 토큰).</summary>
         public const string RoomNotFound = "RoomNotFound";
+
+        /// <summary>그 Id 의 방에 들어갈 수 없다(자리가 다 참, 경기 중).</summary>
+        public const string RoomFull = "RoomFull";
 
         // 입장
 

@@ -136,20 +136,41 @@ namespace MiniChess.Core.Tests
             Assert.IsType<UnitsPlacedEvent>(Assert.Single(outcome.Events));
         }
 
-        // 참가 방식과 방 코드가 이름 문자열로 오가고, 방식을 빼면 빠른 대전이다.
+        // 참가 방식이 이름 문자열로 오가고(빼면 빠른 입장), 방 복귀는 방 Id 와 방 토큰을 싣는다.
         [Fact]
-        public void JoinMatch_CarriesModeAndRoomCode()
+        public void JoinMatch_CarriesTheModeRoomIdAndToken()
         {
-            string json = ProtocolJson.Encode(new JoinMatchMessage { Mode = MatchMode.JoinRoom, RoomCode = "K7M2QX" });
+            string json = ProtocolJson.Encode(new JoinMatchMessage { Mode = MatchMode.ReturnToRoom, RoomId = "K7M2QX", RoomToken = "token" });
 
             var join = Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient(json));
-            Assert.Contains("\"JoinRoom\"", json);
-            Assert.Equal(MatchMode.JoinRoom, join.Mode);
-            Assert.Equal("K7M2QX", join.RoomCode);
+            Assert.Contains("\"ReturnToRoom\"", json);
+            Assert.Equal(MatchMode.ReturnToRoom, join.Mode);
+            Assert.Equal("K7M2QX", join.RoomId);
+            Assert.Equal("token", join.RoomToken);
             Assert.Equal(MatchMode.Quick, Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient("{\"Type\":\"JoinMatch\",\"Payload\":{}}")).Mode);
+        }
 
-            var created = Assert.IsType<RoomCreatedMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(new RoomCreatedMessage { RoomCode = "K7M2QX" })));
-            Assert.Equal("K7M2QX", created.RoomCode);
+        // 방 상태는 자리마다 닉네임, ID, 준비, 방에 있는지를 들어온 차례대로 싣고, 받는 사람의 자리와 토큰을 함께 보낸다. 준비는 값 하나다.
+        [Fact]
+        public void RoomState_ListsTheMembersInOrder_AndReadyCarriesItsFlag()
+        {
+            var state = new RoomStateMessage
+            {
+                RoomId = "K7M2QX", RoomToken = "token", YourIndex = 1,
+                Members = new List<RoomMember>
+                {
+                    new RoomMember { Nickname = "홍길동", PlayerId = "K7M2QXAB", Ready = true, InRoom = false },
+                    new RoomMember { Nickname = "임꺽정", PlayerId = "ZZ23ABCD", Ready = false, InRoom = true },
+                },
+            };
+
+            var decoded = Assert.IsType<RoomStateMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(state)));
+
+            Assert.Equal(("K7M2QX", "token", 1), (decoded.RoomId, decoded.RoomToken, decoded.YourIndex));
+            Assert.Equal(new[] { "홍길동", "임꺽정" }, decoded.Members.Select(member => member.Nickname));
+            Assert.Equal(new[] { (true, false), (false, true) }, decoded.Members.Select(member => (member.Ready, member.InRoom)));
+            Assert.Equal("ZZ23ABCD", decoded.Members[1].PlayerId);
+            Assert.True(Assert.IsType<ReadyMessage>(ProtocolJson.DecodeClient(ProtocolJson.Encode(new ReadyMessage { Ready = true }))).Ready);
         }
 
         // 경기 배정은 세션 Id 와 좌석 토큰을 싣고, 인게임 연결 주소는 로비 주소에 대한 상대 경로로 만든다.
@@ -236,7 +257,7 @@ namespace MiniChess.Core.Tests
             Assert.Contains(nameof(MoveFailReason.PathBlocked), RequestFailures.All);
         }
 
-        // 방 코드는 대소문자와 앞뒤 공백을 무시하고, 길이와 글자(헷갈리는 0, O, 1, I 제외)가 맞아야 한다.
+        // 방 Id 는 대소문자와 앞뒤 공백을 무시하고, 길이와 글자(헷갈리는 0, O, 1, I 제외)가 맞아야 한다.
         [Theory]
         [InlineData(" k7m2qx ", true)]
         [InlineData("K7M2Q", false)]
@@ -244,9 +265,9 @@ namespace MiniChess.Core.Tests
         [InlineData("K0M2QX", false)]
         [InlineData("KOM2QX", false)]
         [InlineData(null, false)]
-        public void RoomCode_IsNormalizedAndValidated(string input, bool valid)
+        public void RoomId_IsNormalizedAndValidated(string input, bool valid)
         {
-            Assert.Equal(valid, RoomCodes.IsValid(RoomCodes.Normalize(input)));
+            Assert.Equal(valid, RoomIds.IsValid(RoomIds.Normalize(input)));
         }
 
         // 닉네임은 앞뒤 공백을 자른 뒤 2~12자, 완성형 한글, 영문, 숫자만 된다.
