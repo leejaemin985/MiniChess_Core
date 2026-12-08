@@ -147,6 +147,14 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
+    /// 경기 상태 전체를 다시 요청한다(인게임 연결). 상태 갱신의 차이(StateUpdateMessage.Changes)를 적용한 결과가 해시와 다를 때 보낸다.
+    /// 서버는 이벤트 없이 Snapshot 만 담은 StateUpdateMessage 로 답하고, 이후 차이는 그 상태에서 잰다. 경기 전이나 끝난 뒤에는 답하지 않는다.
+    /// </summary>
+    public class ResyncMessage : ClientMessage
+    {
+    }
+
+    /// <summary>
     /// 경기 명령. 요청 팀은 보내지 않는다(서버가 연결 기준으로 정한다).
     /// 필수 값(유닛 Id, 좌표 등)은 nullable 로 받아, 빠지면 0 이나 (0,0) 으로 실행하지 않고 형식 오류(ToRequest → null)로 거절한다.
     /// </summary>

@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MiniChess.Core.Common;
 using MiniChess.Core.Events;
+using MiniChess.Core.Snapshots;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
@@ -58,6 +59,22 @@ namespace MiniChess.Protocol
             try
             {
                 return (GameEvent)body.ToObject(type, Serializer);
+            }
+            catch (Exception exception) when (IsMalformedInput(exception))
+            {
+                return null;
+            }
+        }
+
+        /// <summary>스냅샷을 메시지에 쓰는 것과 같은 JSON 트리로 만든다. 상태 갱신의 차이(SnapshotChanges)를 잴 때 쓴다.</summary>
+        public static JObject ToTree(GameSnapshot snapshot) => JObject.FromObject(snapshot, Serializer);
+
+        /// <summary>JSON 트리를 스냅샷으로 읽는다. 읽을 수 없으면 null.</summary>
+        public static GameSnapshot ReadSnapshot(JObject tree)
+        {
+            try
+            {
+                return tree?.ToObject<GameSnapshot>(Serializer);
             }
             catch (Exception exception) when (IsMalformedInput(exception))
             {

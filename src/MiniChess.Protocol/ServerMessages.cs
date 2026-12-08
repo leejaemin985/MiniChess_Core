@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MiniChess.Core.Common;
 using MiniChess.Core.Snapshots;
+using Newtonsoft.Json.Linq;
 
 namespace MiniChess.Protocol
 {
@@ -75,15 +76,22 @@ namespace MiniChess.Protocol
 
     /// <summary>
     /// 경기 상태가 바뀌었다(명령 성공, 턴/배치 시간 초과, 연결 끊김이나 서버 오류로 인한 종료). 양쪽 모두에게 각자의 시점으로 걸러서 보낸다.
-    /// 클라이언트는 Snapshot 으로 경기를 다시 만들고, Events 로 연출(행동 아이콘 등)을 한다.
+    /// 상태는 보통 이 연결로 마지막에 받은 스냅샷(경기 시작 또는 앞 상태 갱신)에서 바뀐 부분(Changes)으로 오고, 재동기화 요청의 답이면 전체(Snapshot)로 온다.
+    /// 클라이언트는 그 상태로 경기를 다시 만들고(SnapshotReceiver), Events 로 연출(행동 아이콘 등)을 한다.
     /// </summary>
     public class StateUpdateMessage : ServerMessage
     {
         /// <summary>이번 변화로 생긴 일(받는 팀 시점으로 걸러진 것). 일어난 순서다.</summary>
         public List<EventEnvelope> Events { get; set; }
 
-        /// <summary>변화가 끝난 뒤의 경기 상태(받는 팀 시점으로 걸러진 것).</summary>
+        /// <summary>변화가 끝난 뒤의 경기 상태 전체(받는 팀 시점으로 걸러진 것). 차이(Changes)로 보낼 때는 null.</summary>
         public GameSnapshot Snapshot { get; set; }
+
+        /// <summary>앞 상태에서 바뀐 부분(SnapshotChanges 형식). 전체(Snapshot)를 보낼 때는 null.</summary>
+        public JObject Changes { get; set; }
+
+        /// <summary>Changes 를 적용한 상태의 해시(SnapshotChanges.Hash). 다르면 클라이언트가 ResyncMessage 로 전체를 다시 받는다.</summary>
+        public string SnapshotHash { get; set; }
 
         /// <summary>
         /// 현재 턴(배치 단계면 배치)의 남은 시간(밀리초). 다 되면 서버가 그 팀의 턴을 끝낸다(배치 단계면 아직 배치하지 않은 팀을 무작위 배치).

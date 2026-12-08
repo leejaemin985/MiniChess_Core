@@ -8,6 +8,7 @@ using MiniChess.Core.State;
 using MiniChess.Protocol;
 using MiniChess.Protocol.Connection;
 using MiniChess.Protocol.Requests;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 namespace MiniChess.Core.Tests
@@ -174,6 +175,26 @@ namespace MiniChess.Core.Tests
             var decoded = Assert.IsType<OpponentConnectionMessage>(ProtocolJson.DecodeServer(back));
             Assert.True(decoded.Connected);
             Assert.Null(decoded.ReconnectTimeLeftMs);
+        }
+
+        // 상태 갱신은 전체 대신 차이(Changes)와 해시를 실을 수 있다. 재동기화 요청은 본문이 없다.
+        [Fact]
+        public void StateUpdate_CarriesChanges_AndResyncHasNoBody()
+        {
+            var update = new StateUpdateMessage
+            {
+                Events = new List<EventEnvelope>(),
+                Changes = JObject.Parse("{\"TurnNumber\":3,\"Units\":{\"Count\":1}}"),
+                SnapshotHash = "0123456789abcdef",
+            };
+
+            var decoded = Assert.IsType<StateUpdateMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(update)));
+
+            Assert.Null(decoded.Snapshot);
+            Assert.True(JToken.DeepEquals(update.Changes, decoded.Changes));
+            Assert.Equal("0123456789abcdef", decoded.SnapshotHash);
+            Assert.Equal("{\"Type\":\"Resync\",\"Payload\":{}}", ProtocolJson.Encode(new ResyncMessage()));
+            Assert.IsType<ResyncMessage>(ProtocolJson.DecodeClient("{\"Type\":\"Resync\",\"Payload\":{}}"));
         }
 
         // 연결 오류는 코드만 싣는다(문구는 클라이언트가 정한다). 코드 값은 상수 이름과 같다. 연결을 그대로 두는 것은 InvalidMessage 뿐이다.

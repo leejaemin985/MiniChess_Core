@@ -102,6 +102,7 @@
 ### 온라인 (`MiniChess.Protocol`)
 - **서버**: `OnlineMatch.Create(seed)` 로 경기를 만든다. 받은 명령 메시지를 `CommandExecutor` 로 실행하고, 팀마다 `GetSnapshot` 스냅샷과 `GetVisibleEvents` 로 거른 이벤트를 `StateUpdateMessage` 로 보낸다.
 - **클라이언트**: 스냅샷과 같은 설정으로 `GameController.Restore` 해서 상태를 맞추고, 이벤트로 연출한다(복원한 경기는 표시와 조회 전용). 명령은 서버로 보낸다.
+- **상태 갱신의 차이**: 전체 스냅샷은 경기 시작과 재입장(`MatchStartedMessage`) 때만 보내고, 상태 갱신은 그 연결로 마지막에 보낸 스냅샷에서 바뀐 부분(`SnapshotChanges`)과 결과의 해시를 보낸다. 서버는 연결마다 `SnapshotSender`, 클라이언트는 `SnapshotReceiver` 를 둔다. 적용한 결과의 해시가 다르면 클라이언트가 `ResyncMessage` 를 보내고, 서버는 전체 스냅샷으로 답한다. 차이는 JSON 트리끼리 비교하므로 스냅샷에 값을 더해도 고칠 곳이 없다.
 - **참가 검사**: `JoinMatchMessage` 와 `EnterGameMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
 - **짝짓기**(로비 연결): `JoinMatchMessage.Mode` 로 정한다. 빠른 대전(`Quick`), 방 만들기(`CreateRoom`, 서버가 `RoomCreatedMessage` 로 코드 발급), 방 참가(`JoinRoom`, `RoomCode`). 코드 형식은 `RoomCodes`. 짝지어지면 서버가 `GameAssignedMessage`(세션 Id, 내 좌석 토큰)를 보내고 로비 연결을 닫는다.
 - **닉네임과 PlayerId**: 계정은 없다. 참가할 때 닉네임(`Nicknames` 규칙, 겹쳐도 됨)과 앱 실행마다 만든 비밀 키(`PlayerKeys`)를 보낸다. 서버는 키로 공개 ID(`PlayerId`)를 계산해, 같은 앱 실행이면 경기가 바뀌어도 같은 ID 가 된다. 두 팀의 닉네임과 ID 는 `MatchStartedMessage.Players` 로 온다. 좌석 토큰과 키는 남에게 보내지 않고, ID 는 공개해도 된다.
@@ -138,7 +139,7 @@
 3. **복원**: `SnapshotRestorer`
 4. **숨김**: 상대에게 숨길 정보면 `GameVisibility`
 5. **프로토콜**: 메시지 모양이 바뀌므로 `ProtocolInfo.Version` 을 올린다(빠뜨리면 `ProtocolShapeTests` 가 실패하고 고칠 값을 알려 준다)
-6. **테스트**: `ForkTests`, `RestoreTests`, `ProjectionTests`, `ProtocolTests`. `ForkTests` 와 `RestoreTests` 는 무작위 경기로 복사와 복원에서 빠진 값을 찾는다(그 값이 스냅샷이나 조회 결과에 드러날 때).
+6. **테스트**: `ForkTests`, `RestoreTests`, `ProjectionTests`, `ProtocolTests`, `SnapshotChangesTests`. `ForkTests` 와 `RestoreTests` 는 무작위 경기로 복사와 복원에서 빠진 값을 찾는다(그 값이 스냅샷이나 조회 결과에 드러날 때). `SnapshotChangesTests` 는 스냅샷이 JSON 을 거쳐 그대로 읽히는지(읽은 스냅샷을 다시 쓰면 같은 JSON)도 본다. 생성자로 받지 않는 값은 읽을 때 빠져 클라이언트가 매번 재동기화를 요청하게 된다.
 
 ### 이벤트 추가와 변경
 - `Events/` 에 `GameEvent` 파생 클래스를 만든다. 프로토콜의 종류 이름이 클래스 이름이라, 이름을 바꾸면 서버와 클라이언트가 서로 읽지 못한다.
