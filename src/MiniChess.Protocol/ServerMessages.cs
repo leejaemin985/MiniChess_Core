@@ -28,6 +28,13 @@ namespace MiniChess.Protocol
 
         /// <summary>Members 에서 내 자리.</summary>
         public int YourIndex { get; set; }
+
+        /// <summary>
+        /// 서버 자리 대기 순번(1 이 다음 차례). 두 사람이 준비했지만 서버의 경기 수가 다 차 시작하지 못하면 준비를 마친 순서대로 기다리고,
+        /// 다른 경기가 끝나 자리가 나면 서버가 맨 앞 방의 경기를 배정한다. 순번이 바뀔 때마다 방 상태가 다시 온다. 준비를 풀면 대기열에서 빠진다.
+        /// 기다리는 중이 아니면 0.
+        /// </summary>
+        public int SessionQueuePosition { get; set; }
     }
 
     /// <summary>대기방의 자리 하나.</summary>

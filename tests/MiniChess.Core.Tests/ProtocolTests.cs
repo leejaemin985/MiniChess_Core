@@ -150,13 +150,13 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MatchMode.Quick, Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient("{\"Type\":\"JoinMatch\",\"Payload\":{}}")).Mode);
         }
 
-        // 방 상태는 자리마다 닉네임, ID, 준비, 방에 있는지를 들어온 차례대로 싣고, 받는 사람의 자리와 토큰을 함께 보낸다. 준비는 값 하나다.
+        // 방 상태는 자리마다 닉네임, ID, 준비, 방에 있는지를 들어온 차례대로 싣고, 받는 사람의 자리와 토큰, 서버 자리 대기 순번을 함께 보낸다. 준비는 값 하나다.
         [Fact]
         public void RoomState_ListsTheMembersInOrder_AndReadyCarriesItsFlag()
         {
             var state = new RoomStateMessage
             {
-                RoomId = "K7M2QX", RoomToken = "token", YourIndex = 1,
+                RoomId = "K7M2QX", RoomToken = "token", YourIndex = 1, SessionQueuePosition = 2,
                 Members = new List<RoomMember>
                 {
                     new RoomMember { Nickname = "홍길동", PlayerId = "K7M2QXAB", Ready = true, InRoom = false },
@@ -166,7 +166,7 @@ namespace MiniChess.Core.Tests
 
             var decoded = Assert.IsType<RoomStateMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(state)));
 
-            Assert.Equal(("K7M2QX", "token", 1), (decoded.RoomId, decoded.RoomToken, decoded.YourIndex));
+            Assert.Equal(("K7M2QX", "token", 1, 2), (decoded.RoomId, decoded.RoomToken, decoded.YourIndex, decoded.SessionQueuePosition));
             Assert.Equal(new[] { "홍길동", "임꺽정" }, decoded.Members.Select(member => member.Nickname));
             Assert.Equal(new[] { (true, false), (false, true) }, decoded.Members.Select(member => (member.Ready, member.InRoom)));
             Assert.Equal("ZZ23ABCD", decoded.Members[1].PlayerId);
