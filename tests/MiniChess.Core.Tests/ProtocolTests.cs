@@ -173,6 +173,32 @@ namespace MiniChess.Core.Tests
             Assert.True(Assert.IsType<ReadyMessage>(ProtocolJson.DecodeClient(ProtocolJson.Encode(new ReadyMessage { Ready = true }))).Ready);
         }
 
+        // 방 목록은 봉투 없는 JSON 으로 방마다 Id, 인원, 상태만 싣고, 주소는 로비 주소에 대한 상대 경로다. 형식이 틀리면 null.
+        [Fact]
+        public void RoomList_CarriesIdsCountsAndStates_WithoutAnEnvelope()
+        {
+            var list = new RoomListResponse
+            {
+                Rooms = new List<RoomSummary>
+                {
+                    new RoomSummary { RoomId = "K7M2QX", MemberCount = 1, Capacity = 2, Playing = false, CanEnter = true },
+                    new RoomSummary { RoomId = "ZZ23AB", MemberCount = 2, Capacity = 2, Playing = true, CanEnter = false },
+                },
+            };
+
+            string json = ProtocolJson.Encode(list);
+            RoomListResponse decoded = ProtocolJson.DecodeRoomList(json);
+
+            Assert.StartsWith("{\"Rooms\":", json);
+            Assert.DoesNotContain("Nickname", json);
+            Assert.Equal(new[] { ("K7M2QX", 1, 2, false, true), ("ZZ23AB", 2, 2, true, false) },
+                decoded.Rooms.Select(room => (room.RoomId, room.MemberCount, room.Capacity, room.Playing, room.CanEnter)));
+            Assert.Null(ProtocolJson.DecodeRoomList("not json"));
+            Assert.Null(ProtocolJson.DecodeRoomList("[]"));
+            Assert.Null(ProtocolJson.DecodeRoomList(null));
+            Assert.Equal("ws://192.168.0.2:5055/rooms", new System.Uri(new System.Uri("ws://192.168.0.2:5055/ws"), ProtocolInfo.RoomsPath).ToString());
+        }
+
         // 경기 배정은 세션 Id 와 좌석 토큰을 싣고, 인게임 연결 주소는 로비 주소에 대한 상대 경로로 만든다.
         [Fact]
         public void GameAssigned_CarriesTheSessionAndToken_AndTheGamePathIsRelativeToTheLobby()

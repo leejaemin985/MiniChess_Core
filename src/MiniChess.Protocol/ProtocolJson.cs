@@ -16,7 +16,7 @@ namespace MiniChess.Protocol
 {
     /// <summary>
     /// 메시지 JSON 형식. 서버와 클라이언트(Unity)가 이 코드 하나를 같이 쓴다.
-    ///   - 봉투: { "Type": "Move", "Payload": { ... } }. Type 은 MessageTypes 이름이다.
+    ///   - 봉투: { "Type": "Move", "Payload": { ... } }. Type 은 MessageTypes 이름이다. 방 목록(HTTP 답)은 봉투 없이 본문만 쓴다.
     ///   - enum 은 이름 문자열만 받는다(정수는 거절). Position 은 { "X": 0, "Y": 0 }.
     ///   - 읽기는 형식이 잘못된 입력에 예외를 던지지 않고 null 을 돌려준다(네트워크 입력은 믿지 않는다).
     /// </summary>
@@ -39,6 +39,22 @@ namespace MiniChess.Protocol
 
         /// <summary>서버 메시지를 읽는다. 모르는 종류이거나 형식이 잘못되었으면 null.</summary>
         public static ServerMessage DecodeServer(string json) => Decode<ServerMessage>(json);
+
+        /// <summary>방 목록(HTTP 답)을 쓴다. 봉투 없이 본문만 쓴다.</summary>
+        public static string Encode(RoomListResponse list) => JsonConvert.SerializeObject(list, Settings);
+
+        /// <summary>방 목록(HTTP 답)을 읽는다. 형식이 잘못되었으면 null.</summary>
+        public static RoomListResponse DecodeRoomList(string json)
+        {
+            try
+            {
+                return JObject.Parse(json).ToObject<RoomListResponse>(Serializer);
+            }
+            catch (Exception exception) when (IsMalformedInput(exception))
+            {
+                return null;
+            }
+        }
 
         /// <summary>이벤트를 봉투로 감싼다. 본문은 이벤트의 실제 클래스로 직렬화된다.</summary>
         public static EventEnvelope Wrap(GameEvent gameEvent)

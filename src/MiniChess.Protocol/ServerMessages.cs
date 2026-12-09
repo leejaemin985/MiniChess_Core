@@ -44,6 +44,34 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
+    /// 방 목록(HTTP GET ProtocolInfo.RoomsPath 의 답). 봉투 없는 JSON 이다(ProtocolJson.Encode, DecodeRoomList).
+    /// 로그인 없이 누구나 보므로 방 Id, 인원, 상태만 싣고 닉네임은 싣지 않는다. 순서와 개수 상한은 서버가 정한다.
+    /// </summary>
+    public class RoomListResponse
+    {
+        public List<RoomSummary> Rooms { get; set; }
+    }
+
+    /// <summary>방 목록의 방 하나.</summary>
+    public class RoomSummary
+    {
+        /// <summary>방 Id(RoomIds 형식). 이 Id 로 방 입장(MatchMode.JoinRoom)을 보낸다.</summary>
+        public string RoomId { get; set; }
+
+        /// <summary>자리에 있는 사람 수(경기 뒤 돌아오기를 기다리는 자리 포함).</summary>
+        public int MemberCount { get; set; }
+
+        /// <summary>방의 자리 수.</summary>
+        public int Capacity { get; set; }
+
+        /// <summary>경기 중이다.</summary>
+        public bool Playing { get; set; }
+
+        /// <summary>지금 들어갈 수 있다(서버의 입장 조건). false 면 방 입장이 거절된다(RoomFull). 목록을 받은 뒤에 바뀔 수 있다.</summary>
+        public bool CanEnter { get; set; }
+    }
+
+    /// <summary>
     /// 방의 두 사람이 모두 준비해 경기가 배정되었다. 로비 연결의 마지막 메시지이고, 서버는 이어서 로비 연결을 닫는다(방의 자리는 남는다).
     /// 클라이언트는 인게임 연결(ProtocolInfo.GamePath)을 새로 열어 이 세션 Id 와 토큰으로 EnterGameMessage 를 보낸다.
     /// 두 사람이 모두 들어오면 MatchStartedMessage 가 온다. 서버가 정한 시간 안에 둘 다 들어오지 않으면 경기가 취소된다.

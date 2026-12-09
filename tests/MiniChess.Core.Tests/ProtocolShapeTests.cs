@@ -14,15 +14,16 @@ namespace MiniChess.Core.Tests
 {
     /// <summary>
     /// 프로토콜 모양이 바뀌면 ProtocolInfo.Version 도 올렸는지 확인한다. 모양은 메시지와 이벤트의 종류 이름,
-    /// 각각이 JSON 으로 쓰는 속성 이름과 형식(중첩된 스냅샷 포함), enum 멤버 이름, 연결 오류와 요청 실패의 코드 목록이다.
+    /// 각각이 JSON 으로 쓰는 속성 이름과 형식(중첩된 스냅샷 포함), enum 멤버 이름, 연결 오류와 요청 실패의 코드 목록,
+    /// HTTP 답(방 목록)의 경로와 형식이다.
     /// 중첩 클래스의 이름은 JSON 에 나오지 않으므로 넣지 않는다.
     /// 모양은 그대로이고 규칙 코드만 바뀐 경우는 잡지 못한다(그때도 버전은 올린다. README 5장).
     /// </summary>
     public class ProtocolShapeTests
     {
         // ProtocolInfo.Version 을 올릴 때 두 값을 같이 고친다. 버전을 그대로 두고 모양 값만 고치지 않는다.
-        private const int RecordedVersion = 21;
-        private const string RecordedShape = "bb9a82b67a86f826";
+        private const int RecordedVersion = 22;
+        private const string RecordedShape = "11e91c57c461ed73";
 
         [Fact]
         public void ProtocolShape_ChangesOnlyWithAVersionBump()
@@ -80,6 +81,7 @@ namespace MiniChess.Core.Tests
                 lines.AddRange(MessageTypes.Client.Select(type => $"client {MessageTypes.NameOf(type)} {Of(type)}"));
                 lines.AddRange(MessageTypes.Server.Select(type => $"server {MessageTypes.NameOf(type)} {Of(type)}"));
                 lines.AddRange(EventTypes.All.Select(type => $"event {type.Name} {Of(type)}"));
+                lines.Add($"http {ProtocolInfo.RoomsPath} {Of(typeof(RoomListResponse))}");
                 lines.AddRange(ConnectionErrors.All.Select(code => $"connection-error {code} closes={ConnectionErrors.ClosesConnection(code)}"));
                 lines.AddRange(RequestFailures.All.Select(code => $"request-failure {code}"));
                 lines.Sort(StringComparer.Ordinal);
