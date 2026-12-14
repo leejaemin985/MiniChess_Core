@@ -41,7 +41,7 @@ namespace MiniChess.Core.Snapshots
         /// <summary>보드 위의 토큰. 없으면 null.</summary>
         public TokenSnapshot Token { get; }
 
-        /// <summary>이번 라운드의 피로도 안전지대. 없으면 비어 있다.</summary>
+        /// <summary>이번 턴 팀의 피로도 안전지대. 없으면 비어 있다.</summary>
         public IReadOnlyList<SafeZoneSnapshot> SafeZones { get; }
 
         public GameSnapshot(

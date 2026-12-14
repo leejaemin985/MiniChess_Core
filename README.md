@@ -29,7 +29,7 @@
 
 1. **진입점은 `GameController` 하나다.** 외부(클라이언트, 서버, 봇)는 명령과 조회만 쓰고 `State` 는 읽기만 한다. 상태를 바꾸는 setter 와 시스템 메서드는 `internal` 이다(테스트는 `InternalsVisibleTo` 로 접근). 스킬 효과, 상태이상, 칸 효과의 훅은 파생 클래스를 위해 공개되어 있지만, 훅에 넘길 실행 문맥(`SkillContext`, `StatusContext`, `CellEffectContext`, `TurnContext`)과 `DamageRequest` 를 밖에서 만들 수 없어 부를 수 없다.
 2. **실패한 명령은 상태를 바꾸지 않는다.** 모든 명령은 `XxxAction.Validate` 로 먼저 검사하고 통과했을 때만 `Execute` 한다. 네트워크에서 온 잘못된 요청은 예외가 아니라 실패 사유로 돌려준다(서버는 명령 처리 중 예외가 나면 경기를 무효 처리한다). `MalformedCommandTests` 가 무작위 경기에 잘못된 명령을 넣어 확인한다.
-3. **같은 설정, 시드, 명령 순서면 결과가 같다.** 무작위는 `GameState.Random`(`IRandomSource`)만 쓴다. 시드는 경기마다 `GameRandom.NewSeed` 로 만들고, 무작위 흐름은 경기마다 따로 둔다(경기끼리, 원본과 복사본끼리 나눠 쓰지 않는다).
+3. **같은 설정, 시드, 명령 순서면 결과가 같다.** 무작위는 `GameState.Random`(`IRandomSource`)과 피로도 안전지대용 흐름(`GameState.CreateSafeZoneRandom`, 구역 시드와 턴 번호로 턴마다 만든다)만 쓴다. 안전지대를 따로 두는 것은 구역을 뽑아도 토큰, 점령 보상의 결과가 밀리지 않게 하려는 것이다. 시드는 경기마다 `GameRandom.NewSeed` 로 만들고, 무작위 흐름은 경기마다 따로 둔다(경기끼리, 원본과 복사본끼리 나눠 쓰지 않는다).
 4. **일어난 일은 이벤트로 남긴다**(`state.Events.Record`). 이동, 피해, 상태이상, 칸 효과, 턴 진행 같은 변화가 이벤트이고, 클라이언트 연출의 원본이다. AP 와 유닛의 이번 턴 행동 기록은 이벤트 없이 바뀌며 스냅샷으로 전달된다. 연출이 필요한 새 변화를 만들면 이벤트도 같이 만든다. 경기가 끝나면(`GameEndedEvent`) 진행 중이던 처리를 그 자리에서 멈추므로, 대상이나 단계를 차례로 처리하는 코드는 반복마다 `IsGameOver` 를 확인한다.
 5. **정해진 경로로만 바꾼다.** 유닛의 HP 나 위치를 직접 바꾸면 이벤트, 사망 처리, 칸 효과 발동이 빠진다.
    - 피해, 회복, 보호막: `DamageSystem`
@@ -95,7 +95,7 @@
 
 ### 턴 (`TurnSystem`)
 - **종료**(`EndTurn`): 토큰 소멸 → `EndHeal` → `EndDamageOverTime` → `EndAreaEffects` → 피로도(`FatigueSystem`) → `EndDurationTick` → `TurnEndedEvent` → 최대 턴이면 판정으로 종료, 아니면 상대 턴 시작
-- **시작**(`BeginTurn`): `TurnStartedEvent` → AP 회복(그 팀의 첫 턴 제외) → 유닛 턴 상태 초기화 → `StartPositiveEffects` → `StartRestrictionCheck` → `StartScheduledEffects` → 피로도 안전지대(라운드 첫 턴, `FatigueSystem.OnTurnStart`) → 토큰 생성 → 점령 판정
+- **시작**(`BeginTurn`): `TurnStartedEvent` → AP 회복(그 팀의 첫 턴 제외) → 유닛 턴 상태 초기화 → `StartPositiveEffects` → `StartRestrictionCheck` → `StartScheduledEffects` → 피로도 안전지대(피로도 턴마다 그 턴 팀의 것, `FatigueSystem.OnTurnStart`) → 토큰 생성 → 점령 판정
 - 단계마다 상태이상(`StatusSystem.RunStep`) → 칸 효과(`CellEffectSystem.RunStep`) → 예약 포격(`ScheduledStrikeSystem.RunStep`) 순으로 부른다. 처리 중 경기가 끝나면 남은 단계는 건너뛴다.
 - 이 순서는 `TurnOrderTests` 가 고정한다. 순서를 바꾸면 이 테스트와 GAME_DESIGN 2장을 같이 고친다.
 

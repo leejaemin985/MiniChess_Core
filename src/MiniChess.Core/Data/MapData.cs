@@ -27,7 +27,7 @@ namespace MiniChess.Core.Data
         public string Name { get; set; }
         public string[] Rows { get; set; }
 
-        /// <summary>피로도 안전지대 단계(시작 라운드 순). 비우면 이 맵에는 안전지대가 없다(피로도가 모든 유닛에게 들어간다).</summary>
+        /// <summary>피로도 안전지대 단계(시작 라운드 순). 비우면 이 맵에는 안전지대가 없다(턴 종료 팀의 보드 위 유닛이 모두 피로도를 받는다).</summary>
         public List<SafeZoneStageData> SafeZoneStages { get; set; }
 
         public int Width => Rows[0].Length;
@@ -73,15 +73,14 @@ namespace MiniChess.Core.Data
 
                 if (stage.FromFatigueRound <= previous)
                     throw new InvalidOperationException($"맵 '{Name}': 안전지대 단계의 시작 라운드는 1 이상이고 앞 단계보다 커야 함({i}번째: {stage.FromFatigueRound})");
-                if (stage.PairCount < 0)
-                    throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계의 쌍 수가 음수({stage.PairCount})");
+                if (stage.Count < 0)
+                    throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계의 구역 수가 음수({stage.Count})");
 
-                if (stage.PairCount > 0)
+                if (stage.Count > 0 && stage.Shape != null)
                 {
                     try
                     {
-                        if (AreaShape.Parse(stage.Shape) == null)
-                            throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계에 구역 모양이 없음");
+                        AreaShape.Parse(stage.Shape);
                     }
                     catch (ArgumentException e)
                     {

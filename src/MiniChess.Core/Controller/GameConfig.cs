@@ -21,5 +21,11 @@ namespace MiniChess.Core.Controller
         /// 실제 쓴 값은 GameState.Seed 에 남으며, 같은 시드와 같은 요청 순서면 같은 경기가 재현된다.
         /// </summary>
         public long? Seed { get; set; }
+
+        /// <summary>
+        /// 피로도 안전지대 위치만 정하는 시드(GameState.SafeZoneSeed). 비우면 Seed 에서 만든다.
+        /// 같은 Seed 에 이 값만 바꾸면 안전지대가 나오기 전까지는 같은 경기라, 구역 위치의 영향만 비교할 때 쓴다.
+        /// </summary>
+        public long? SafeZoneSeed { get; set; }
     }
 }

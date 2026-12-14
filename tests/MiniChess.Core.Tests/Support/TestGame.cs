@@ -16,6 +16,7 @@ namespace MiniChess.Core.Tests.Support
         private string[] _rows = EmptyRows(7, 7);
         private List<SafeZoneStageData> _safeZoneStages;
         private long _seed;
+        private long? _safeZoneSeed;
         private GameRuleData _rules = CreateRules();
         private SkillCatalog _skills = new();
 
@@ -61,6 +62,13 @@ namespace MiniChess.Core.Tests.Support
             return this;
         }
 
+        /// <summary>안전지대 위치만 정하는 시드(기본: 경기 시드에서 만든다).</summary>
+        public TestGame WithSafeZoneSeed(long seed)
+        {
+            _safeZoneSeed = seed;
+            return this;
+        }
+
         public TestGame WithSkills(params SkillDefinition[] skills)
         {
             foreach (SkillDefinition skill in skills)
@@ -83,7 +91,7 @@ namespace MiniChess.Core.Tests.Support
         /// <summary>경기를 만들고 Battle 을 시작한다. 반환된 유닛 배열은 Place 호출 순서와 같다.</summary>
         public (GameState State, Unit[] Units) Start()
         {
-            var state = new GameState(_rules, new MapData { Name = "Test", Rows = _rows, SafeZoneStages = _safeZoneStages }, _skills, seed: _seed);
+            var state = new GameState(_rules, new MapData { Name = "Test", Rows = _rows, SafeZoneStages = _safeZoneStages }, _skills, seed: _seed, safeZoneSeed: _safeZoneSeed);
             var units = new Unit[_placements.Count];
 
             for (int i = 0; i < _placements.Count; i++)

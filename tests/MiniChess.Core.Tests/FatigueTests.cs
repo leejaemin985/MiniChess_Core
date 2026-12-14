@@ -31,8 +31,8 @@ namespace MiniChess.Core.Tests
             .Place(Team.Player1, 0, 0, TestGame.Stats(hp: hp1))
             .Place(Team.Player2, 6, 6, TestGame.Stats(hp: hp2));
 
-        private static SafeZoneStageData Stage(int fromFatigueRound, int pairCount, string[] shape = null) =>
-            new SafeZoneStageData { FromFatigueRound = fromFatigueRound, PairCount = pairCount, Shape = shape ?? Square };
+        private static SafeZoneStageData Stage(int fromFatigueRound, int count, string[] shape = null) =>
+            new SafeZoneStageData { FromFatigueRound = fromFatigueRound, Count = count, Shape = shape };
 
         private static EndTurnResult End(GameState state) => new EndTurnAction(state.CurrentTeam).Execute(state);
 
@@ -41,9 +41,6 @@ namespace MiniChess.Core.Tests
             while (state.TurnNumber < turn)
                 End(state);
         }
-
-        private static Position Mirror(GameState state, Position position) =>
-            new Position(state.Board.Width - 1 - position.X, state.Board.Height - 1 - position.Y);
 
         private static string Describe(IEnumerable<SafeZone> zones) =>
             string.Join(" | ", zones.Select(zone => zone.Center + ":" + string.Join(",", zone.Cells)));
@@ -192,37 +189,48 @@ namespace MiniChess.Core.Tests
         }
 
         [Fact]
-        public void SafeZones_AreDrawnAtRoundStart_InPointSymmetricPairs_SharedByBothTurns()
+        public void Fork_CannotSeeTheNextTurnsSafeZones()
         {
-            var (state, _) = Game().WithSafeZones(Stage(1, 2)).Start();
+            var (state, _) = Game().WithSafeZones(Stage(1, 6)).Start();
+            AdvanceTo(state, 17);
+            GameController fork = new GameController(state).Fork(Team.Player1);
+
+            Assert.True(fork.EndTurn(new EndTurnRequest(fork.State.CurrentTeam)).Success);
+            End(state);
+
+            Assert.Equal(18, fork.State.TurnNumber);
+            Assert.Equal(6, fork.State.SafeZones.Count);
+            Assert.NotEqual(Describe(state.SafeZones), Describe(fork.State.SafeZones));
+        }
+
+        [Theory]
+        [InlineData(Team.Player1)]
+        [InlineData(Team.Player2)]
+        public void SafeZones_AreDrawnEveryFatigueTurn_ForTheTeamWhoseTurnItIs(Team first)
+        {
+            var (state, _) = Game().WithRules(rules => rules.Match.FirstTeam = first).WithSafeZones(Stage(1, 6)).Start();
             AdvanceTo(state, 14);
             Assert.Empty(state.SafeZones);
             Assert.Empty(state.Events.All.OfType<SafeZonesChangedEvent>());
 
-            EndTurnResult toRound8 = End(state);
-            Assert.Equal(4, state.SafeZones.Count);
-            SafeZonesChangedEvent changed = Assert.Single(toRound8.Events.OfType<SafeZonesChangedEvent>());
-            Assert.Equal(8, changed.Round);
-            Assert.Equal(Describe(state.SafeZones), Describe(changed.Zones));
-
-            Assert.Equal(4, state.SafeZones.Select(zone => zone.Center).Distinct().Count());
-            for (int i = 0; i < state.SafeZones.Count; i += 2)
+            string previous = null;
+            for (int turn = 15; turn <= 18; turn++)
             {
-                SafeZone zone = state.SafeZones[i];
-                SafeZone twin = state.SafeZones[i + 1];
-                Assert.Equal(Mirror(state, zone.Center), twin.Center);
-                Assert.Equal(zone.Cells.Select(cell => Mirror(state, cell)).OrderBy(c => c.Y).ThenBy(c => c.X),
-                    twin.Cells.OrderBy(c => c.Y).ThenBy(c => c.X));
+                EndTurnResult toTurn = End(state);
+                Assert.Equal(turn, state.TurnNumber);
+                SafeZonesChangedEvent changed = Assert.Single(toTurn.Events.OfType<SafeZonesChangedEvent>());
+                Assert.Equal((turn - 1) / 2 + 1, changed.Round);
+                Assert.Equal(state.CurrentTeam, changed.Team);
+                Assert.Equal(Describe(state.SafeZones), Describe(changed.Zones));
+
+                // 모양이 없으면 중심 한 칸. 중심은 겹치지 않는다.
+                Assert.Equal(6, state.SafeZones.Count);
+                Assert.Equal(6, state.SafeZones.Select(zone => zone.Center).Distinct().Count());
+                Assert.All(state.SafeZones, zone => Assert.Equal(new[] { zone.Center }, zone.Cells));
+
+                Assert.NotEqual(previous, Describe(state.SafeZones));
+                previous = Describe(state.SafeZones);
             }
-
-            var round8 = state.SafeZones;
-            EndTurnResult secondTurn = End(state);
-            Assert.Same(round8, state.SafeZones);
-            Assert.Empty(secondTurn.Events.OfType<SafeZonesChangedEvent>());
-
-            EndTurnResult toRound9 = End(state);
-            Assert.Equal(9, Assert.Single(toRound9.Events.OfType<SafeZonesChangedEvent>()).Round);
-            Assert.Equal(4, state.SafeZones.Count);
         }
 
         [Fact]
@@ -243,46 +251,47 @@ namespace MiniChess.Core.Tests
         [Fact]
         public void Stages_ShrinkByCountAndShape_ThenEndWithNoSafeZone()
         {
-            var (state, units) = Game().WithSafeZones(Stage(1, 2), Stage(2, 1, Cross), Stage(3, 0)).Start();
+            var (state, units) = Game().WithSafeZones(Stage(1, 3), Stage(2, 1, Cross), Stage(3, 0)).Start();
 
             AdvanceTo(state, 15); // 피로도 1 라운드
-            Assert.Equal(4, state.SafeZones.Count);
-            Assert.All(state.SafeZones, zone => Assert.InRange(zone.Cells.Count, 4, 9));
+            Assert.Equal(3, state.SafeZones.Count);
+            AdvanceTo(state, 16);
+            Assert.Equal(3, state.SafeZones.Count);
 
             AdvanceTo(state, 17); // 2 라운드
-            Assert.Equal(2, state.SafeZones.Count);
-            Assert.All(state.SafeZones, zone => Assert.InRange(zone.Cells.Count, 3, 5));
-
+            Assert.InRange(Assert.Single(state.SafeZones).Cells.Count, 3, 5);
             AdvanceTo(state, 18);
+            Assert.InRange(Assert.Single(state.SafeZones).Cells.Count, 3, 5);
+
             EndTurnResult toNone = End(state); // 3 라운드 시작: 안전지대가 사라진다
             Assert.Empty(state.SafeZones);
             Assert.Empty(Assert.Single(toNone.Events.OfType<SafeZonesChangedEvent>()).Zones);
 
             int hp = units[0].Stats.CurrentHp;
-            End(state);
+            EndTurnResult toSecondTurn = End(state);
             Assert.Equal(hp - 3, units[0].Stats.CurrentHp);
-            EndTurnResult toNextRound = End(state); // 4 라운드 시작
-            Assert.Equal(21, state.TurnNumber);
-            Assert.Empty(toNextRound.Events.OfType<SafeZonesChangedEvent>()); // 없던 것이 계속 없으면 이벤트를 남기지 않는다
+            Assert.Empty(toSecondTurn.Events.OfType<SafeZonesChangedEvent>()); // 없던 것이 계속 없으면 이벤트를 남기지 않는다
         }
 
         [Fact]
-        public void ZoneCenters_SkipWallsAndTheSelfSymmetricCell_AndCellsSkipWalls()
+        public void ZoneCenters_SkipWalls_AndShapeCellsSkipWalls()
         {
-            var (state, _) = new TestGame()
+            TestGame Line(SafeZoneStageData stage) => new TestGame()
                 .WithMap("#...#")
                 .WithRules(rules => rules.Fatigue = new FatigueRuleData { StartRound = 1 })
-                .WithSafeZones(Stage(1, 2))
+                .WithSafeZones(stage)
                 .Place(Team.Player1, 1, 0)
-                .Place(Team.Player2, 3, 0)
-                .Start();
+                .Place(Team.Player2, 3, 0);
 
-            // 중심 후보는 (1,0)↔(3,0) 한 쌍뿐이다((2,0) 은 자기 자신과 대칭, 양 끝은 벽). 두 번째 쌍은 만들지 못한다.
-            Assert.Equal(2, state.SafeZones.Count);
-            var centers = state.SafeZones.Select(zone => zone.Center).OrderBy(c => c.X).ToArray();
-            Assert.Equal(new[] { new Position(1, 0), new Position(3, 0) }, centers);
-            Assert.All(state.SafeZones, zone => Assert.DoesNotContain(zone.Cells, cell => state.Board.GetCell(cell).IsWall));
-            Assert.All(state.SafeZones, zone => Assert.Contains(new Position(2, 0), zone.Cells)); // 범위는 겹칠 수 있다
+            // 벽이 아닌 칸은 셋뿐이라(가운데 칸 포함) 다섯 개를 다 만들지 못한다.
+            var (single, _) = Line(Stage(1, 5)).Start();
+            Assert.Equal(new[] { new Position(1, 0), new Position(2, 0), new Position(3, 0) },
+                single.SafeZones.Select(zone => zone.Center).OrderBy(c => c.X).ToArray());
+
+            var (shaped, _) = Line(Stage(1, 2, Square)).Start();
+            Assert.Equal(2, shaped.SafeZones.Count);
+            Assert.All(shaped.SafeZones, zone => Assert.DoesNotContain(zone.Cells, cell => shaped.Board.GetCell(cell).IsWall));
+            Assert.All(shaped.SafeZones, zone => Assert.Contains(new Position(2, 0), zone.Cells)); // 범위는 겹칠 수 있다
         }
 
         [Fact]
@@ -301,6 +310,26 @@ namespace MiniChess.Core.Tests
             AdvanceTo(busy, 15);
 
             Assert.Equal(Describe(plain.SafeZones), Describe(busy.SafeZones));
+        }
+
+        [Fact]
+        public void SafeZoneSeed_MovesOnlyTheZones_AndDrawingZonesLeavesTheRuleRandomUntouched()
+        {
+            var (a, _) = Game().WithSafeZones(Stage(1, 6)).WithSeed(7).Start();
+            var (sameZoneSeed, _) = Game().WithSafeZones(Stage(1, 6)).WithSeed(8).WithSafeZoneSeed(a.SafeZoneSeed).Start();
+            var (otherZoneSeed, _) = Game().WithSafeZones(Stage(1, 6)).WithSeed(7).WithSafeZoneSeed(a.SafeZoneSeed + 1).Start();
+            var (noZones, _) = Game().WithSeed(7).Start();
+            foreach (GameState state in new[] { a, sameZoneSeed, otherZoneSeed, noZones })
+                AdvanceTo(state, 18);
+
+            Assert.Equal(Describe(a.SafeZones), Describe(sameZoneSeed.SafeZones));
+            Assert.NotEqual(Describe(a.SafeZones), Describe(otherZoneSeed.SafeZones));
+            for (int i = 0; i < 5; i++)
+            {
+                int next = a.Random.Next(1_000_000);
+                Assert.Equal(next, otherZoneSeed.Random.Next(1_000_000));
+                Assert.Equal(next, noZones.Random.Next(1_000_000));
+            }
         }
 
         [Fact]
@@ -333,7 +362,7 @@ namespace MiniChess.Core.Tests
             Rejects(Stage(2, 1), Stage(2, 1));
             Rejects(Stage(3, 1), Stage(1, 1));
             Rejects(Stage(1, -1));
-            Rejects(new SafeZoneStageData { FromFatigueRound = 1, PairCount = 1 });
+            Rejects(Stage(1, 1, Array.Empty<string>()));
             Rejects(Stage(1, 1, new[] { "##" }));
             new MapData { Name = "m", Rows = new[] { "..." }, SafeZoneStages = new() { Stage(1, 2), new SafeZoneStageData { FromFatigueRound = 4 } } }.Validate();
         }
@@ -365,7 +394,9 @@ namespace MiniChess.Core.Tests
             var decoded = Assert.IsType<StateUpdateMessage>(ProtocolJson.DecodeServer(ProtocolJson.Encode(update)));
             GameEvent[] events = decoded.Events.Select(ProtocolJson.ReadEvent).ToArray();
             Assert.Equal(outside, events.OfType<UnitDamagedEvent>().Count(e => e.Type == DamageType.Fatigue));
-            Assert.Equal(Describe(game.State.SafeZones), Describe(Assert.Single(events.OfType<SafeZonesChangedEvent>()).Zones));
+            SafeZonesChangedEvent[] changes = events.OfType<SafeZonesChangedEvent>().ToArray();
+            Assert.Equal(new[] { Team.Player1, Team.Player2 }, changes.Select(e => e.Team));
+            Assert.Equal(Describe(game.State.SafeZones), Describe(changes[1].Zones));
 
             GameController view = OnlineMatch.Restore(OnlineMatch.CreateConfig(), decoded.Snapshot);
             Assert.Equal(Describe(game.State.SafeZones), Describe(view.State.SafeZones));

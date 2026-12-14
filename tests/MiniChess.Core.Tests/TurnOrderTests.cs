@@ -80,7 +80,7 @@ namespace MiniChess.Core.Tests
                 ("턴 종료", e => e is TurnEndedEvent));
         }
 
-        // 시작: AP 회복 → 긍정 효과 → 제한 확인 → 예약 효과 → 안전지대(라운드 첫 턴) → 토큰 생성 → 점령 판정
+        // 시작: AP 회복 → 긍정 효과 → 제한 확인 → 예약 효과 → 안전지대(피로도 턴) → 토큰 생성 → 점령 판정
         [Fact]
         public void TurnStart_RecoversAp_ThenRunsPositiveRestrictionScheduled_ThenSafeZonesTokenCapture()
         {
@@ -91,7 +91,7 @@ namespace MiniChess.Core.Tests
                     r.Token = new TokenRuleData { StartRound = 1, PeriodRounds = 1, Sequence = new List<TokenKind> { TokenKind.Heal }, HealAmount = 1 };
                     r.Fatigue = new FatigueRuleData { StartRound = 1 };
                 })
-                .WithSafeZones(new SafeZoneStageData { FromFatigueRound = 1, PairCount = 1, Shape = new[] { "@" } })
+                .WithSafeZones(new SafeZoneStageData { FromFatigueRound = 1, Count = 1 })
                 .Place(Team.Player1, 3, 3, TestGame.Stats(hp: 20))
                 .Place(Team.Player2, 6, 6, TestGame.Stats(hp: 20))
                 .Start();

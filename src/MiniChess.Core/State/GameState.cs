@@ -54,14 +54,30 @@ namespace MiniChess.Core.State
         /// <summary>맵의 피로도 안전지대 단계(MapData.SafeZoneStages). 없으면 비어 있다.</summary>
         public IReadOnlyList<SafeZoneStageData> SafeZoneStages { get; }
 
-        /// <summary>이번 라운드의 피로도 안전지대. 없으면 비어 있다. 변경은 FatigueSystem 을 통해서만 한다.</summary>
+        /// <summary>이번 턴 팀의 피로도 안전지대. 없으면 비어 있다. 변경은 FatigueSystem 을 통해서만 한다.</summary>
         public IReadOnlyList<SafeZone> SafeZones { get; internal set; } = Array.Empty<SafeZone>();
 
         /// <summary>이 경기의 무작위 시드. 로그에 남겨두면 같은 경기를 재현할 수 있다.</summary>
         public long Seed { get; }
 
+        /// <summary>
+        /// 피로도 안전지대를 뽑는 시드(GameConfig.SafeZoneSeed, 비우면 Seed 에서 만든다). 구역은 Random 과 따로, 턴마다 이 값과 턴 번호로
+        /// 만든 흐름에서 뽑는다(CreateSafeZoneRandom). 그래서 구역을 뽑아도 토큰/점령 보상의 결과가 밀리지 않고, 이 값만 바꾸면 구역 위치만 달라진다.
+        /// 테스트에서 바꿀 수 있다.
+        /// </summary>
+        public long SafeZoneSeed { get; internal set; }
+
         /// <summary>규칙이 쓰는 무작위 값(점령 보상 선택 등). Seed 로 만들며, 테스트에서 고정값으로 바꿀 수 있다.</summary>
         internal IRandomSource Random { get; set; }
+
+        private const long SafeZoneSalt = 0x5AFE5AFE5AFE5AFEL;
+        private const long SafeZoneTurnStride = unchecked((long)0x9E3779B97F4A7C15UL);
+
+        /// <summary>이번 턴의 안전지대를 뽑는 무작위 흐름. 같은 SafeZoneSeed 와 같은 턴이면 같은 값이 나온다.</summary>
+        internal IRandomSource CreateSafeZoneRandom()
+        {
+            return new SeededRandomSource(unchecked(SafeZoneSeed + TurnNumber * SafeZoneTurnStride));
+        }
 
         public GamePhase Phase { get; internal set; }
 
@@ -84,10 +100,11 @@ namespace MiniChess.Core.State
         public PlayerState CurrentPlayer => GetPlayer(CurrentTeam);
 
         /// <summary>유닛 없이 Setup 단계로 만든다. 외부에서는 GameController.Create 를 쓴다.</summary>
-        internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, long seed = 0)
+        internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, long seed = 0, long? safeZoneSeed = null)
         {
             Seed = seed;
             Random = new SeededRandomSource(seed);
+            SafeZoneSeed = safeZoneSeed ?? unchecked(seed ^ SafeZoneSalt);
             Rules = rules ?? throw new ArgumentNullException(nameof(rules));
             Board = new Board(map);
             SafeZoneStages = map.SafeZoneStages?.ToList() ?? new List<SafeZoneStageData>();
@@ -119,8 +136,10 @@ namespace MiniChess.Core.State
         private GameState(GameState source, Team? viewer, long? randomSeed)
         {
             Seed = source.Seed;
-            // 원본의 무작위 흐름을 이어 쓰면 복사본에서 앞으로 나올 결과(점령 보상 등)를 미리 알 수 있어 따로 둔다.
-            Random = new SeededRandomSource(randomSeed ?? unchecked(source.Seed * 397 ^ source.TurnNumber));
+            // 원본의 무작위 흐름을 이어 쓰면 복사본에서 앞으로 나올 결과(점령 보상, 다음 턴 안전지대 등)를 미리 알 수 있어 따로 둔다.
+            long forkSeed = randomSeed ?? unchecked(source.Seed * 397 ^ source.TurnNumber);
+            Random = new SeededRandomSource(forkSeed);
+            SafeZoneSeed = unchecked(forkSeed ^ SafeZoneSalt);
             Rules = source.Rules;
             Skills = source.Skills;
             Characters = source.Characters;

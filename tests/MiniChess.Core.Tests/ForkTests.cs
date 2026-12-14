@@ -46,6 +46,7 @@ namespace MiniChess.Core.Tests
                 {
                     GameController fork = game.Fork();
                     fork.State.Random = new FixedRandom();
+                    fork.State.SafeZoneSeed = game.State.SafeZoneSeed;
                     Assert.Equal(Dump(game), Dump(fork));
                     forks.Add((fork, stepIndex));
                 }
