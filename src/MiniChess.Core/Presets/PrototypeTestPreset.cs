@@ -56,7 +56,7 @@ namespace MiniChess.Core.Presets
                     },
                 },
                 // 턴 종료에 그 턴 팀만 맞는다. 안전지대는 맵(CreateTestMap)에 둔다. 값을 바꾸면 GAME_DESIGN.md 3장도 함께 고친다.
-                Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 3, DamageIncreasePerRound = 2 },
+                Fatigue = new FatigueRuleData { StartRound = 5, InitialDamage = 3, DamageIncreasePerRound = 2 },
                 // 값을 바꾸면 GAME_DESIGN.md "토큰"(7장)도 함께 고친다.
                 Token = new TokenRuleData
                 {

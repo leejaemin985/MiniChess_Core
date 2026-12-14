@@ -374,12 +374,13 @@ namespace MiniChess.Core.Tests
             foreach (Team team in new[] { Team.Player1, Team.Player2 })
                 Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, team, new SeededRandomSource((int)team + 42))).Success);
 
-            IReadOnlyList<GameEvent> toRound8 = null;
-            while (game.State.TurnNumber < 15)
+            int firstFatigueTurn = (game.State.Rules.Fatigue.StartRound - 1) * 2 + 1; // 피로도 첫 라운드의 선공 턴
+            IReadOnlyList<GameEvent> toFirstFatigueTurn = null;
+            while (game.State.TurnNumber < firstFatigueTurn)
             {
                 var ended = game.EndTurn(new EndTurnRequest(game.State.CurrentTeam));
                 Assert.True(ended.Success);
-                toRound8 = ended.Events;
+                toFirstFatigueTurn = ended.Events;
             }
 
             Assert.NotEmpty(game.State.SafeZones);
@@ -387,7 +388,7 @@ namespace MiniChess.Core.Tests
             var result = game.EndTurn(new EndTurnRequest(game.State.CurrentTeam));
             var update = new StateUpdateMessage
             {
-                Events = toRound8.Concat(result.Events).Select(ProtocolJson.Wrap).ToList(),
+                Events = toFirstFatigueTurn.Concat(result.Events).Select(ProtocolJson.Wrap).ToList(),
                 Snapshot = game.GetSnapshot(Team.Player2),
             };
 
