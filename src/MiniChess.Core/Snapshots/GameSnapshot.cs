@@ -41,13 +41,17 @@ namespace MiniChess.Core.Snapshots
         /// <summary>보드 위의 토큰. 없으면 null.</summary>
         public TokenSnapshot Token { get; }
 
+        /// <summary>이번 라운드의 피로도 안전지대. 없으면 비어 있다.</summary>
+        public IReadOnlyList<SafeZoneSnapshot> SafeZones { get; }
+
         public GameSnapshot(
             Team viewer, GamePhase phase, Team currentTeam, int turnNumber, Team? winner, GameEndReason? endReason,
             int boardWidth, int boardHeight, IReadOnlyList<CellSnapshot> cells, IReadOnlyList<PlayerSnapshot> players,
             IReadOnlyList<UnitSnapshot> units, IReadOnlyList<CellEffectSnapshot> cellEffects, IReadOnlyList<StrikeSnapshot> strikes,
-            CaptureSnapshot capture, TokenSnapshot token)
+            CaptureSnapshot capture, TokenSnapshot token, IReadOnlyList<SafeZoneSnapshot> safeZones)
         {
             Token = token;
+            SafeZones = safeZones ?? new List<SafeZoneSnapshot>();
             Viewer = viewer;
             Phase = phase;
             CurrentTeam = currentTeam;
@@ -124,6 +128,21 @@ namespace MiniChess.Core.Snapshots
             Kind = kind;
             Position = position;
             Team = team;
+        }
+    }
+
+    public class SafeZoneSnapshot
+    {
+        /// <summary>구역 중심(모양의 기준점).</summary>
+        public Position Center { get; }
+
+        /// <summary>구역 칸(보드 안의 벽 아닌 칸).</summary>
+        public IReadOnlyList<Position> Cells { get; }
+
+        public SafeZoneSnapshot(Position center, IReadOnlyList<Position> cells)
+        {
+            Center = center;
+            Cells = cells;
         }
     }
 }

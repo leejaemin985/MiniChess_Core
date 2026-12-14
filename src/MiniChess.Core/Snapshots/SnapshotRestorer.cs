@@ -55,6 +55,7 @@ namespace MiniChess.Core.Snapshots
 
             if (snapshot.Token != null)
                 state.Token = new Token(snapshot.Token.Kind, snapshot.Token.Position, snapshot.Token.Team);
+            state.SafeZones = snapshot.SafeZones.Select(zone => new SafeZone(zone.Center, zone.Cells)).ToList();
             return state;
         }
 

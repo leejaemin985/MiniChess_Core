@@ -55,7 +55,8 @@ namespace MiniChess.Core.Presets
                         new ShieldReward(amount: 4, regenerate: true),
                     },
                 },
-                Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 2, DamageIncreasePerRound = 2 },
+                // 턴 종료에 그 턴 팀만 맞는다. 안전지대는 맵(CreateTestMap)에 둔다. 값을 바꾸면 GAME_DESIGN.md 3장도 함께 고친다.
+                Fatigue = new FatigueRuleData { StartRound = 8, InitialDamage = 4, DamageIncreasePerRound = 4 },
                 // 값을 바꾸면 GAME_DESIGN.md "토큰"(7장)도 함께 고친다.
                 Token = new TokenRuleData
                 {
@@ -86,6 +87,14 @@ namespace MiniChess.Core.Presets
                     "...#...",
                     "1111111",
                     "1111111",
+                },
+                // 피로도 안전지대. 라운드는 피로도가 시작된 라운드를 1 로 센다. 근거는 GAME_DESIGN.md 3장.
+                SafeZoneStages = new List<SafeZoneStageData>
+                {
+                    new SafeZoneStageData { FromFatigueRound = 1, PairCount = 2, Shape = new[] { "###", "#@#", "###" } },
+                    new SafeZoneStageData { FromFatigueRound = 3, PairCount = 1, Shape = new[] { "###", "#@#", "###" } },
+                    new SafeZoneStageData { FromFatigueRound = 5, PairCount = 1, Shape = new[] { ".#.", "#@#", ".#." } },
+                    new SafeZoneStageData { FromFatigueRound = 7, PairCount = 0 },
                 },
             };
         }

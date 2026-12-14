@@ -80,13 +80,18 @@ namespace MiniChess.Core.Tests
                 ("턴 종료", e => e is TurnEndedEvent));
         }
 
-        // 시작: AP 회복 → 긍정 효과 → 제한 확인 → 예약 효과 → 토큰 생성 → 점령 판정
+        // 시작: AP 회복 → 긍정 효과 → 제한 확인 → 예약 효과 → 안전지대(라운드 첫 턴) → 토큰 생성 → 점령 판정
         [Fact]
-        public void TurnStart_RecoversAp_ThenRunsPositiveRestrictionScheduled_ThenTokenThenCapture()
+        public void TurnStart_RecoversAp_ThenRunsPositiveRestrictionScheduled_ThenSafeZonesTokenCapture()
         {
             var (state, u) = new TestGame()
                 .WithMap(".......", ".......", ".......", "...C...", ".......", ".......", ".......")
-                .WithRules(r => r.Token = new TokenRuleData { StartRound = 1, PeriodRounds = 1, Sequence = new List<TokenKind> { TokenKind.Heal }, HealAmount = 1 })
+                .WithRules(r =>
+                {
+                    r.Token = new TokenRuleData { StartRound = 1, PeriodRounds = 1, Sequence = new List<TokenKind> { TokenKind.Heal }, HealAmount = 1 };
+                    r.Fatigue = new FatigueRuleData { StartRound = 1 };
+                })
+                .WithSafeZones(new SafeZoneStageData { FromFatigueRound = 1, PairCount = 1, Shape = new[] { "@" } })
                 .Place(Team.Player1, 3, 3, TestGame.Stats(hp: 20))
                 .Place(Team.Player2, 6, 6, TestGame.Stats(hp: 20))
                 .Start();
@@ -114,6 +119,7 @@ namespace MiniChess.Core.Tests
                 ("긍정 효과", e => e is UnitHealedEvent),
                 ("제한 확인", e => e is UnitDamagedEvent d && d.Type == DamageType.Direct),
                 ("예약 효과", e => e is UnitDamagedEvent d && d.Type == DamageType.Area),
+                ("안전지대", e => e is SafeZonesChangedEvent),
                 ("토큰 생성", e => e is TokenSpawnedEvent),
                 ("점령 판정", e => e is CaptureProgressChangedEvent));
         }

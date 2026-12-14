@@ -57,7 +57,7 @@
 | `Effects/` | 칸 위 효과(장판, 덫, 장애물)와 예약 포격 | `ICellEffect`, `CellEffectSystem`, `Zones/FieldZone`, `Scheduled/ScheduledStrikeSystem` |
 | `Combat/` | 피해, 회복, 보호막의 단일 경로. 사망과 경기 종료. 피해 가로채기 | `DamageSystem`, `DeathSystem`, `IDamageInterceptor` |
 | `Movement/` | 모든 위치 변경(걷기, 돌진, 넉백, 워프, 교환)과 이동 가능 판정 | `MovementResolver`, `MovementControl`, `Knockback`, `MoveKind` |
-| `Turns/` | 턴 시작과 종료 단계, 피로도 | `TurnSystem`, `TurnStep`, `FatigueSystem` |
+| `Turns/` | 턴 시작과 종료 단계, 피로도와 안전지대 | `TurnSystem`, `TurnStep`, `FatigueSystem` |
 | `Capture/` | 점령 칸 판정과 보상 | `CaptureSystem`, `CaptureReward` 파생 |
 | `Tokens/` | 회복/AP 토큰의 생성, 먹기, 소멸 | `TokenSystem` |
 | `Summons/` | 소환물(분신 등)의 생성과 정리 | `SummonSystem` |
@@ -87,7 +87,7 @@
 
 ### 피해 (`DamageSystem.Apply`)
 체력 변화를 막는 상태(봉인)면 무효 → 가로채기(`IDamageInterceptor`, `Order` 순. 호위 등) → 보호막 흡수 → HP 감소 → `UnitDamagedEvent` → `DeathSystem.HandleIfDead` → 살아 있으면 상태이상에 `OnDamaged` 알림.
-양 팀 유닛을 함께 맞히는 피해(지금은 피로도뿐)는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다(양 팀 전멸은 무승부). 한쪽 팀만 맞는 피해(범위 스킬, 포격 착탄, 피해 장판)는 대상마다 `Apply` 하고, 경기가 끝나면 남은 대상은 건너뛴다. 양 팀을 함께 맞히는 피해를 새로 만들면 `ApplyBatch` 를 쓴다.
+대상 목록을 먼저 정해 한꺼번에 주는 피해(지금은 피로도뿐: 그 턴 팀의 안전지대 밖 유닛)는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다(양 팀 전멸은 무승부). 범위 스킬, 포격 착탄, 피해 장판은 대상마다 `Apply` 하고, 경기가 끝나면 남은 대상은 건너뛴다. 양 팀을 함께 맞히는 피해를 새로 만들면 `ApplyBatch` 를 쓴다.
 
 ### 이동 (`MovementResolver.Resolve`)
 경로를 한 칸씩 진행한다. 들어갈 수 없는 칸이면 그 앞에서 멈춘다. 칸을 옮길 때마다 `UnitMovedEvent` 를 남기고, 그 칸 효과의 `OnEnter`(Stop 이면 멈춤. 돌진은 무시하고 계속)와 토큰 먹기를 처리한다. 유닛이 죽거나 경기가 끝나면 그 칸에서 멈춘다. 이동이 끝나면 점령 상태를 갱신한다(경기가 끝났으면 하지 않는다).
@@ -95,7 +95,7 @@
 
 ### 턴 (`TurnSystem`)
 - **종료**(`EndTurn`): 토큰 소멸 → `EndHeal` → `EndDamageOverTime` → `EndAreaEffects` → 피로도(`FatigueSystem`) → `EndDurationTick` → `TurnEndedEvent` → 최대 턴이면 판정으로 종료, 아니면 상대 턴 시작
-- **시작**(`BeginTurn`): `TurnStartedEvent` → AP 회복(그 팀의 첫 턴 제외) → 유닛 턴 상태 초기화 → `StartPositiveEffects` → `StartRestrictionCheck` → `StartScheduledEffects` → 토큰 생성 → 점령 판정
+- **시작**(`BeginTurn`): `TurnStartedEvent` → AP 회복(그 팀의 첫 턴 제외) → 유닛 턴 상태 초기화 → `StartPositiveEffects` → `StartRestrictionCheck` → `StartScheduledEffects` → 피로도 안전지대(라운드 첫 턴, `FatigueSystem.OnTurnStart`) → 토큰 생성 → 점령 판정
 - 단계마다 상태이상(`StatusSystem.RunStep`) → 칸 효과(`CellEffectSystem.RunStep`) → 예약 포격(`ScheduledStrikeSystem.RunStep`) 순으로 부른다. 처리 중 경기가 끝나면 남은 단계는 건너뛴다.
 - 이 순서는 `TurnOrderTests` 가 고정한다. 순서를 바꾸면 이 테스트와 GAME_DESIGN 2장을 같이 고친다.
 

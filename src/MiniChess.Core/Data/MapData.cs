@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using MiniChess.Core.Common;
+using MiniChess.Core.Skills.Areas;
 
 namespace MiniChess.Core.Data
 {
@@ -24,6 +26,9 @@ namespace MiniChess.Core.Data
 
         public string Name { get; set; }
         public string[] Rows { get; set; }
+
+        /// <summary>피로도 안전지대 단계(시작 라운드 순). 비우면 이 맵에는 안전지대가 없다(피로도가 모든 유닛에게 들어간다).</summary>
+        public List<SafeZoneStageData> SafeZoneStages { get; set; }
 
         public int Width => Rows[0].Length;
         public int Height => Rows.Length;
@@ -50,6 +55,41 @@ namespace MiniChess.Core.Data
 
                 foreach (char symbol in row)
                     ToTileType(symbol);
+            }
+
+            ValidateSafeZoneStages();
+        }
+
+        private void ValidateSafeZoneStages()
+        {
+            if (SafeZoneStages == null)
+                return;
+
+            int previous = 0;
+            for (int i = 0; i < SafeZoneStages.Count; i++)
+            {
+                SafeZoneStageData stage = SafeZoneStages[i]
+                    ?? throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계가 null");
+
+                if (stage.FromFatigueRound <= previous)
+                    throw new InvalidOperationException($"맵 '{Name}': 안전지대 단계의 시작 라운드는 1 이상이고 앞 단계보다 커야 함({i}번째: {stage.FromFatigueRound})");
+                if (stage.PairCount < 0)
+                    throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계의 쌍 수가 음수({stage.PairCount})");
+
+                if (stage.PairCount > 0)
+                {
+                    try
+                    {
+                        if (AreaShape.Parse(stage.Shape) == null)
+                            throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계에 구역 모양이 없음");
+                    }
+                    catch (ArgumentException e)
+                    {
+                        throw new InvalidOperationException($"맵 '{Name}': 안전지대 {i}번째 단계의 구역 모양 오류: {e.Message}");
+                    }
+                }
+
+                previous = stage.FromFatigueRound;
             }
         }
 

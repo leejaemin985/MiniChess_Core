@@ -68,6 +68,11 @@ namespace MiniChess.Core.Snapshots
                 strike.Id, strike.SkillId, strike.SourceId, strike.SourceTeam, strike.Cells.ToList(), strike.Damage, strike.ScheduledTurnNumber);
         }
 
+        public static SafeZoneSnapshot SafeZone(SafeZone zone)
+        {
+            return new SafeZoneSnapshot(zone.Center, zone.Cells.ToList());
+        }
+
         public static GameSnapshot Game(GameState state, Team viewer)
         {
             var cells = new List<CellSnapshot>();
@@ -103,7 +108,8 @@ namespace MiniChess.Core.Snapshots
                 effects,
                 state.ScheduledStrikes.Select(Strike).ToList(),
                 captureSnapshot,
-                state.Token == null ? null : new TokenSnapshot(state.Token.Kind, state.Token.Position, state.Token.Team));
+                state.Token == null ? null : new TokenSnapshot(state.Token.Kind, state.Token.Position, state.Token.Team),
+                state.SafeZones.Select(SafeZone).ToList());
         }
     }
 }

@@ -43,14 +43,5 @@ namespace MiniChess.Core.Combat
                 Apply(state, source, position, amount, type);
             }
         }
-
-        /// <summary>보드 위 모든 장애물 칸((y, x) 순). 피로도처럼 전체에 주는 피해용.</summary>
-        public static List<Position> AllPositions(GameState state)
-        {
-            return state.Board.AllCells()
-                .Where(cell => cell.GetEffect(CellEffectLayer.Obstacle) is Obstacle)
-                .Select(cell => cell.Position)
-                .ToList();
-        }
     }
 }

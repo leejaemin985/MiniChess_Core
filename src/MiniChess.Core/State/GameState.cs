@@ -51,6 +51,12 @@ namespace MiniChess.Core.State
         /// <summary>지금 보드 위의 토큰(최대 1개). 없으면 null. 변경은 TokenSystem 을 통해서만 한다.</summary>
         public Token Token { get; internal set; }
 
+        /// <summary>맵의 피로도 안전지대 단계(MapData.SafeZoneStages). 없으면 비어 있다.</summary>
+        public IReadOnlyList<SafeZoneStageData> SafeZoneStages { get; }
+
+        /// <summary>이번 라운드의 피로도 안전지대. 없으면 비어 있다. 변경은 FatigueSystem 을 통해서만 한다.</summary>
+        public IReadOnlyList<SafeZone> SafeZones { get; internal set; } = Array.Empty<SafeZone>();
+
         /// <summary>이 경기의 무작위 시드. 로그에 남겨두면 같은 경기를 재현할 수 있다.</summary>
         public long Seed { get; }
 
@@ -84,6 +90,7 @@ namespace MiniChess.Core.State
             Random = new SeededRandomSource(seed);
             Rules = rules ?? throw new ArgumentNullException(nameof(rules));
             Board = new Board(map);
+            SafeZoneStages = map.SafeZoneStages?.ToList() ?? new List<SafeZoneStageData>();
             Skills = skills ?? SkillCatalog.Empty;
             Characters = characters ?? CharacterCatalog.Empty;
             Capture = CreateCapture(Board, rules.Capture);
@@ -127,6 +134,8 @@ namespace MiniChess.Core.State
             _nextZoneId = source._nextZoneId;
             Capture = source.Capture.Fork();
             Token = source.Token;
+            SafeZoneStages = source.SafeZoneStages;
+            SafeZones = source.SafeZones;
 
             var map = new ForkMap();
             _players = new Dictionary<Team, PlayerState>();

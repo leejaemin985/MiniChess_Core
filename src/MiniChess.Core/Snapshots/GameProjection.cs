@@ -34,7 +34,8 @@ namespace MiniChess.Core.Snapshots
                 full.CellEffects.Where(effect => !IsHiddenEffect(effect.Kind, effect.OwnerTeam, viewer)).ToList(),
                 full.Strikes.Where(strike => !GameVisibility.IsHiddenStrike(strike.SourceTeam, viewer)).ToList(),
                 full.Capture,
-                full.Token);
+                full.Token,
+                full.SafeZones);
         }
 
         public static IReadOnlyList<GameEvent> FilterEvents(GameState state, Team viewer, IReadOnlyList<GameEvent> events)

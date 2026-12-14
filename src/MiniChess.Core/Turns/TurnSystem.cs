@@ -97,7 +97,7 @@ namespace MiniChess.Core.Turns
 
         /// <summary>
         /// 현재 팀의 턴 시작 처리.
-        /// AP 회복(각 팀 첫 턴은 회복 없이 게임 시작 때 받은 AP 그대로) → 유닛 턴 상태 초기화 → 시작 단계 훅 → 토큰 생성 → 점령 판정.
+        /// AP 회복(각 팀 첫 턴은 회복 없이 게임 시작 때 받은 AP 그대로) → 유닛 턴 상태 초기화 → 시작 단계 훅 → 안전지대(라운드 첫 턴) → 토큰 생성 → 점령 판정.
         /// </summary>
         private static void BeginTurn(GameState state)
         {
@@ -119,6 +119,8 @@ namespace MiniChess.Core.Turns
                 if (state.IsGameOver)
                     return;
             }
+
+            FatigueSystem.OnTurnStart(state);
 
             // 시작 효과(예약 포격 등)로 비워진 칸도 후보가 되도록 시작 단계 뒤에 만든다.
             TokenSystem.OnTurnStart(state);
