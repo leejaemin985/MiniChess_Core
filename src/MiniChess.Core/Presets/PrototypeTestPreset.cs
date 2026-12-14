@@ -91,9 +91,8 @@ namespace MiniChess.Core.Presets
                 // 피로도 안전지대. 라운드는 피로도가 시작된 라운드를 1 로 센다. 근거는 GAME_DESIGN.md 3장.
                 SafeZoneStages = new List<SafeZoneStageData>
                 {
-                    new SafeZoneStageData { FromFatigueRound = 1, PairCount = 2, Shape = new[] { "###", "#@#", "###" } },
-                    new SafeZoneStageData { FromFatigueRound = 3, PairCount = 1, Shape = new[] { "###", "#@#", "###" } },
-                    new SafeZoneStageData { FromFatigueRound = 5, PairCount = 1, Shape = new[] { ".#.", "#@#", ".#." } },
+                    new SafeZoneStageData { FromFatigueRound = 1, PairCount = 1, Shape = new[] { "###", "#@#", "###" } },
+                    new SafeZoneStageData { FromFatigueRound = 3, PairCount = 1, Shape = new[] { ".#.", "#@#", ".#." } },
                     new SafeZoneStageData { FromFatigueRound = 7, PairCount = 0 },
                 },
             };
