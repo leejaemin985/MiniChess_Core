@@ -213,7 +213,7 @@ namespace MiniChess.Core.Controller
         }
 
         /// <summary>
-        /// 서버 오류(명령 처리 중 예외 등)로 경기를 무효 처리한다(승자 없음, GameEndReason.Aborted). 서버만 호출한다.
+        /// 명령 처리 중 예외 같은 오류로 경기를 무효 처리한다(승자 없음, GameEndReason.Aborted). 경기를 진행하는 쪽(서버, 클라이언트의 로컬 경기)만 호출한다.
         /// 상태가 처리 도중에 멈췄을 수 있으므로 다른 규칙을 거치지 않고 종료만 기록한다. 이미 끝났으면 빈 목록.
         /// </summary>
         public IReadOnlyList<GameEvent> Abort()
