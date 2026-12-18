@@ -36,6 +36,15 @@ namespace MiniChess.Core.Turns
             TurnStep.EndAreaEffects,
         };
 
+        /// <summary>
+        /// 전체 턴 번호의 라운드(1부터). 한 라운드는 양 팀이 한 턴씩 진행한 묶음이라 전체 턴 1·2 가 1 라운드다.
+        /// 배치 단계(전체 턴 0)는 0.
+        /// </summary>
+        public static int RoundOf(int turnNumber)
+        {
+            return (turnNumber + 1) / 2;
+        }
+
         /// <summary>Setup 단계를 끝내고 Battle 단계로 넘어가 선공 팀의 첫 턴을 시작한다.</summary>
         internal static void StartBattle(GameState state)
         {

@@ -33,6 +33,18 @@ namespace MiniChess.Core.Tests
                 End(state);
         }
 
+        // 라운드는 양 팀이 한 턴씩 진행한 묶음(전체 턴 1·2 가 1 라운드). 피로도, 토큰, 화면의 라운드 표시가 같이 쓴다. 배치 단계(턴 0)는 0
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(1, 1)]
+        [InlineData(2, 1)]
+        [InlineData(3, 2)]
+        [InlineData(16, 8)]
+        public void RoundOf_GroupsOneTurnOfEachTeam(int turnNumber, int round)
+        {
+            Assert.Equal(round, TurnSystem.RoundOf(turnNumber));
+        }
+
         [Theory]
         [InlineData(Team.Player1)]
         [InlineData(Team.Player2)]

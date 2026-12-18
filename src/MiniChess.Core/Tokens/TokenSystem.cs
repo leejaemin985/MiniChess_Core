@@ -5,6 +5,7 @@ using MiniChess.Core.Common;
 using MiniChess.Core.Data;
 using MiniChess.Core.Events;
 using MiniChess.Core.State;
+using MiniChess.Core.Turns;
 
 namespace MiniChess.Core.Tokens
 {
@@ -20,12 +21,6 @@ namespace MiniChess.Core.Tokens
     /// </summary>
     public static class TokenSystem
     {
-        /// <summary>라운드(1부터). 선공이 홀수 턴, 후공이 짝수 턴이라 전체 턴 1·2 가 1 라운드다.</summary>
-        public static int RoundOf(int turnNumber)
-        {
-            return (turnNumber + 1) / 2;
-        }
-
         /// <summary>그 라운드에 나오는 토큰 종류. 나오지 않는 라운드면 null.</summary>
         public static TokenKind? KindForRound(TokenRuleData rule, int round)
         {
@@ -42,7 +37,7 @@ namespace MiniChess.Core.Tokens
         /// <summary>현재 팀의 턴 시작: 토큰 라운드면 토큰을 만든다.</summary>
         internal static void OnTurnStart(GameState state)
         {
-            TokenKind? kind = KindForRound(state.Rules.Token, RoundOf(state.TurnNumber));
+            TokenKind? kind = KindForRound(state.Rules.Token, TurnSystem.RoundOf(state.TurnNumber));
             if (kind == null)
                 return;
 

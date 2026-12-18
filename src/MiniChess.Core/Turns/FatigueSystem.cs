@@ -12,13 +12,13 @@ namespace MiniChess.Core.Turns
     /// </summary>
     public static class FatigueSystem
     {
-        /// <summary>라운드 = (전체 턴 - 1) / 2 + 1. StartRound 부터 InitialDamage, 이후 라운드마다 DamageIncreasePerRound 씩 늘어난다. 시작 전이나 비활성이면 0.</summary>
+        /// <summary>전체 턴의 라운드(TurnSystem.RoundOf)가 StartRound 부터 InitialDamage, 이후 라운드마다 DamageIncreasePerRound 씩 늘어난다. 시작 전이나 비활성이면 0.</summary>
         public static int GetDamage(FatigueRuleData rule, int turnNumber)
         {
             if (rule == null || rule.StartRound <= 0 || turnNumber <= 0)
                 return 0;
 
-            int round = (turnNumber - 1) / 2 + 1;
+            int round = TurnSystem.RoundOf(turnNumber);
             if (round < rule.StartRound)
                 return 0;
 
