@@ -36,6 +36,15 @@ namespace MiniChess.Core.Skills
             return state.Skills.Find(skillId).Targeting.GetCandidates(state, caster, chosen).Distinct().ToList();
         }
 
+        /// <summary>chosen 다음 지정 칸 중 시전자가 대상을 친 뒤 옮겨 갈 칸(SkillTargeting.GetLandingCandidates). 사용 불가 상태면 빈 목록.</summary>
+        public static List<Position> GetLandingCells(GameState state, Unit caster, string skillId, IReadOnlyList<Position> chosen)
+        {
+            if (UseSkillAction.ValidateUsable(state, caster, skillId) != SkillFailReason.None)
+                return new List<Position>();
+
+            return state.Skills.Find(skillId).Targeting.GetLandingCandidates(state, caster, chosen).Distinct().ToList();
+        }
+
         /// <summary>chosen 까지 지정하면 지정이 끝나는지(확정할 수 있는지). 스킬이 없거나 설정 오류면 false.</summary>
         public static bool IsTargetingComplete(GameState state, Unit caster, string skillId, IReadOnlyList<Position> chosen)
         {

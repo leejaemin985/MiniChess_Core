@@ -165,6 +165,18 @@ namespace MiniChess.Core.Tests
         }
 
         [Fact]
+        public void SkillLandingCells_AreEmpty_ForSkillsThatMoveToTheChosenCellItself()
+        {
+            var (game, p1, _) = StartedGame();
+            int warrior = p1[0];
+
+            // 돌진의 도착 칸은 지정 대상 자체라 착지 칸이 아니다
+            Assert.NotEmpty(game.GetSkillTargets(warrior, WarriorPiece.DashId));
+            Assert.Empty(game.GetSkillLandingCells(warrior, WarriorPiece.DashId));
+            Assert.Empty(game.GetSkillLandingCells(-1, WarriorPiece.DashId));
+        }
+
+        [Fact]
         public void BasicAttackFailReason_MatchesAttackCommand()
         {
             var (game, p1, p2) = StartedGame();

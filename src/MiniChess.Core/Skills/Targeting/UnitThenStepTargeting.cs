@@ -68,6 +68,12 @@ namespace MiniChess.Core.Skills.Targeting
             return new List<Position>();
         }
 
+        /// <summary>두 번째 지정(물러날 칸)은 모두 시전자가 옮겨 갈 칸이다.</summary>
+        public override IEnumerable<Position> GetLandingCandidates(GameState state, Unit caster, IReadOnlyList<Position> chosen)
+        {
+            return chosen.Count == 1 ? GetCandidates(state, caster, chosen) : new List<Position>();
+        }
+
         private static IEnumerable<Position> GetStepCells(GameState state, Unit caster, int maxCells)
         {
             Position origin = caster.Position.Value;

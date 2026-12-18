@@ -49,6 +49,15 @@ namespace MiniChess.Core.Skills
         }
 
         /// <summary>
+        /// chosen 다음 후보(GetCandidates) 중 대상이 아니라 시전자가 대상을 친 뒤 옮겨 갈 칸(연속 베기의 착지 칸, 수리검의 물러날 칸).
+        /// 화면이 대상 칸과 구분해 보인다. 기본은 없다. 지정한 칸 자체로 옮겨 가는 스킬(돌진)의 도착 칸은 대상이라 넣지 않는다.
+        /// </summary>
+        public virtual IEnumerable<Position> GetLandingCandidates(GameState state, Unit caster, IReadOnlyList<Position> chosen)
+        {
+            return Enumerable.Empty<Position>();
+        }
+
+        /// <summary>
         /// 지금 지정할 수 있는지(대상 유무, 사용 가능 여부)와 상관없이 첫 지정이 닿는 칸(사거리 미리보기용).
         /// 기본은 첫 지정 후보와 같고, 사거리로 지정하는 부품은 사거리 안의 벽 아닌 칸 전부를 돌려준다.
         /// 사거리로 지정하는 부품은 자신에게 쓸 수 있는 스킬이어도 시전자 칸을 넣지 않는다(화면은 그 칸에 선택 표시를 그린다).

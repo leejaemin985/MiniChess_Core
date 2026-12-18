@@ -210,6 +210,34 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.None, CheckChain(state, u[0], new Position(2, 2), new Position(3, 3), new Position(3, 4)));
         }
 
+        // 후보 중 시전자가 옮겨 갈 칸(연속 베기 착지, 수리검 물러나기)만 착지 후보다. 다음 대상(적, 장애물)은 아니다
+        [Fact]
+        public void LandingCandidates_AreOnlyCellsTheCasterMovesTo()
+        {
+            var (state, u) = Game()
+                .Place(Team.Player1, 0, 0, Assassin())
+                .Place(Team.Player2, 2, 2, TestGame.Stats(hp: 10))
+                .Place(Team.Player2, 3, 4, TestGame.Stats(hp: 10))
+                .Start();
+            var obstacle = new Position(1, 2);
+            CellEffectSystem.Place(state, obstacle, new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, u[1], 99, state.TurnNumber), 4));
+            SkillTargeting chain = state.Skills.Find(AssassinPiece.ChainSlashId).Targeting;
+            SkillTargeting shuriken = state.Skills.Find(AssassinPiece.ShurikenId).Targeting;
+            var first = new[] { new Position(2, 2) };
+
+            Assert.Contains(obstacle, ChainCandidates(state, u[0]));
+            Assert.Empty(chain.GetLandingCandidates(state, u[0], new Position[0]));
+
+            List<Position> landings = chain.GetLandingCandidates(state, u[0], first).ToList();
+            Assert.Equal(Sorted(ChainCandidates(state, u[0], first).Except(new[] { new Position(3, 4), obstacle })), Sorted(landings));
+            Assert.Contains(new Position(2, 3), landings);
+            Assert.Empty(chain.GetLandingCandidates(state, u[0], new[] { new Position(2, 2), new Position(2, 3) })); // 착지까지 고름
+
+            Assert.Empty(shuriken.GetLandingCandidates(state, u[0], new Position[0]));
+            Assert.NotEmpty(shuriken.GetLandingCandidates(state, u[0], first));
+            Assert.Equal(Sorted(StepCandidates(state, u[0], new Position(2, 2))), Sorted(shuriken.GetLandingCandidates(state, u[0], first)));
+        }
+
         // 착지할 칸(벽/유닛 없는 주변 1칸)이 없는 대상은 고를 수 없다
         [Fact]
         public void ChainSlash_TargetWithoutLanding_IsNotCandidate()

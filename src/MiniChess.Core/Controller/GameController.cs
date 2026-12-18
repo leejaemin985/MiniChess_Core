@@ -404,6 +404,19 @@ namespace MiniChess.Core.Controller
         }
 
         /// <summary>
+        /// chosen 다음 지정 칸(GetSkillTargets) 중 대상이 아니라 시전자가 대상을 친 뒤 옮겨 갈 칸(연속 베기의 착지 칸, 수리검의 물러날 칸).
+        /// 화면이 대상 칸과 구분해 보일 때 쓴다. 그런 칸이 없는 스킬이거나 지금 쓸 수 없으면 빈 목록.
+        /// </summary>
+        public List<Position> GetSkillLandingCells(int unitId, string skillId, IReadOnlyList<Position> chosen = null)
+        {
+            Unit caster = State.FindUnit(unitId);
+            if (caster == null)
+                return new List<Position>();
+
+            return SkillQueries.GetLandingCells(State, caster, skillId, chosen ?? Array.Empty<Position>());
+        }
+
+        /// <summary>
         /// chosen 까지 지정하면 스킬 지정이 끝나는지(확정할 수 있는지). 대부분은 TargetCount 개를 지정했을 때이고,
         /// 지정 수가 바뀌는 스킬(연속 베기 등)은 스킬이 정한다. 지정 칸 하나하나의 유효성은 GetSkillTargets 로 고른 것으로 본다.
         /// </summary>

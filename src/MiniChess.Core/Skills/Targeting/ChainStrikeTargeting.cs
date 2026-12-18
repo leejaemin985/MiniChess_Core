@@ -72,6 +72,15 @@ namespace MiniChess.Core.Skills.Targeting
             return nextEnemies.Concat(landings);
         }
 
+        /// <summary>대상을 하나 이상 고른 뒤의 후보 중 마지막 대상의 착지 칸.</summary>
+        public override IEnumerable<Position> GetLandingCandidates(GameState state, Unit caster, IReadOnlyList<Position> chosen)
+        {
+            if (!caster.IsPlaced || chosen.Count == 0 || IsComplete(state, caster, chosen))
+                return Enumerable.Empty<Position>();
+
+            return LandingCells(state, caster, chosen[chosen.Count - 1]);
+        }
+
         /// <summary>마지막 지정이 앞 대상의 착지 칸이면 끝(대상을 MaxTargets 명 고른 뒤에는 착지 칸만 고를 수 있다).</summary>
         public override bool IsComplete(GameState state, Unit caster, IReadOnlyList<Position> chosen)
         {

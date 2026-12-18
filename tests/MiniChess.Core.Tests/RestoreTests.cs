@@ -93,6 +93,7 @@ namespace MiniChess.Core.Tests
             {
                 List<Position> chosen = next.Targets.Take(count).ToList();
                 Same(action, $"{count}칸 지정 후 지정 칸", server.GetSkillTargets(next.UnitId, next.SkillId, chosen), client.GetSkillTargets(next.UnitId, next.SkillId, chosen));
+                Same(action, $"{count}칸 지정 후 착지 칸", server.GetSkillLandingCells(next.UnitId, next.SkillId, chosen), client.GetSkillLandingCells(next.UnitId, next.SkillId, chosen));
                 Same(action, $"{count}칸 지정 후 지정 완료", server.IsSkillTargetingComplete(next.UnitId, next.SkillId, chosen), client.IsSkillTargetingComplete(next.UnitId, next.SkillId, chosen));
             }
 
