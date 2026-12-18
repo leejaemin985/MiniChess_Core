@@ -74,6 +74,7 @@ namespace MiniChess.Core.Tests
                 Same(at, "공격 대상", server.GetAttackTargets(id).Select(target => target.Id), client.GetAttackTargets(id).Select(target => target.Id));
                 Same(at, "공격 사거리", server.GetAttackReach(id), client.GetAttackReach(id));
                 Same(at, "공격할 장애물", server.GetAttackableObstacles(id), client.GetAttackableObstacles(id));
+                Same(at, "기본 공격 가능", server.GetBasicAttackFailReason(id), client.GetBasicAttackFailReason(id));
 
                 List<SkillInfo> skills = server.GetSkills(id);
                 Same(at, "스킬", skills.Select(Summary), client.GetSkills(id).Select(Summary));

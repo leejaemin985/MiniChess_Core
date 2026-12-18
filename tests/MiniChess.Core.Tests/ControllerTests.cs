@@ -2,6 +2,8 @@ using MiniChess.Core.Actions;
 using MiniChess.Core.Characters.Pieces;
 using MiniChess.Core.Common;
 using MiniChess.Core.Controller;
+using MiniChess.Core.Effects;
+using MiniChess.Core.Effects.Zones;
 using MiniChess.Core.Events;
 using MiniChess.Core.Presets;
 using MiniChess.Core.Skills.Areas;
@@ -160,6 +162,49 @@ namespace MiniChess.Core.Tests
             Assert.Equal(SkillFailReason.UnknownUnit, game.GetSkillFailReason(-1, ScythePiece.SlashId, new[] { target }));
             Assert.Equal(SkillFailReason.InvalidRequest, game.GetSkillFailReason(scythe, ScythePiece.SlashId, new Position[0]));
             Assert.True(game.UseSkill(new UseSkillRequest(Team.Player1, scythe, ScythePiece.SlashId, target, AreaRotation.R90)).Success);
+        }
+
+        [Fact]
+        public void BasicAttackFailReason_MatchesAttackCommand()
+        {
+            var (game, p1, p2) = StartedGame();
+            int archer = p1[1];
+
+            Assert.Equal(AttackFailReason.None, game.GetBasicAttackFailReason(archer));
+            Assert.Equal(AttackFailReason.NotYourTurn, game.GetBasicAttackFailReason(p2[1]));
+            Assert.Equal(AttackFailReason.UnknownUnit, game.GetBasicAttackFailReason(-1));
+
+            // 한 번 치면 대상과 상관없이 이번 턴에는 다시 칠 수 없다
+            Assert.True(game.Move(new MoveRequest(Team.Player1, archer, new Position(1, 2))).Success);
+            Assert.True(game.Attack(new AttackRequest(Team.Player1, archer, p2[1])).Success);
+            Assert.Equal(AttackFailReason.AlreadyUsedThisTurn, game.GetBasicAttackFailReason(archer));
+
+            // AP 가 없으면 대상과 상관없이 칠 수 없다
+            ApPool ap = game.State.GetPlayer(Team.Player1).Ap;
+            Assert.True(ap.TrySpend(ap.Current));
+            Assert.Equal(AttackFailReason.NotEnoughAp, game.GetBasicAttackFailReason(p1[0]));
+        }
+
+        [Fact]
+        public void AttackObstacleFailReason_MatchesAttackObstacleCommand()
+        {
+            var (game, p1, _) = StartedGame();
+            int warrior = p1[0];
+            Unit owner = game.State.FindUnit(warrior);
+            var near = new Position(0, 2);
+            var far = new Position(2, 3);
+            foreach (Position cell in new[] { near, far })
+                CellEffectSystem.Place(game.State, cell, new Obstacle(new FieldZone(SeamstressPiece.ObstacleId, owner, 99, game.State.TurnNumber), 4));
+            Assert.DoesNotContain(far, game.GetAttackReach(warrior));
+
+            Assert.Equal(AttackFailReason.OutOfRange, game.GetAttackObstacleFailReason(warrior, far));
+            Assert.Equal(AttackFailReason.InvalidTarget, game.GetAttackObstacleFailReason(warrior, new Position(0, 0))); // 장애물 없음
+            Assert.Equal(AttackFailReason.UnknownUnit, game.GetAttackObstacleFailReason(-1, near));
+
+            Assert.Equal(AttackFailReason.None, game.GetAttackObstacleFailReason(warrior, near));
+            Assert.Equal(new[] { near }, game.GetAttackableObstacles(warrior));
+            Assert.True(game.AttackObstacle(new AttackObstacleRequest(Team.Player1, warrior, near)).Success);
+            Assert.Equal(AttackFailReason.AlreadyUsedThisTurn, game.GetAttackObstacleFailReason(warrior, far));
         }
 
         [Fact]

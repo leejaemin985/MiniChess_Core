@@ -347,6 +347,30 @@ namespace MiniChess.Core.Controller
                 .ToList();
         }
 
+        /// <summary>
+        /// 유닛이 지금 기본 공격(적, 장애물 공용)을 할 수 있는지. 대상과 무관한 검사(단계, 차례, 보드 위인지, 행동 종료, 이번 턴 사용,
+        /// 상태이상, 설치)와 AP 를 기본 공격 명령과 같은 기준으로 본다. None 이어도 사거리 안에 칠 대상이 없을 수 있다.
+        /// </summary>
+        public AttackFailReason GetBasicAttackFailReason(int unitId)
+        {
+            Unit attacker = State.FindUnit(unitId);
+            if (attacker == null)
+                return AttackFailReason.UnknownUnit;
+
+            AttackFailReason reason = AttackAction.ValidateAttacker(State, attacker);
+            return reason != AttackFailReason.None ? reason : AttackAction.ValidateAp(State, attacker);
+        }
+
+        /// <summary>유닛이 지금 target 칸의 장애물을 칠 수 있는지(장애물 공격 명령과 같은 검사). None 이면 칠 수 있다.</summary>
+        public AttackFailReason GetAttackObstacleFailReason(int unitId, Position target)
+        {
+            Unit attacker = State.FindUnit(unitId);
+            if (attacker == null)
+                return AttackFailReason.UnknownUnit;
+
+            return new AttackObstacleAction(attacker, target).Validate(State);
+        }
+
         /// <summary>유닛이 가진 스킬(슬롯 순 → 고유 기능)과 지금 사용 가능 여부.</summary>
         public List<SkillInfo> GetSkills(int unitId)
         {

@@ -95,6 +95,12 @@ namespace MiniChess.Core.Actions
             if (!RangeCalculator.IsInRange(attacker.Position.Value, target, attacker.Stats.AttackRange))
                 return AttackFailReason.OutOfRange;
 
+            return ValidateAp(state, attacker);
+        }
+
+        /// <summary>attacker 의 팀에 기본 공격 AP 가 있는지. 장애물 공격과 공용.</summary>
+        internal static AttackFailReason ValidateAp(GameState state, Unit attacker)
+        {
             if (!state.GetPlayer(attacker.Team).Ap.CanSpend(state.Rules.GetBasicAttackCost(attacker.Team)))
                 return AttackFailReason.NotEnoughAp;
 
