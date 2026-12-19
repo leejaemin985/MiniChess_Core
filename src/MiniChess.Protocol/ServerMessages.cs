@@ -112,7 +112,7 @@ namespace MiniChess.Protocol
         public List<MatchPlayer> Players { get; set; }
     }
 
-    /// <summary>경기의 플레이어 한 명. 닉네임은 겹칠 수 있고, PlayerId 로 구분한다(PlayerKeys).</summary>
+    /// <summary>경기의 플레이어 한 명(그 계정의 닉네임과 PlayerId). 닉네임은 겹칠 수 있고, PlayerId 로 구분한다(PlayerIds).</summary>
     public class MatchPlayer
     {
         public Team Team { get; set; }

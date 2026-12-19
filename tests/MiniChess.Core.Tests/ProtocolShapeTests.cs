@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MiniChess.Core.Common;
 using MiniChess.Protocol;
+using MiniChess.Protocol.Accounts;
 using MiniChess.Protocol.Connection;
 using MiniChess.Protocol.Requests;
 using Newtonsoft.Json.Serialization;
@@ -15,15 +16,15 @@ namespace MiniChess.Core.Tests
     /// <summary>
     /// 프로토콜 모양이 바뀌면 ProtocolInfo.Version 도 올렸는지 확인한다. 모양은 메시지와 이벤트의 종류 이름,
     /// 각각이 JSON 으로 쓰는 속성 이름과 형식(중첩된 스냅샷 포함), enum 멤버 이름, 연결 오류와 요청 실패의 코드 목록,
-    /// HTTP 답(방 목록)의 경로와 형식이다.
+    /// HTTP(방 목록, 계정 API)의 경로와 요청, 답, 실패 본문의 형식, 계정 실패 코드와 그 HTTP 상태다.
     /// 중첩 클래스의 이름은 JSON 에 나오지 않으므로 넣지 않는다.
     /// 모양은 그대로이고 규칙 코드만 바뀐 경우는 잡지 못한다(그때도 버전은 올린다. README 5장).
     /// </summary>
     public class ProtocolShapeTests
     {
         // ProtocolInfo.Version 을 올릴 때 두 값을 같이 고친다. 버전을 그대로 두고 모양 값만 고치지 않는다.
-        private const int RecordedVersion = 23;
-        private const string RecordedShape = "b4971da82b8746bb";
+        private const int RecordedVersion = 24;
+        private const string RecordedShape = "26543bd596a9d0e8";
 
         [Fact]
         public void ProtocolShape_ChangesOnlyWithAVersionBump()
@@ -82,6 +83,12 @@ namespace MiniChess.Core.Tests
                 lines.AddRange(MessageTypes.Server.Select(type => $"server {MessageTypes.NameOf(type)} {Of(type)}"));
                 lines.AddRange(EventTypes.All.Select(type => $"event {type.Name} {Of(type)}"));
                 lines.Add($"http {ProtocolInfo.RoomsPath} {Of(typeof(RoomListResponse))}");
+                lines.Add($"http POST {ProtocolInfo.GuestSignUpPath} {Of(typeof(GuestSignUpRequest))} -> {Of(typeof(GuestSignUpResponse))}");
+                lines.Add($"http POST {ProtocolInfo.GuestLoginPath} {Of(typeof(GuestLoginRequest))} -> {Of(typeof(LoginResponse))}");
+                lines.Add($"http GET {ProtocolInfo.ProfilePath} -> {Of(typeof(AccountProfile))}");
+                lines.Add($"http PUT {ProtocolInfo.NicknamePath} {Of(typeof(NicknameChangeRequest))} -> {Of(typeof(AccountProfile))}");
+                lines.Add($"http failure {Of(typeof(AccountFailure))}");
+                lines.AddRange(AccountErrors.All.Select(code => $"account-error {code} status={AccountErrors.StatusOf(code)}"));
                 lines.AddRange(ConnectionErrors.All.Select(code => $"connection-error {code} closes={ConnectionErrors.ClosesConnection(code)}"));
                 lines.AddRange(RequestFailures.All.Select(code => $"request-failure {code}"));
                 lines.Sort(StringComparer.Ordinal);

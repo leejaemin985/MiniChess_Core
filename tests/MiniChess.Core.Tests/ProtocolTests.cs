@@ -6,6 +6,7 @@ using MiniChess.Core.Events;
 using MiniChess.Core.Presets;
 using MiniChess.Core.State;
 using MiniChess.Protocol;
+using MiniChess.Protocol.Accounts;
 using MiniChess.Protocol.Connection;
 using MiniChess.Protocol.Requests;
 using Newtonsoft.Json.Linq;
@@ -136,17 +137,18 @@ namespace MiniChess.Core.Tests
             Assert.IsType<UnitsPlacedEvent>(Assert.Single(outcome.Events));
         }
 
-        // 참가 방식이 이름 문자열로 오가고(빼면 빠른 입장), 방 복귀는 방 Id 와 방 토큰을 싣는다.
+        // 참가 방식이 이름 문자열로 오가고(빼면 빠른 입장), 방 복귀는 방 Id 와 방 토큰을 싣는다. 모든 참가는 접속 토큰을 싣는다.
         [Fact]
-        public void JoinMatch_CarriesTheModeRoomIdAndToken()
+        public void JoinMatch_CarriesTheModeRoomIdAndTokens()
         {
-            string json = ProtocolJson.Encode(new JoinMatchMessage { Mode = MatchMode.ReturnToRoom, RoomId = "K7M2QX", RoomToken = "token" });
+            string json = ProtocolJson.Encode(new JoinMatchMessage { Mode = MatchMode.ReturnToRoom, RoomId = "K7M2QX", RoomToken = "token", AccessToken = "access" });
 
             var join = Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient(json));
             Assert.Contains("\"ReturnToRoom\"", json);
             Assert.Equal(MatchMode.ReturnToRoom, join.Mode);
             Assert.Equal("K7M2QX", join.RoomId);
             Assert.Equal("token", join.RoomToken);
+            Assert.Equal("access", join.AccessToken);
             Assert.Equal(MatchMode.Quick, Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient("{\"Type\":\"JoinMatch\",\"Payload\":{}}")).Mode);
         }
 
@@ -316,19 +318,61 @@ namespace MiniChess.Core.Tests
             Assert.Equal(valid, Nicknames.IsValid(Nicknames.Normalize(input)));
         }
 
-        // 플레이어 키는 소문자 16진수 32자의 새 난수이고, 화면 태그는 PlayerId 앞 4자다.
+        // 화면 태그는 PlayerId 앞 4자다.
         [Fact]
-        public void PlayerKey_IsARandomHexKey_AndTheTagIsTheIdPrefix()
+        public void PlayerIdTag_IsTheIdPrefix()
         {
-            string key = PlayerKeys.NewKey();
+            Assert.Equal("K7M2", PlayerIds.Tag("K7M2QXAB"));
+            Assert.Equal("K7", PlayerIds.Tag("K7"));
+            Assert.Equal(string.Empty, PlayerIds.Tag(null));
+        }
 
-            Assert.True(PlayerKeys.IsValidKey(key));
-            Assert.NotEqual(key, PlayerKeys.NewKey());
-            Assert.False(PlayerKeys.IsValidKey(key.ToUpperInvariant()));
-            Assert.False(PlayerKeys.IsValidKey(key.Substring(1)));
-            Assert.False(PlayerKeys.IsValidKey(null));
-            Assert.Equal("K7M2", PlayerKeys.Tag("K7M2QXAB"));
-            Assert.Equal(string.Empty, PlayerKeys.Tag(null));
+        // 게스트 계정 만들기의 답은 봉투 없는 평평한 JSON 으로 계정 정보, 접속 토큰, 게스트 키를 싣는다. 로그인의 답은 게스트 키만 없다.
+        [Fact]
+        public void GuestSignUpAndLogin_AreFlatBodies()
+        {
+            var signUp = new GuestSignUpResponse { PlayerId = "K7M2QXAB", Nickname = "홍길동", AccessToken = "access", ExpiresInSeconds = 86400, GuestKey = "guest" };
+
+            string json = ProtocolJson.EncodeBody(signUp);
+            GuestSignUpResponse decoded = ProtocolJson.DecodeBody<GuestSignUpResponse>(json);
+
+            Assert.DoesNotContain("Type", json);
+            Assert.Equal(("K7M2QXAB", "홍길동", "access", 86400, "guest"),
+                (decoded.PlayerId, decoded.Nickname, decoded.AccessToken, decoded.ExpiresInSeconds, decoded.GuestKey));
+            LoginResponse login = ProtocolJson.DecodeBody<LoginResponse>(ProtocolJson.EncodeBody(new LoginResponse { PlayerId = "K7M2QXAB", Nickname = "홍길동", AccessToken = "access", ExpiresInSeconds = 60 }));
+            Assert.Equal(("K7M2QXAB", "홍길동", "access", 60), (login.PlayerId, login.Nickname, login.AccessToken, login.ExpiresInSeconds));
+            Assert.DoesNotContain("GuestKey", ProtocolJson.EncodeBody(login));
+        }
+
+        // 계정 API 의 요청 본문은 읽을 수 없으면 null 이고, 빠진 값은 null 로 온다(값 검사는 서버가 한다).
+        [Fact]
+        public void AccountRequests_DecodeToNull_WhenMalformed()
+        {
+            Assert.Equal("홍길동", ProtocolJson.DecodeBody<GuestSignUpRequest>("{\"Nickname\":\"홍길동\"}").Nickname);
+            Assert.Equal("key", ProtocolJson.DecodeBody<GuestLoginRequest>("{\"GuestKey\":\"key\"}").GuestKey);
+            Assert.Equal("새이름", ProtocolJson.DecodeBody<NicknameChangeRequest>(ProtocolJson.EncodeBody(new NicknameChangeRequest { Nickname = "새이름" })).Nickname);
+            Assert.Null(ProtocolJson.DecodeBody<GuestSignUpRequest>("{}").Nickname);
+            Assert.Null(ProtocolJson.DecodeBody<GuestSignUpRequest>("not json"));
+            Assert.Null(ProtocolJson.DecodeBody<GuestSignUpRequest>("[]"));
+            Assert.Null(ProtocolJson.DecodeBody<GuestSignUpRequest>(null));
+            Assert.Null(ProtocolJson.DecodeBody<GuestLoginRequest>("{\"GuestKey\":{}}"));
+        }
+
+        // 계정 실패는 코드와 HTTP 상태로 온다. LoginRequired 는 로비 연결 오류와 같은 코드다. 경로는 로비 주소에 대한 상대 경로다.
+        [Fact]
+        public void AccountErrors_HaveStatuses_AndPathsAreRelativeToTheLobby()
+        {
+            Assert.Equal("{\"Code\":\"LoginRequired\"}", ProtocolJson.EncodeBody(new AccountFailure { Code = AccountErrors.LoginRequired }));
+            Assert.Equal(ConnectionErrors.LoginRequired, AccountErrors.LoginRequired);
+            Assert.Equal(new[] { 400, 400, 401, 401, 429 },
+                new[] { AccountErrors.InvalidRequest, AccountErrors.InvalidNickname, AccountErrors.LoginRequired, AccountErrors.UnknownGuestKey, AccountErrors.TooManyRequests }.Select(AccountErrors.StatusOf));
+            Assert.Equal(5, AccountErrors.All.Count);
+
+            var lobby = new System.Uri("ws://192.168.0.2:5055/ws");
+            Assert.Equal("ws://192.168.0.2:5055/auth/guest", new System.Uri(lobby, ProtocolInfo.GuestSignUpPath).ToString());
+            Assert.Equal("ws://192.168.0.2:5055/auth/guest/login", new System.Uri(lobby, ProtocolInfo.GuestLoginPath).ToString());
+            Assert.Equal("ws://192.168.0.2:5055/me", new System.Uri(lobby, ProtocolInfo.ProfilePath).ToString());
+            Assert.Equal("ws://192.168.0.2:5055/me/nickname", new System.Uri(lobby, ProtocolInfo.NicknamePath).ToString());
         }
 
         // 경기 시작은 두 팀의 닉네임과 PlayerId 를 싣는다.

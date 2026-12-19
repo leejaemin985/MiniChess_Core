@@ -6,8 +6,9 @@ namespace MiniChess.Protocol.Connection
 {
     /// <summary>
     /// 연결 오류: 접속, 짝짓기, 입장, 세션 수명에 대한 알림. 요청과 상관없이 ErrorMessage.Code 로 보낸다.
-    /// 명령 하나가 거절된 이유는 여기가 아니라 요청 실패(Requests.RequestFailures)다.
-    /// 코드는 추가만 하고, 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 화면 문구는 클라이언트가 코드로 정한다.
+    /// 명령 하나가 거절된 이유는 여기가 아니라 요청 실패(Requests.RequestFailures), 계정 HTTP API 의 실패는 Accounts.AccountErrors 다.
+    /// 코드의 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 더는 보내지 않는 코드는 프로토콜 버전을 올리면서 지운다(옛 클라이언트는 참가 검사에서 걸러진다).
+    /// 화면 문구는 클라이언트가 코드로 정한다.
     /// </summary>
     public static class ConnectionErrors
     {
@@ -29,12 +30,17 @@ namespace MiniChess.Protocol.Connection
         /// <summary>서버 점검(종료) 중이다. 접속 거절, 대기 취소, 경기 무효나 취소 모두 이것이다.</summary>
         public const string Maintenance = "Maintenance";
 
+        // 로그인
+
+        /// <summary>
+        /// 로그인이 필요하다: 참가 메시지의 접속 토큰(JoinMatchMessage.AccessToken)이 없거나 맞지 않거나 만료됐다.
+        /// 게스트 키로 다시 로그인해 새 토큰으로 다시 참가한다. 계정 HTTP API 도 같은 코드를 쓴다(Accounts.AccountErrors.LoginRequired).
+        /// </summary>
+        public const string LoginRequired = "LoginRequired";
+
         // 짝짓기
 
-        /// <summary>닉네임이 규칙(Nicknames)에 맞지 않는다.</summary>
-        public const string InvalidNickname = "InvalidNickname";
-
-        /// <summary>그 Id 의 방이 없다(잘못된 Id, 모두 나가 사라진 방). 방 복귀면 돌아갈 자리가 없다(복귀 시간이 지남, 맞지 않는 토큰).</summary>
+        /// <summary>그 Id 의 방이 없다(잘못된 Id, 모두 나가 사라진 방). 방 복귀면 돌아갈 자리가 없다(복귀 시간이 지남, 맞지 않는 토큰, 그 자리의 계정이 아님).</summary>
         public const string RoomNotFound = "RoomNotFound";
 
         /// <summary>그 Id 의 방에 들어갈 수 없다(자리가 다 참, 경기 중).</summary>

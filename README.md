@@ -11,7 +11,7 @@
 | 경로 | 내용 |
 |---|---|
 | `src/MiniChess.Core/` | 규칙 엔진. 이 문서의 대부분 |
-| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 명령 실행(`CommandExecutor`), 연결 오류(`Connection/`)와 요청 실패(`Requests/`)의 코드 정의 |
+| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 명령 실행(`CommandExecutor`), 연결 오류(`Connection/`)와 요청 실패(`Requests/`)의 코드 정의, 계정 HTTP API 의 요청과 답, 실패 코드(`Accounts/`) |
 | `tests/MiniChess.Core.Tests/` | xUnit 테스트(net8.0). Unity 는 컴파일하지 않는다(asmdef 의 `MINICHESS_DOTNET_TESTS_ONLY`) |
 | `GAME_DESIGN.md` | 게임 규칙과 기획 결정(명세 이후 정하거나 바꾼 것, 확정/가정 표시, 수치 조정 기록). 규칙이나 프리셋 값을 바꾸면 같이 고친다 |
 | `MiniChessSpec_v0.7_KO.pdf` | 기획 명세 |
@@ -106,14 +106,16 @@
 - **참가 검사**: `JoinMatchMessage` 와 `EnterGameMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
 - **대기방**(로비 연결): `JoinMatchMessage.Mode` 로 방에 들어간다. 빠른 입장(`Quick`, 들어갈 수 있는 방이 없으면 만든다), 방 만들기(`CreateRoom`), 방 입장(`JoinRoom`, `RoomId`), 방 복귀(`ReturnToRoom`, `RoomId` 와 `RoomToken`). Id 형식은 `RoomIds`. 방에 있는 동안 방이 바뀔 때마다 `RoomStateMessage`(자리, 준비, 내 방 토큰)가 온다. 두 사람이 모두 `ReadyMessage` 로 준비하면 서버가 `GameAssignedMessage`(세션 Id, 내 좌석 토큰)를 보내고 로비 연결을 닫는다. 서버의 경기 수가 다 찼으면 준비를 마친 순서대로 기다리고, 그 순번이 `RoomStateMessage.SessionQueuePosition` 으로 온다. 방의 자리는 경기 동안 남아 있고, 경기가 끝나면 방 토큰으로 돌아온다.
 - **방 목록**(HTTP): 로비 주소에 대한 상대 경로 `ProtocolInfo.RoomsPath` 를 http(s) 로 GET 하면 `RoomListResponse`(봉투 없는 JSON, `ProtocolJson.DecodeRoomList`)가 온다. 방마다 Id, 인원, 자리 수, 경기 중인지, 들어갈 수 있는지(`CanEnter`, 서버의 입장 조건)만 싣는다. 고른 방에는 로비 연결로 방 입장(`JoinRoom`)을 보낸다. 이 답의 모양도 프로토콜 모양에 들어간다.
-- **닉네임과 PlayerId**: 계정은 없다. 참가할 때 닉네임(`Nicknames` 규칙, 겹쳐도 됨)과 앱 실행마다 만든 비밀 키(`PlayerKeys`)를 보낸다. 서버는 키로 공개 ID(`PlayerId`)를 계산해, 같은 앱 실행이면 경기가 바뀌어도 같은 ID 가 된다. 두 팀의 닉네임과 ID 는 `MatchStartedMessage.Players` 로 온다. 좌석 토큰, 방 토큰과 키는 남에게 보내지 않고, ID 와 방 Id 는 공개해도 된다.
+- **계정과 로그인**(HTTP, `Accounts/`): 게스트 계정이다. 처음에 닉네임(`Nicknames` 규칙, 겹쳐도 됨)으로 계정을 만들면(`ProtocolInfo.GuestSignUpPath`) 게스트 키와 접속 토큰이 오고, 그 뒤에는 게스트 키로 로그인해(`GuestLoginPath`) 접속 토큰을 받는다. 로비 참가(`JoinMatchMessage.AccessToken`)와 내 계정 API(`ProfilePath`, `NicknamePath`. 헤더 `Authorization: Bearer`)는 접속 토큰을 쓴다. 토큰이 없거나 만료되면 `LoginRequired` 가 오고, 게스트 키로 다시 로그인한다. 경로, 요청과 답의 흐름은 `AccountMessages.cs` 위 주석에 있다. 다른 로그인 수단은 수단마다 경로를 따로 두고 같은 `LoginResponse` 로 답하게 붙인다.
+- **닉네임과 PlayerId**: 둘 다 계정에 있다. 공개 ID(`PlayerId`, `PlayerIds` 형식)는 서버가 계정을 만들 때 정하고 바뀌지 않는다. 방과 경기에서는 그 계정의 닉네임과 ID 를 쓰고, 두 팀의 것이 `MatchStartedMessage.Players` 로 온다. 게스트 키, 접속 토큰, 좌석 토큰, 방 토큰은 남에게 보내지 않고, ID 와 방 Id 는 공개해도 된다.
 - **인게임 입장**(인게임 연결): 로비 주소에 대한 상대 경로 `ProtocolInfo.GamePath` 로 새로 접속해 `EnterGameMessage` 로 세션 Id 와 좌석 토큰을 보낸다. 두 사람이 다 들어오면 `MatchStartedMessage` 가 오고, 이후 명령과 상태는 이 연결로 주고받는다.
 - **재접속**: 끊긴 쪽은 같은 세션 Id 와 토큰으로 `EnterGameMessage` 를 다시 보낸다. 서버가 앞 연결을 아직 끊긴 것으로 보지 못했어도 새 연결이 좌석을 넘겨받는다. 지금 상태가 `MatchStartedMessage` 로 다시 오고 요청 번호는 1부터 다시 센다. 남은 쪽은 `OpponentConnectionMessage` 로 상대가 끊겼는지(재접속을 기다리는 남은 시간)와 돌아왔는지를 받는다. 유예 시간은 서버 운영 설정이다.
-- **실패와 오류**: 두 도메인으로 나눈다. 둘 다 코드만 보내고 화면 문구는 클라이언트가 코드로 정한다.
+- **실패와 오류**: 세 도메인으로 나눈다. 모두 코드만 보내고 화면 문구는 클라이언트가 코드로 정한다.
   - 요청 실패(`Requests/RequestFailures`): 명령 하나가 거절된 이유. 명령(요청 번호가 있는 메시지)에 대한 답은 언제나 `CommandResultMessage` 이고 `Reason` 이 이 코드다. 요청 검사(`InvalidRequest`, `StaleTurn`, `NotReady`, `GameOver`)와 규칙(규칙 엔진 실패 enum 의 멤버 이름)으로 나뉜다. 코드만으로 읽으므로 enum 이 달라도 이름이 같으면 뜻도 같아야 한다.
-  - 연결 오류(`Connection/ConnectionErrors`): 요청과 상관없는 접속, 짝짓기, 입장, 세션 수명의 알림. `ErrorMessage.Code` 로 보낸다. `InvalidMessage` 말고는 보낸 뒤 연결을 닫는다.
-  - 코드는 추가만 하고 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 두 코드 목록은 프로토콜 모양에 들어가므로 코드를 더하면 `ProtocolInfo.Version` 을 올린다.
-- **형식**: 메시지는 `{ "Type": ..., "Payload": ... }` 봉투이고 enum 은 이름 문자열이다. 이벤트 종류 이름은 클래스 이름이다(`EventTypes`).
+  - 연결 오류(`Connection/ConnectionErrors`): 요청과 상관없는 접속, 로그인, 짝짓기, 입장, 세션 수명의 알림. `ErrorMessage.Code` 로 보낸다. `InvalidMessage` 말고는 보낸 뒤 연결을 닫는다.
+  - 계정 실패(`Accounts/AccountErrors`): 계정 HTTP API 의 실패. HTTP 상태(`AccountErrors.StatusOf`)와 본문 `AccountFailure.Code` 로 보낸다. `LoginRequired` 는 연결 오류와 같은 코드다.
+  - 코드의 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 더는 보내지 않는 코드는 버전을 올리면서 지운다. 코드 목록은 프로토콜 모양에 들어가므로 코드를 더하거나 지우면 `ProtocolInfo.Version` 을 올린다.
+- **형식**: 메시지는 `{ "Type": ..., "Payload": ... }` 봉투이고 enum 은 이름 문자열이다. 이벤트 종류 이름은 클래스 이름이다(`EventTypes`). HTTP 본문(방 목록, 계정 API)은 봉투 없이 쓴다(`ProtocolJson.EncodeBody`, `DecodeBody`).
 
 ### 봇과 복사(`GameController.Fork`)
 명령을 실행해 볼 수 있는 깊은 복사본이다. 봇이 수를 읽을 때 쓴다.

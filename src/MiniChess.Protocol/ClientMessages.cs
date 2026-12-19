@@ -13,9 +13,9 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 대기방 참가 요청. 로비 연결의 첫 메시지다. 서버는 Mode 대로 방에 넣고 RoomStateMessage 를 보낸다.
+    /// 대기방 참가 요청. 로비 연결의 첫 메시지다. 서버는 접속 토큰의 계정(닉네임, PlayerId)으로 Mode 대로 방에 넣고 RoomStateMessage 를 보낸다.
     /// 방의 두 사람이 모두 준비(ReadyMessage)하면 GameAssignedMessage 가 온다. 경기가 끝나면 받은 방 토큰으로 그 방에 돌아온다(ReturnToRoom).
-    /// 참가할 수 없으면(버전/설정 불일치, 규칙에 맞지 않는 닉네임, 없는 방, 들어갈 수 없는 방, 돌아갈 자리 없음) ErrorMessage 로 이유를 보내고 연결을 닫는다.
+    /// 참가할 수 없으면(버전/설정 불일치, 로그인 필요, 없는 방, 들어갈 수 없는 방, 돌아갈 자리 없음) ErrorMessage 로 이유를 보내고 연결을 닫는다.
     /// </summary>
     public class JoinMatchMessage : ClientMessage
     {
@@ -35,16 +35,11 @@ namespace MiniChess.Protocol
         public string RoomToken { get; set; }
 
         /// <summary>
-        /// 이번 접속에서 쓸 닉네임(Nicknames 규칙). 계정이 아니라 연결이 끝나면 사라진다. 다른 사람과 겹쳐도 된다.
-        /// 방에 돌아올 때도 규칙은 검사하지만, 방에서는 처음 들어올 때의 닉네임을 그대로 쓴다.
+        /// 로그인으로 받은 접속 토큰(Accounts.LoginResponse.AccessToken). 방 복귀를 포함해 모든 참가에 필요하다.
+        /// 없거나 맞지 않거나 만료됐으면 ConnectionErrors.LoginRequired 로 거절한다. 그러면 게스트 키로 다시 로그인해 새 토큰으로 다시 참가한다.
+        /// 방 복귀는 그 자리에 들어갔던 계정이어야 한다. 남에게 보이지 않게 다룬다(로그에 남기지 않는다).
         /// </summary>
-        public string Nickname { get; set; }
-
-        /// <summary>
-        /// 이 앱 실행의 비밀 키(PlayerKeys 형식). 서버는 이 키로 PlayerId 를 계산하므로 같은 키면 경기가 바뀌어도 같은 ID 다.
-        /// 남에게 보이지 않게 다룬다(로그에 남기지 않는다). 없거나 형식이 틀리면 이번 참가에만 쓰는 ID 가 나온다.
-        /// </summary>
-        public string PlayerKey { get; set; }
+        public string AccessToken { get; set; }
     }
 
     /// <summary>방에 들어가는 방식. 방은 모두 열려 있다(어느 방이든 빠른 입장과 방 Id 로 들어올 수 있다).</summary>
@@ -59,7 +54,7 @@ namespace MiniChess.Protocol
         /// <summary>방 입장: JoinMatchMessage.RoomId 의 방에 들어간다.</summary>
         JoinRoom,
 
-        /// <summary>방 복귀: 경기가 끝난 뒤 JoinMatchMessage.RoomId 의 방, RoomToken 의 자리로 돌아간다. 서버가 정한 시간 안에 돌아와야 한다.</summary>
+        /// <summary>방 복귀: 경기가 끝난 뒤 JoinMatchMessage.RoomId 의 방, RoomToken 의 자리로 돌아간다. 서버가 정한 시간 안에, 그 자리의 계정으로 돌아와야 한다.</summary>
         ReturnToRoom,
     }
 
@@ -78,7 +73,10 @@ namespace MiniChess.Protocol
         public static bool IsValid(string id) => id != null && id.Length == Length && id.All(c => Alphabet.IndexOf(c) >= 0);
     }
 
-    /// <summary>닉네임 규칙. 클라이언트가 먼저 막고, 서버가 다시 확인한다(맞지 않으면 ConnectionErrors.InvalidNickname).</summary>
+    /// <summary>
+    /// 닉네임 규칙. 게스트 계정을 만들 때와 닉네임을 바꿀 때 클라이언트가 먼저 막고, 서버가 다시 확인한다(맞지 않으면 Accounts.AccountErrors.InvalidNickname).
+    /// 닉네임은 계정에 있고 다른 계정과 겹쳐도 된다(PlayerId 로 구분한다).
+    /// </summary>
     public static class Nicknames
     {
         public const int MinLength = 2;
@@ -97,32 +95,15 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 플레이어 식별. 서버가 JoinMatchMessage.PlayerKey(클라이언트가 앱을 켤 때 만든 비밀 키)로 PlayerId 를 계산한다.
-    /// 클라이언트는 ID 를 정할 수 없고, 키는 남에게 가지 않는다. 화면에는 ID 앞 TagLength 자를 닉네임 뒤 태그(닉네임#K7M2)로 보인다.
-    /// 태그는 같은 사람을 알아보는 단서일 뿐 신원 보증이 아니다(짧아서 같은 태그가 나오는 키를 찾을 수 있다).
+    /// 공개 플레이어 Id(PlayerId)의 형식. 서버가 계정을 만들 때 정하고, 계정이 있는 동안 바뀌지 않는다. 같은 닉네임을 구분하는 값이다.
+    /// 화면에는 ID 앞 TagLength 자를 닉네임 뒤 태그(닉네임#K7M2)로 보인다. 태그는 같은 사람을 알아보는 단서일 뿐 신원 보증이 아니다(짧아서 겹칠 수 있다).
     /// </summary>
-    public static class PlayerKeys
+    public static class PlayerIds
     {
-        /// <summary>키 길이(16진수 글자 수, 128비트).</summary>
-        public const int KeyLength = 32;
-
         /// <summary>PlayerId 길이. 글자는 RoomIds.Alphabet.</summary>
-        public const int IdLength = 8;
+        public const int Length = 8;
 
         public const int TagLength = 4;
-
-        /// <summary>새 키(암호학적 난수, 소문자 16진수). 클라이언트가 앱을 켤 때 한 번 만든다.</summary>
-        public static string NewKey()
-        {
-            var bytes = new byte[KeyLength / 2];
-            using (var random = System.Security.Cryptography.RandomNumberGenerator.Create())
-                random.GetBytes(bytes);
-            return string.Concat(bytes.Select(b => b.ToString("x2")));
-        }
-
-        /// <summary>형식에 맞는 키인지(소문자 16진수 KeyLength 자).</summary>
-        public static bool IsValidKey(string key) =>
-            key != null && key.Length == KeyLength && key.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
 
         /// <summary>화면에 보일 태그(PlayerId 앞 TagLength 자). ID 가 짧거나 없으면 그대로(null 은 빈 문자열).</summary>
         public static string Tag(string playerId) => playerId == null ? string.Empty : playerId.Length <= TagLength ? playerId : playerId.Substring(0, TagLength);
