@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MiniChess.Core.Common;
 using MiniChess.Core.Skills;
+using MiniChess.Core.State;
 
 namespace MiniChess.Core.Data
 {
@@ -55,10 +56,17 @@ namespace MiniChess.Core.Data
             return IsApFree(team) ? 0 : ActionCost.BasicAttackCost;
         }
 
-        /// <summary>team 이 실제로 내는 스킬 AP(비용 미설정이면 0).</summary>
+        /// <summary>team 이 실제로 내는 스킬의 기본 AP(시전자를 모를 때. 조건부 비용은 빼고, 비용 미설정이면 0). 시전자가 있으면 시전자를 받는 쪽을 쓴다.</summary>
         public int GetSkillCost(Team team, SkillDefinition skill)
         {
             return IsApFree(team) || skill?.ApCost == null ? 0 : skill.ApCost.Value;
+        }
+
+        /// <summary>caster 가 실제로 내는 스킬 AP(조건부 비용 반영, 비용 미설정이면 0).</summary>
+        public int GetSkillCost(GameState state, Unit caster, SkillDefinition skill)
+        {
+            int? cost = skill?.GetApCost(state, caster);
+            return IsApFree(caster.Team) || cost == null ? 0 : cost.Value;
         }
     }
 }

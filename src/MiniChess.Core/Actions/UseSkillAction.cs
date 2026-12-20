@@ -82,7 +82,7 @@ namespace MiniChess.Core.Actions
                     return SkillFailReason.ConditionNotMet;
             }
 
-            if (!state.GetPlayer(caster.Team).Ap.CanSpend(state.Rules.GetSkillCost(caster.Team, skill))) return SkillFailReason.NotEnoughAp;
+            if (!state.GetPlayer(caster.Team).Ap.CanSpend(state.Rules.GetSkillCost(state, caster, skill))) return SkillFailReason.NotEnoughAp;
 
             return SkillFailReason.None;
         }
@@ -99,7 +99,8 @@ namespace MiniChess.Core.Actions
             IReadOnlyList<Position> affectedCells = skill.Area.GetCells(state, Caster, Target, Rotation);
             state.Events.Record(new SkillUsedEvent(Caster.Id, skill.Id, Targets, Rotation, affectedCells));
 
-            state.GetPlayer(Caster.Team).Ap.TrySpend(state.Rules.GetSkillCost(Caster.Team, skill));
+            // 비용은 효과 전의 시전자로 정한다(포격: 해체 상태면 설치까지 하는 비용).
+            state.GetPlayer(Caster.Team).Ap.TrySpend(state.Rules.GetSkillCost(state, Caster, skill));
             Caster.TurnState.MarkSkillUsed(skill.Id);
 
             SkillEffect.ApplyAll(skill.Effects, new SkillContext(state, Caster, skill, Targets, affectedCells));

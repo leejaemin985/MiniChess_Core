@@ -213,6 +213,7 @@ namespace MiniChess.Core.Presets
             t.Gardener.SingleShield.Amount = 6;
 
             t.Mortar.Bombard.ApCost = 4;
+            t.Mortar.Bombard.InstalledApCost = 3;
             t.Mortar.Bombard.Range = 4;
             t.Mortar.Bombard.Area.Shape = new[]
             {

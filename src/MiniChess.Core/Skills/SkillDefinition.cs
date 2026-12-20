@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MiniChess.Core.State;
 
 namespace MiniChess.Core.Skills
 {
     /// <summary>
     /// 스킬 정의(데이터). 부품의 조합으로 구성한다.
-    ///   비용(ApCost) + 지정 규칙(Targeting) + 범위(Area) + 효과 목록(Effects) + 사용 조건(Conditions)
+    ///   비용(ApCost, 조건부 비용 CostOverrides) + 지정 규칙(Targeting) + 범위(Area) + 효과 목록(Effects) + 사용 조건(Conditions)
     ///   + 필수 수치(RequiredTuning)
     /// 수치가 TBD 인 항목은 null 로 두며, 설정이 비어 있는 스킬은 사용할 수 없다(SkillFailReason.ConfigMissing).
     /// </summary>
@@ -17,8 +18,14 @@ namespace MiniChess.Core.Skills
         /// <summary>임시 기능명.</summary>
         public string Name { get; }
 
-        /// <summary>AP 비용.</summary>
+        /// <summary>AP 비용. 시전자가 CostOverrides 의 조건을 만족하면 그 비용을 대신 낸다(GetApCost).</summary>
         public int? ApCost { get; }
+
+        /// <summary>
+        /// 조건부 비용. 시전자가 조건을 만족하면 ApCost 대신 그 비용을 낸다. 앞에서부터 처음 만족한 것을 쓴다(예: 포격은 이미 설치 중이면 설치 과정이 없어 싸다).
+        /// 비용은 효과를 실행하기 전의 시전자로 정한다.
+        /// </summary>
+        public IReadOnlyList<(SkillCondition When, int? ApCost)> CostOverrides { get; }
 
         public SkillTargeting Targeting { get; }
         public SkillArea Area { get; }
@@ -42,7 +49,8 @@ namespace MiniChess.Core.Skills
             IReadOnlyList<SkillEffect> effects,
             IReadOnlyList<SkillCondition> conditions = null,
             IReadOnlyList<(string Name, object Value)> requiredTuning = null,
-            bool endsCasterActions = false)
+            bool endsCasterActions = false,
+            IReadOnlyList<(SkillCondition When, int? ApCost)> costOverrides = null)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("스킬 Id 가 비어 있음", nameof(id));
 
@@ -55,6 +63,7 @@ namespace MiniChess.Core.Skills
             Conditions = conditions ?? Array.Empty<SkillCondition>();
             RequiredTuning = requiredTuning ?? Array.Empty<(string, object)>();
             EndsCasterActions = endsCasterActions;
+            CostOverrides = costOverrides ?? Array.Empty<(SkillCondition, int?)>();
             Targeting.TargetsObstacles = Effects.Any(effect => effect.DamagesObstacles);
         }
 
@@ -64,6 +73,11 @@ namespace MiniChess.Core.Skills
             var issues = new List<string>();
 
             SkillComponent.Require(ApCost, Id, nameof(ApCost), issues);
+            for (int i = 0; i < CostOverrides.Count; i++)
+            {
+                SkillComponent.Require(CostOverrides[i].ApCost, Id, $"{nameof(CostOverrides)}[{i}].{nameof(ApCost)}", issues);
+                CostOverrides[i].When.CollectConfigIssues($"{Id}.{nameof(CostOverrides)}[{i}]", issues);
+            }
 
             Targeting.CollectConfigIssues($"{Id}.{nameof(Targeting)}", issues);
             Area.CollectConfigIssues($"{Id}.{nameof(Area)}", issues);
@@ -77,6 +91,21 @@ namespace MiniChess.Core.Skills
                 SkillComponent.Require(value, Id, name, issues);
 
             return issues;
+        }
+
+        /// <summary>caster 가 내는 AP 비용(조건부 비용 반영). caster 가 null 이면 ApCost.</summary>
+        public int? GetApCost(GameState state, Unit caster)
+        {
+            if (caster != null)
+            {
+                foreach ((SkillCondition when, int? apCost) in CostOverrides)
+                {
+                    if (when.IsMet(state, caster))
+                        return apCost;
+                }
+            }
+
+            return ApCost;
         }
 
         /// <summary>필수 설정이 모두 채워져 사용 가능한 정의인지.</summary>

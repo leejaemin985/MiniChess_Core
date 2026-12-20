@@ -90,6 +90,42 @@ namespace MiniChess.Core.Tests
             Assert.Empty(again.Events.OfType<UnitInstallChangedEvent>()); // 이미 설치 중이면 바뀌지 않는다
         }
 
+        // 해체 상태에서는 설치까지 하는 비용(ApCost)을 낸다. 모자라면 쓸 수 없다
+        [Fact]
+        public void Bombard_WhenNotInstalled_CostsApCost()
+        {
+            var (state, u) = Game().Place(Team.Player1, 0, 0, Mortar()).Start();
+            ApPool ap = state.GetPlayer(Team.Player1).Ap;
+            SkillDefinition bombard = state.Skills.Find(MortarPiece.BombardId);
+
+            Assert.Equal(4, state.Rules.GetSkillCost(state, u[0], bombard));
+            ap.Restore(3);
+            Assert.Equal(SkillFailReason.NotEnoughAp, Check(state, u[0], MortarPiece.BombardId, 4, 4));
+
+            ap.Restore(5);
+            Use(state, u[0], MortarPiece.BombardId, 4, 4);
+            Assert.Equal(1, ap.Current);
+            Assert.True(u[0].IsInstalled);
+        }
+
+        // 이미 설치 중이면 설치 과정이 없어 InstalledApCost 를 낸다. 시전자를 모르는 표시용 비용은 ApCost 그대로다
+        [Fact]
+        public void Bombard_WhenInstalled_CostsInstalledApCost()
+        {
+            var (state, u) = Game().Place(Team.Player1, 0, 0, Mortar()).Start();
+            ApPool ap = state.GetPlayer(Team.Player1).Ap;
+            SkillDefinition bombard = state.Skills.Find(MortarPiece.BombardId);
+            InstallMortar(u[0]);
+
+            Assert.Equal(3, state.Rules.GetSkillCost(state, u[0], bombard));
+            Assert.Equal(4, state.Rules.GetSkillCost(Team.Player1, bombard));
+            ap.Restore(3);
+            Assert.Equal(SkillFailReason.None, Check(state, u[0], MortarPiece.BombardId, 4, 4));
+
+            Use(state, u[0], MortarPiece.BombardId, 4, 4);
+            Assert.Equal(0, ap.Current);
+        }
+
         // 착탄 위치는 조준한 칸에 고정, 예상하고 움직이면 피할 수 있다
         [Fact]
         public void Bombard_EnemyMovingOutOfAimedArea_Dodges()
