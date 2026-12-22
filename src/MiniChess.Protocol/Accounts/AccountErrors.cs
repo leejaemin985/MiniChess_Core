@@ -18,7 +18,7 @@ namespace MiniChess.Protocol.Accounts
         /// <summary>닉네임이 규칙(Nicknames)에 맞지 않는다. HTTP 400.</summary>
         public const string InvalidNickname = "InvalidNickname";
 
-        /// <summary>접속 토큰(Authorization: Bearer)이 없거나 맞지 않거나 만료됐다. 게스트 키로 다시 로그인한 뒤 다시 요청한다. HTTP 401.</summary>
+        /// <summary>접속 토큰(Authorization: Bearer)이 없거나 맞지 않거나 만료됐다. 로그인한 수단으로 다시 로그인한 뒤 다시 요청한다. HTTP 401.</summary>
         public const string LoginRequired = ConnectionErrors.LoginRequired;
 
         /// <summary>
@@ -26,7 +26,21 @@ namespace MiniChess.Protocol.Accounts
         /// </summary>
         public const string UnknownGuestKey = "UnknownGuestKey";
 
-        /// <summary>같은 주소(IP)에서 요청이 너무 많다(게스트 계정 만들기, 서버 운영 설정의 한도). 잠시 뒤 다시 한다. HTTP 429.</summary>
+        /// <summary>아이디가 규칙(LoginIds)에 맞지 않는다(계정 만들기). HTTP 400.</summary>
+        public const string InvalidLoginId = "InvalidLoginId";
+
+        /// <summary>비밀번호가 규칙(Passwords)에 맞지 않는다(계정 만들기). HTTP 400.</summary>
+        public const string InvalidPassword = "InvalidPassword";
+
+        /// <summary>다른 계정이 이미 쓰는 아이디다(계정 만들기). 대소문자만 다른 아이디도 같은 아이디다. HTTP 409.</summary>
+        public const string LoginIdTaken = "LoginIdTaken";
+
+        /// <summary>
+        /// 아이디/비밀번호 로그인이 맞지 않는다. 없는 아이디와 틀린 비밀번호를 구분하지 않는다(어떤 아이디가 있는지 알 수 없게). HTTP 401.
+        /// </summary>
+        public const string WrongCredentials = "WrongCredentials";
+
+        /// <summary>같은 주소(IP)에서 요청이 너무 많다(계정 만들기, 아이디/비밀번호 로그인. 서버 운영 설정의 한도). 잠시 뒤 다시 한다. HTTP 429.</summary>
         public const string TooManyRequests = "TooManyRequests";
 
         /// <summary>모든 계정 실패 코드.</summary>
@@ -43,7 +57,10 @@ namespace MiniChess.Protocol.Accounts
             {
                 case LoginRequired:
                 case UnknownGuestKey:
+                case WrongCredentials:
                     return 401;
+                case LoginIdTaken:
+                    return 409;
                 case TooManyRequests:
                     return 429;
                 default:

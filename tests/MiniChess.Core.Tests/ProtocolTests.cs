@@ -356,6 +356,52 @@ namespace MiniChess.Core.Tests
             Assert.Null(ProtocolJson.DecodeBody<GuestSignUpRequest>("[]"));
             Assert.Null(ProtocolJson.DecodeBody<GuestSignUpRequest>(null));
             Assert.Null(ProtocolJson.DecodeBody<GuestLoginRequest>("{\"GuestKey\":{}}"));
+            PasswordSignUpRequest signUp = ProtocolJson.DecodeBody<PasswordSignUpRequest>("{\"LoginId\":\"hong\",\"Password\":\"pass word\"}");
+            Assert.Equal(("hong", "pass word"), (signUp.LoginId, signUp.Password));
+            PasswordLoginRequest login = ProtocolJson.DecodeBody<PasswordLoginRequest>(ProtocolJson.EncodeBody(new PasswordLoginRequest { LoginId = "hong", Password = "secret12" }));
+            Assert.Equal(("hong", "secret12"), (login.LoginId, login.Password));
+            Assert.Null(ProtocolJson.DecodeBody<PasswordLoginRequest>("{\"LoginId\":\"hong\"}").Password);
+        }
+
+        // 아이디는 앞뒤 공백을 자르고 소문자로 바꾼 뒤 4~12자, 영문 소문자와 숫자만 된다. 첫 닉네임으로 쓰므로 닉네임 규칙에도 맞는다.
+        [Theory]
+        [InlineData(" Hong12 ", true)]
+        [InlineData("abcd", true)]
+        [InlineData("abcdefghijkl", true)]
+        [InlineData("abc", false)]
+        [InlineData("abcdefghijklm", false)]
+        [InlineData("hong_12", false)]
+        [InlineData("ho ng", false)]
+        [InlineData("홍길동님", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void LoginId_IsTrimmedLowercasedAndValidated(string input, bool valid)
+        {
+            string loginId = LoginIds.Normalize(input);
+            Assert.Equal(valid, LoginIds.IsValid(loginId));
+            if (valid)
+                Assert.True(Nicknames.IsValid(loginId));
+        }
+
+        // 비밀번호는 8~64자이고 글자 종류는 따지지 않는다. 공백은 그대로 두고 제어 문자만 안 된다.
+        [Theory]
+        [InlineData("12345678", true)]
+        [InlineData(" pass word ", true)]
+        [InlineData("비밀번호여덟글자", true)]
+        [InlineData("1234567", false)]
+        [InlineData("pass\nword", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void Password_IsValidatedByLengthOnly(string password, bool valid)
+        {
+            Assert.Equal(valid, Passwords.IsValid(password));
+        }
+
+        [Fact]
+        public void Password_AllowsUpToMaxLength()
+        {
+            Assert.True(Passwords.IsValid(new string('a', Passwords.MaxLength)));
+            Assert.False(Passwords.IsValid(new string('a', Passwords.MaxLength + 1)));
         }
 
         // 계정 실패는 코드와 HTTP 상태로 온다. LoginRequired 는 로비 연결 오류와 같은 코드다. 경로는 로비 주소에 대한 상대 경로다.
@@ -364,13 +410,19 @@ namespace MiniChess.Core.Tests
         {
             Assert.Equal("{\"Code\":\"LoginRequired\"}", ProtocolJson.EncodeBody(new AccountFailure { Code = AccountErrors.LoginRequired }));
             Assert.Equal(ConnectionErrors.LoginRequired, AccountErrors.LoginRequired);
-            Assert.Equal(new[] { 400, 400, 401, 401, 429 },
-                new[] { AccountErrors.InvalidRequest, AccountErrors.InvalidNickname, AccountErrors.LoginRequired, AccountErrors.UnknownGuestKey, AccountErrors.TooManyRequests }.Select(AccountErrors.StatusOf));
-            Assert.Equal(5, AccountErrors.All.Count);
+            Assert.Equal(new[] { 400, 400, 401, 401, 400, 400, 409, 401, 429 },
+                new[]
+                {
+                    AccountErrors.InvalidRequest, AccountErrors.InvalidNickname, AccountErrors.LoginRequired, AccountErrors.UnknownGuestKey,
+                    AccountErrors.InvalidLoginId, AccountErrors.InvalidPassword, AccountErrors.LoginIdTaken, AccountErrors.WrongCredentials, AccountErrors.TooManyRequests,
+                }.Select(AccountErrors.StatusOf));
+            Assert.Equal(9, AccountErrors.All.Count);
 
             var lobby = new System.Uri("ws://192.168.0.2:5055/ws");
             Assert.Equal("ws://192.168.0.2:5055/auth/guest", new System.Uri(lobby, ProtocolInfo.GuestSignUpPath).ToString());
             Assert.Equal("ws://192.168.0.2:5055/auth/guest/login", new System.Uri(lobby, ProtocolInfo.GuestLoginPath).ToString());
+            Assert.Equal("ws://192.168.0.2:5055/auth/password", new System.Uri(lobby, ProtocolInfo.PasswordSignUpPath).ToString());
+            Assert.Equal("ws://192.168.0.2:5055/auth/password/login", new System.Uri(lobby, ProtocolInfo.PasswordLoginPath).ToString());
             Assert.Equal("ws://192.168.0.2:5055/me", new System.Uri(lobby, ProtocolInfo.ProfilePath).ToString());
             Assert.Equal("ws://192.168.0.2:5055/me/nickname", new System.Uri(lobby, ProtocolInfo.NicknamePath).ToString());
         }

@@ -3,12 +3,34 @@ namespace MiniChess.Protocol.Accounts
     // 계정 HTTP API 의 요청과 답. 경로는 ProtocolInfo(GuestSignUpPath 등), 본문은 봉투 없는 JSON 이다(ProtocolJson.EncodeBody, DecodeBody).
     // 실패하면 HTTP 상태와 AccountFailure 본문이 온다(AccountErrors).
     //
-    // 로그인 흐름(게스트):
-    //   - 처음: GuestSignUpRequest(닉네임) → GuestSignUpResponse. 게스트 키를 기기에 간직한다(잃으면 그 계정에 다시 들어갈 수 없다). 만들면서 로그인까지 된다.
-    //   - 그 뒤(앱을 켤 때마다): GuestLoginRequest(게스트 키) → LoginResponse.
+    // 로그인 수단마다 경로가 따로 있고, 로그인의 답은 모두 LoginResponse(계정 정보와 접속 토큰)다.
+    //   - 아이디/비밀번호: 처음에 PasswordSignUpRequest(아이디, 비밀번호) → LoginResponse(만들면서 로그인까지 된다. 첫 닉네임은 아이디다).
+    //     그 뒤(앱을 켤 때마다): PasswordLoginRequest(아이디, 비밀번호) → LoginResponse. 아이디는 LoginIds, 비밀번호는 Passwords 규칙이다.
+    //   - 게스트: 처음에 GuestSignUpRequest(닉네임) → GuestSignUpResponse. 게스트 키를 기기에 간직한다(잃으면 그 계정에 다시 들어갈 수 없다). 만들면서 로그인까지 된다.
+    //     그 뒤(앱을 켤 때마다): GuestLoginRequest(게스트 키) → LoginResponse.
     //   - 접속 토큰은 로비 참가(JoinMatchMessage.AccessToken)와 내 계정 API(Authorization: Bearer <토큰>)에 쓴다.
-    //     만료되면(LoginRequired) 게스트 키로 다시 로그인한다.
-    // 다른 로그인 수단(아이디/비밀번호, 소셜)을 붙이면 수단마다 경로를 따로 두고 답은 같은 LoginResponse 를 쓴다.
+    //     만료되면(LoginRequired) 로그인한 수단으로 다시 로그인한다.
+    // 다른 로그인 수단(소셜)을 붙이면 수단마다 경로를 따로 두고 답은 같은 LoginResponse 를 쓴다.
+
+    /// <summary>아이디/비밀번호 계정 만들기(HTTP POST ProtocolInfo.PasswordSignUpPath)의 요청. 둘 다 꼭 있어야 한다.</summary>
+    public class PasswordSignUpRequest
+    {
+        /// <summary>아이디(LoginIds 규칙. Normalize 한 값을 보낸다). 다른 계정이 쓰는 아이디면 LoginIdTaken.</summary>
+        public string LoginId { get; set; }
+
+        /// <summary>비밀번호(Passwords 규칙. 받은 그대로 보낸다). 남에게 보이지 않게 다룬다(로그에 남기지 않는다).</summary>
+        public string Password { get; set; }
+    }
+
+    /// <summary>아이디/비밀번호로 로그인(HTTP POST ProtocolInfo.PasswordLoginPath)의 요청. 둘 다 꼭 있어야 한다.</summary>
+    public class PasswordLoginRequest
+    {
+        /// <summary>아이디(LoginIds.Normalize 한 값을 보낸다).</summary>
+        public string LoginId { get; set; }
+
+        /// <summary>비밀번호(받은 그대로 보낸다). 남에게 보이지 않게 다룬다(로그에 남기지 않는다).</summary>
+        public string Password { get; set; }
+    }
 
     /// <summary>게스트 계정 만들기(HTTP POST ProtocolInfo.GuestSignUpPath)의 요청.</summary>
     public class GuestSignUpRequest

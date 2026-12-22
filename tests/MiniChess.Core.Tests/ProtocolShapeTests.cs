@@ -23,8 +23,8 @@ namespace MiniChess.Core.Tests
     public class ProtocolShapeTests
     {
         // ProtocolInfo.Version 을 올릴 때 두 값을 같이 고친다. 버전을 그대로 두고 모양 값만 고치지 않는다.
-        private const int RecordedVersion = 24;
-        private const string RecordedShape = "26543bd596a9d0e8";
+        private const int RecordedVersion = 25;
+        private const string RecordedShape = "3f16e7cfe990d7db";
 
         [Fact]
         public void ProtocolShape_ChangesOnlyWithAVersionBump()
@@ -85,6 +85,8 @@ namespace MiniChess.Core.Tests
                 lines.Add($"http {ProtocolInfo.RoomsPath} {Of(typeof(RoomListResponse))}");
                 lines.Add($"http POST {ProtocolInfo.GuestSignUpPath} {Of(typeof(GuestSignUpRequest))} -> {Of(typeof(GuestSignUpResponse))}");
                 lines.Add($"http POST {ProtocolInfo.GuestLoginPath} {Of(typeof(GuestLoginRequest))} -> {Of(typeof(LoginResponse))}");
+                lines.Add($"http POST {ProtocolInfo.PasswordSignUpPath} {Of(typeof(PasswordSignUpRequest))} -> {Of(typeof(LoginResponse))}");
+                lines.Add($"http POST {ProtocolInfo.PasswordLoginPath} {Of(typeof(PasswordLoginRequest))} -> {Of(typeof(LoginResponse))}");
                 lines.Add($"http GET {ProtocolInfo.ProfilePath} -> {Of(typeof(AccountProfile))}");
                 lines.Add($"http PUT {ProtocolInfo.NicknamePath} {Of(typeof(NicknameChangeRequest))} -> {Of(typeof(AccountProfile))}");
                 lines.Add($"http failure {Of(typeof(AccountFailure))}");
