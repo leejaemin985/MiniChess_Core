@@ -11,6 +11,12 @@ namespace MiniChess.Protocol
         public const int Version = 27;
 
         /// <summary>
+        /// 로비 연결의 경로(서버 주소의 경로, ws://host:5055/ws). 대기방 참가(JoinMatchMessage)를 보내는 곳이다.
+        /// 아래의 인게임, 방 목록, 계정 API 경로는 모두 이 로비 주소에 대한 상대 경로다.
+        /// </summary>
+        public const string LobbyPath = "ws";
+
+        /// <summary>
         /// 인게임 연결의 경로. 로비 연결 주소에 대한 상대 경로다(로비가 ws://host:5055/ws 면 ws://host:5055/game).
         /// 클라이언트는 GameAssignedMessage 를 받으면 이 주소로 새로 접속해 EnterGameMessage 를 보낸다.
         /// </summary>
