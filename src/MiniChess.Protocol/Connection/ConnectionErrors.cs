@@ -34,9 +34,16 @@ namespace MiniChess.Protocol.Connection
 
         /// <summary>
         /// 로그인이 필요하다: 참가 메시지의 접속 토큰(JoinMatchMessage.AccessToken)이 없거나 맞지 않거나 만료됐다.
-        /// 게스트 키로 다시 로그인해 새 토큰으로 다시 참가한다. 계정 HTTP API 도 같은 코드를 쓴다(Accounts.AccountErrors.LoginRequired).
+        /// 로그인한 수단으로 다시 로그인해 새 토큰으로 다시 참가한다. 계정 HTTP API 도 같은 코드를 쓴다(Accounts.AccountErrors.LoginRequired).
         /// </summary>
         public const string LoginRequired = "LoginRequired";
+
+        /// <summary>
+        /// 같은 계정이 다른 곳에서 로그인해 이 접속 토큰이 무효가 되었다(한 계정은 한 곳에서만 로그인한다. 나중 로그인이 이긴다).
+        /// 무효가 된 토큰으로 참가하면 거절하고, 대기방에 있는 동안 다른 곳에서 로그인하면 서버가 이 코드를 보내고 연결을 닫는다.
+        /// 클라이언트는 자동으로 다시 로그인하지 않는다(두 곳이 서로를 계속 밀어낸다). 계정 HTTP API 도 같은 코드를 쓴다(Accounts.AccountErrors.LoggedInElsewhere).
+        /// </summary>
+        public const string LoggedInElsewhere = "LoggedInElsewhere";
 
         // 짝짓기
 

@@ -36,7 +36,8 @@ namespace MiniChess.Protocol
 
         /// <summary>
         /// 로그인으로 받은 접속 토큰(Accounts.LoginResponse.AccessToken). 방 복귀를 포함해 모든 참가에 필요하다.
-        /// 없거나 맞지 않거나 만료됐으면 ConnectionErrors.LoginRequired 로 거절한다. 그러면 게스트 키로 다시 로그인해 새 토큰으로 다시 참가한다.
+        /// 없거나 맞지 않거나 만료됐으면 ConnectionErrors.LoginRequired 로 거절한다. 그러면 로그인한 수단으로 다시 로그인해 새 토큰으로 다시 참가한다.
+        /// 같은 계정이 다른 곳에서 로그인해 무효가 된 토큰이면 ConnectionErrors.LoggedInElsewhere 로 거절한다(자동으로 다시 로그인하지 않는다).
         /// 방 복귀는 그 자리에 들어갔던 계정이어야 한다. 남에게 보이지 않게 다룬다(로그에 남기지 않는다).
         /// </summary>
         public string AccessToken { get; set; }

@@ -404,19 +404,20 @@ namespace MiniChess.Core.Tests
             Assert.False(Passwords.IsValid(new string('a', Passwords.MaxLength + 1)));
         }
 
-        // 계정 실패는 코드와 HTTP 상태로 온다. LoginRequired 는 로비 연결 오류와 같은 코드다. 경로는 로비 주소에 대한 상대 경로다.
+        // 계정 실패는 코드와 HTTP 상태로 온다. LoginRequired 와 LoggedInElsewhere 는 로비 연결 오류와 같은 코드다. 경로는 로비 주소에 대한 상대 경로다.
         [Fact]
         public void AccountErrors_HaveStatuses_AndPathsAreRelativeToTheLobby()
         {
             Assert.Equal("{\"Code\":\"LoginRequired\"}", ProtocolJson.EncodeBody(new AccountFailure { Code = AccountErrors.LoginRequired }));
             Assert.Equal(ConnectionErrors.LoginRequired, AccountErrors.LoginRequired);
-            Assert.Equal(new[] { 400, 400, 401, 401, 400, 400, 409, 401, 429 },
+            Assert.Equal(ConnectionErrors.LoggedInElsewhere, AccountErrors.LoggedInElsewhere);
+            Assert.Equal(new[] { 400, 400, 401, 401, 401, 400, 400, 409, 401, 429 },
                 new[]
                 {
-                    AccountErrors.InvalidRequest, AccountErrors.InvalidNickname, AccountErrors.LoginRequired, AccountErrors.UnknownGuestKey,
+                    AccountErrors.InvalidRequest, AccountErrors.InvalidNickname, AccountErrors.LoginRequired, AccountErrors.LoggedInElsewhere, AccountErrors.UnknownGuestKey,
                     AccountErrors.InvalidLoginId, AccountErrors.InvalidPassword, AccountErrors.LoginIdTaken, AccountErrors.WrongCredentials, AccountErrors.TooManyRequests,
                 }.Select(AccountErrors.StatusOf));
-            Assert.Equal(9, AccountErrors.All.Count);
+            Assert.Equal(10, AccountErrors.All.Count);
 
             var lobby = new System.Uri("ws://192.168.0.2:5055/ws");
             Assert.Equal("ws://192.168.0.2:5055/auth/guest", new System.Uri(lobby, ProtocolInfo.GuestSignUpPath).ToString());

@@ -10,6 +10,8 @@ namespace MiniChess.Protocol.Accounts
     //     그 뒤(앱을 켤 때마다): GuestLoginRequest(게스트 키) → LoginResponse.
     //   - 접속 토큰은 로비 참가(JoinMatchMessage.AccessToken)와 내 계정 API(Authorization: Bearer <토큰>)에 쓴다.
     //     만료되면(LoginRequired) 로그인한 수단으로 다시 로그인한다.
+    //   - 한 계정은 한 곳에서만 로그인한다. 어느 수단으로든 로그인하면 그 계정의 앞 접속 토큰은 모두 무효가 되고,
+    //     그 토큰을 쓰던 곳은 LoggedInElsewhere 를 받는다(대기방에 있었으면 서버가 연결을 닫는다). 그쪽은 자동으로 다시 로그인하지 않는다.
     // 다른 로그인 수단(소셜)을 붙이면 수단마다 경로를 따로 두고 답은 같은 LoginResponse 를 쓴다.
 
     /// <summary>아이디/비밀번호 계정 만들기(HTTP POST ProtocolInfo.PasswordSignUpPath)의 요청. 둘 다 꼭 있어야 한다.</summary>

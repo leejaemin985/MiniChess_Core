@@ -110,6 +110,7 @@
   - 아이디/비밀번호: 아이디(`LoginIds` 규칙)와 비밀번호(`Passwords` 규칙)로 계정을 만들면(`ProtocolInfo.PasswordSignUpPath`) 바로 로그인되고, 그 뒤에는 같은 둘로 로그인한다(`PasswordLoginPath`). 첫 닉네임은 아이디다. 없는 아이디와 틀린 비밀번호는 같은 실패(`WrongCredentials`)다.
   - 게스트: 닉네임(`Nicknames` 규칙, 겹쳐도 됨)으로 계정을 만들면(`GuestSignUpPath`) 게스트 키와 접속 토큰이 오고, 그 뒤에는 게스트 키로 로그인한다(`GuestLoginPath`).
   - 로비 참가(`JoinMatchMessage.AccessToken`)와 내 계정 API(`ProfilePath`, `NicknamePath`. 헤더 `Authorization: Bearer`)는 접속 토큰을 쓴다. 토큰이 없거나 만료되면 `LoginRequired` 가 오고, 로그인한 수단으로 다시 로그인한다.
+  - 한 계정은 한 곳에서만 로그인한다. 로그인하면 그 계정의 앞 토큰은 모두 무효가 되고, 그 토큰을 쓰던 곳에는 `LoggedInElsewhere` 가 온다(대기방에 있었으면 서버가 이 코드를 보내고 연결을 닫는다). 이때는 자동으로 다시 로그인하지 않는다(두 곳이 서로를 밀어낸다).
   - 경로, 요청과 답의 흐름은 `AccountMessages.cs` 위 주석에 있다. 다른 로그인 수단(소셜)도 수단마다 경로를 따로 두고 같은 `LoginResponse` 로 답하게 붙인다.
 - **닉네임과 PlayerId**: 둘 다 계정에 있다. 공개 ID(`PlayerId`, `PlayerIds` 형식)는 서버가 계정을 만들 때 정하고 바뀌지 않는다. 방과 경기에서는 그 계정의 닉네임과 ID 를 쓰고, 두 팀의 것이 `MatchStartedMessage.Players` 로 온다. 비밀번호, 게스트 키, 접속 토큰, 좌석 토큰, 방 토큰은 남에게 보내지 않고, ID 와 방 Id 는 공개해도 된다.
 - **인게임 입장**(인게임 연결): 로비 주소에 대한 상대 경로 `ProtocolInfo.GamePath` 로 새로 접속해 `EnterGameMessage` 로 세션 Id 와 좌석 토큰을 보낸다. 두 사람이 다 들어오면 `MatchStartedMessage` 가 오고, 이후 명령과 상태는 이 연결로 주고받는다.
@@ -117,7 +118,7 @@
 - **실패와 오류**: 세 도메인으로 나눈다. 모두 코드만 보내고 화면 문구는 클라이언트가 코드로 정한다.
   - 요청 실패(`Requests/RequestFailures`): 명령 하나가 거절된 이유. 명령(요청 번호가 있는 메시지)에 대한 답은 언제나 `CommandResultMessage` 이고 `Reason` 이 이 코드다. 요청 검사(`InvalidRequest`, `StaleTurn`, `NotReady`, `GameOver`)와 규칙(규칙 엔진 실패 enum 의 멤버 이름)으로 나뉜다. 코드만으로 읽으므로 enum 이 달라도 이름이 같으면 뜻도 같아야 한다.
   - 연결 오류(`Connection/ConnectionErrors`): 요청과 상관없는 접속, 로그인, 짝짓기, 입장, 세션 수명의 알림. `ErrorMessage.Code` 로 보낸다. `InvalidMessage` 말고는 보낸 뒤 연결을 닫는다.
-  - 계정 실패(`Accounts/AccountErrors`): 계정 HTTP API 의 실패. HTTP 상태(`AccountErrors.StatusOf`)와 본문 `AccountFailure.Code` 로 보낸다. `LoginRequired` 는 연결 오류와 같은 코드다.
+  - 계정 실패(`Accounts/AccountErrors`): 계정 HTTP API 의 실패. HTTP 상태(`AccountErrors.StatusOf`)와 본문 `AccountFailure.Code` 로 보낸다. `LoginRequired` 와 `LoggedInElsewhere` 는 연결 오류와 같은 코드다.
   - 코드의 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 더는 보내지 않는 코드는 버전을 올리면서 지운다. 코드 목록은 프로토콜 모양에 들어가므로 코드를 더하거나 지우면 `ProtocolInfo.Version` 을 올린다.
 - **형식**: 메시지는 `{ "Type": ..., "Payload": ... }` 봉투이고 enum 은 이름 문자열이다. 이벤트 종류 이름은 클래스 이름이다(`EventTypes`). HTTP 본문(방 목록, 계정 API)은 봉투 없이 쓴다(`ProtocolJson.EncodeBody`, `DecodeBody`).
 

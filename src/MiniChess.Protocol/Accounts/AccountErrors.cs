@@ -7,7 +7,7 @@ namespace MiniChess.Protocol.Accounts
 {
     /// <summary>
     /// 계정 HTTP API 의 실패 코드. HTTP 상태(StatusOf)와 함께 본문 AccountFailure.Code 로 보낸다. 클라이언트는 상태가 아니라 코드로 판단한다.
-    /// 로비 연결의 알림은 여기가 아니라 연결 오류(Connection.ConnectionErrors)다. LoginRequired 는 두 곳에서 같은 뜻으로 쓴다.
+    /// 로비 연결의 알림은 여기가 아니라 연결 오류(Connection.ConnectionErrors)다. LoginRequired 와 LoggedInElsewhere 는 두 곳에서 같은 뜻으로 쓴다.
     /// 코드의 이름을 바꾸거나 다른 뜻으로 다시 쓰지 않는다. 화면 문구는 클라이언트가 코드로 정한다.
     /// </summary>
     public static class AccountErrors
@@ -20,6 +20,9 @@ namespace MiniChess.Protocol.Accounts
 
         /// <summary>접속 토큰(Authorization: Bearer)이 없거나 맞지 않거나 만료됐다. 로그인한 수단으로 다시 로그인한 뒤 다시 요청한다. HTTP 401.</summary>
         public const string LoginRequired = ConnectionErrors.LoginRequired;
+
+        /// <summary>같은 계정이 다른 곳에서 로그인해 이 접속 토큰이 무효가 되었다. 자동으로 다시 로그인하지 않는다(Connection.ConnectionErrors.LoggedInElsewhere). HTTP 401.</summary>
+        public const string LoggedInElsewhere = ConnectionErrors.LoggedInElsewhere;
 
         /// <summary>
         /// 게스트 키에 맞는 계정이 없다(서버에서 계정이 지워짐 등). 그 키로는 다시 들어갈 수 없으니 저장한 키를 버리고 새 게스트 계정을 만든다. HTTP 401.
@@ -56,6 +59,7 @@ namespace MiniChess.Protocol.Accounts
             switch (code)
             {
                 case LoginRequired:
+                case LoggedInElsewhere:
                 case UnknownGuestKey:
                 case WrongCredentials:
                     return 401;
