@@ -341,7 +341,20 @@ namespace MiniChess.Core.Tests
                 (decoded.PlayerId, decoded.Nickname, decoded.AccessToken, decoded.ExpiresInSeconds, decoded.GuestKey));
             LoginResponse login = ProtocolJson.DecodeBody<LoginResponse>(ProtocolJson.EncodeBody(new LoginResponse { PlayerId = "K7M2QXAB", Nickname = "홍길동", AccessToken = "access", ExpiresInSeconds = 60 }));
             Assert.Equal(("K7M2QXAB", "홍길동", "access", 60), (login.PlayerId, login.Nickname, login.AccessToken, login.ExpiresInSeconds));
+            Assert.Null(login.RejoinSecondsLeft);
             Assert.DoesNotContain("GuestKey", ProtocolJson.EncodeBody(login));
+        }
+
+        // 로그인할 때 그 계정의 경기가 진행 중이면 답에 다시 들어갈 수 있는 남은 시간이 실리고, 경기 다시 들어가기는 참가 방식 이름으로 간다.
+        [Fact]
+        public void LoginWithAMatchInProgress_CarriesTheTimeLeft_AndRejoinIsAJoinMode()
+        {
+            LoginResponse login = ProtocolJson.DecodeBody<LoginResponse>(ProtocolJson.EncodeBody(new LoginResponse { AccessToken = "access", RejoinSecondsLeft = 17 }));
+            string json = ProtocolJson.Encode(new JoinMatchMessage { Mode = MatchMode.Rejoin, AccessToken = "access" });
+
+            Assert.Equal(17, login.RejoinSecondsLeft);
+            Assert.Contains("\"Rejoin\"", json);
+            Assert.Equal(MatchMode.Rejoin, Assert.IsType<JoinMatchMessage>(ProtocolJson.DecodeClient(json)).Mode);
         }
 
         // 계정 API 의 요청 본문은 읽을 수 없으면 null 이고, 빠진 값은 null 로 온다(값 검사는 서버가 한다).

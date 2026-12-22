@@ -40,14 +40,18 @@ namespace MiniChess.Protocol.Connection
 
         /// <summary>
         /// 같은 계정이 다른 곳에서 로그인해 이 접속 토큰이 무효가 되었다(한 계정은 한 곳에서만 로그인한다. 나중 로그인이 이긴다).
-        /// 무효가 된 토큰으로 참가하면 거절하고, 대기방에 있는 동안 다른 곳에서 로그인하면 서버가 이 코드를 보내고 연결을 닫는다.
+        /// 무효가 된 토큰으로 참가하면 거절하고, 대기방이나 경기에 있는 동안 다른 곳에서 로그인하면 서버가 이 코드를 보내고 연결을 닫는다
+        /// (경기는 새 로그인이 이어받으므로 재접속하지도 방으로 돌아가지도 않는다).
         /// 클라이언트는 자동으로 다시 로그인하지 않는다(두 곳이 서로를 계속 밀어낸다). 계정 HTTP API 도 같은 코드를 쓴다(Accounts.AccountErrors.LoggedInElsewhere).
         /// </summary>
         public const string LoggedInElsewhere = "LoggedInElsewhere";
 
         // 짝짓기
 
-        /// <summary>그 Id 의 방이 없다(잘못된 Id, 모두 나가 사라진 방). 방 복귀면 돌아갈 자리가 없다(복귀 시간이 지남, 맞지 않는 토큰, 그 자리의 계정이 아님).</summary>
+        /// <summary>
+        /// 그 Id 의 방이 없다(잘못된 Id, 모두 나가 사라진 방). 방 복귀면 돌아갈 자리가 없다(복귀 시간이 지남, 맞지 않는 토큰, 그 자리의 계정이 아님).
+        /// 경기 다시 들어가기(MatchMode.Rejoin)면 그 계정의 진행 중인 경기가 없다(그사이 끝남).
+        /// </summary>
         public const string RoomNotFound = "RoomNotFound";
 
         /// <summary>그 Id 의 방에 들어갈 수 없다(자리가 다 참, 경기 중).</summary>

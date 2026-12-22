@@ -15,7 +15,8 @@ namespace MiniChess.Protocol
     /// <summary>
     /// 대기방 참가 요청. 로비 연결의 첫 메시지다. 서버는 접속 토큰의 계정(닉네임, PlayerId)으로 Mode 대로 방에 넣고 RoomStateMessage 를 보낸다.
     /// 방의 두 사람이 모두 준비(ReadyMessage)하면 GameAssignedMessage 가 온다. 경기가 끝나면 받은 방 토큰으로 그 방에 돌아온다(ReturnToRoom).
-    /// 참가할 수 없으면(버전/설정 불일치, 로그인 필요, 없는 방, 들어갈 수 없는 방, 돌아갈 자리 없음) ErrorMessage 로 이유를 보내고 연결을 닫는다.
+    /// 진행 중인 경기에 다시 들어가면(Rejoin) 그 경기의 방 상태와 경기 배정이 바로 이어서 온다.
+    /// 참가할 수 없으면(버전/설정 불일치, 로그인 필요, 없는 방, 들어갈 수 없는 방, 돌아갈 자리 없음, 진행 중인 경기 없음) ErrorMessage 로 이유를 보내고 연결을 닫는다.
     /// </summary>
     public class JoinMatchMessage : ClientMessage
     {
@@ -57,6 +58,13 @@ namespace MiniChess.Protocol
 
         /// <summary>방 복귀: 경기가 끝난 뒤 JoinMatchMessage.RoomId 의 방, RoomToken 의 자리로 돌아간다. 서버가 정한 시간 안에, 그 자리의 계정으로 돌아와야 한다.</summary>
         ReturnToRoom,
+
+        /// <summary>
+        /// 경기 다시 들어가기: 접속 토큰의 계정이 앉은 진행 중인 경기로 돌아간다(로그인의 답 Accounts.LoginResponse.RejoinSecondsLeft 가 그 경기가 있다고 알린다).
+        /// 서버는 그 경기의 방 상태(방 토큰)와 경기 배정(지금 좌석 토큰)을 이어서 보내고 로비 연결을 닫는다. 그 뒤는 보통 경기와 같다(재접속, 끝나면 방 복귀).
+        /// RoomId 와 RoomToken 은 쓰지 않는다. 진행 중인 경기가 없으면(그사이 끝났거나 처음부터 없음) ConnectionErrors.RoomNotFound 로 거절한다.
+        /// </summary>
+        Rejoin,
     }
 
     /// <summary>방 Id 의 형식. 서버가 만들고, 클라이언트는 입력을 Normalize 해서 보낸다.</summary>

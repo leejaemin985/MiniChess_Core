@@ -11,7 +11,7 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 대기방 상태. 방에 들어갔을 때(만들기, 입장, 복귀)와 방이 바뀔 때마다(사람이 들어오고 나감, 준비, 경기가 끝남) 방에 있는 사람 모두에게 온다.
+    /// 대기방 상태. 방에 들어갔을 때(만들기, 입장, 복귀, 경기 다시 들어가기)와 방이 바뀔 때마다(사람이 들어오고 나감, 준비, 경기가 끝남) 방에 있는 사람 모두에게 온다.
     /// 경기가 배정되면 로비 연결이 닫히고, 경기가 끝나면 RoomToken 으로 이 방에 돌아온다(JoinMatchMessage.Mode 가 ReturnToRoom).
     /// 방은 사람이 모두 나가면 사라진다.
     /// </summary>
@@ -83,6 +83,7 @@ namespace MiniChess.Protocol
     /// 클라이언트는 인게임 연결(ProtocolInfo.GamePath)을 새로 열어 이 세션 Id 와 토큰으로 EnterGameMessage 를 보낸다.
     /// 두 사람이 모두 들어오면 MatchStartedMessage 가 온다. 서버가 정한 시간 안에 둘 다 들어오지 않으면 경기가 취소된다.
     /// 경기가 끝나거나 취소되면 방 토큰으로 방에 돌아온다.
+    /// 경기 다시 들어가기(MatchMode.Rejoin)의 답이면 진행 중인 경기의 지금 좌석 토큰이다. 들어가면 그때의 상태로 MatchStartedMessage 가 온다.
     /// </summary>
     public class GameAssignedMessage : ServerMessage
     {
