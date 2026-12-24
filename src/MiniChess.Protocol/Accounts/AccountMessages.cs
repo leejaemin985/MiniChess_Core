@@ -73,7 +73,10 @@ namespace MiniChess.Protocol.Accounts
         /// <summary>접속 토큰. 남에게 보이지 않게 다룬다(로그에 남기지 않는다).</summary>
         public string AccessToken { get; set; }
 
-        /// <summary>접속 토큰을 쓸 수 있는 남은 시간(초). 기기 시계와 상관없이 받은 때부터 잰다.</summary>
+        /// <summary>
+        /// 접속 토큰을 가장 길게 쓸 수 있는 남은 시간(초). 기기 시계와 상관없이 받은 때부터 잰다.
+        /// 토큰을 쓰는 동안은 서버가 만료를 미루지만 이 시간을 넘기지는 않는다. 한동안 쓰지 않으면 그 전에도 만료된다(그때는 LoginRequired).
+        /// </summary>
         public int ExpiresInSeconds { get; set; }
 
         /// <summary>

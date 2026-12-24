@@ -109,7 +109,7 @@
 - **계정과 로그인**(HTTP, `Accounts/`): 로그인 수단은 아이디/비밀번호와 게스트 둘이고, 수단마다 경로가 따로 있으며 로그인의 답은 모두 `LoginResponse`(계정 정보와 접속 토큰)다.
   - 아이디/비밀번호: 아이디(`LoginIds` 규칙)와 비밀번호(`Passwords` 규칙)로 계정을 만들면(`ProtocolInfo.PasswordSignUpPath`) 바로 로그인되고, 그 뒤에는 같은 둘로 로그인한다(`PasswordLoginPath`). 첫 닉네임은 아이디다. 없는 아이디와 틀린 비밀번호는 같은 실패(`WrongCredentials`)다.
   - 게스트: 닉네임(`Nicknames` 규칙, 겹쳐도 됨)으로 계정을 만들면(`GuestSignUpPath`) 게스트 키와 접속 토큰이 오고, 그 뒤에는 게스트 키로 로그인한다(`GuestLoginPath`).
-  - 로비 참가(`JoinMatchMessage.AccessToken`)와 내 계정 API(`ProfilePath`, `NicknamePath`. 헤더 `Authorization: Bearer`)는 접속 토큰을 쓴다. 토큰이 없거나 만료되면 `LoginRequired` 가 오고, 로그인한 수단으로 다시 로그인한다.
+  - 로비 참가(`JoinMatchMessage.AccessToken`)와 내 계정 API(`ProfilePath`, `NicknamePath`. 헤더 `Authorization: Bearer`)는 접속 토큰을 쓴다. 토큰을 쓰는 동안은 서버가 만료를 미루고(가장 길게 쓸 수 있는 시간이 `LoginResponse.ExpiresInSeconds`), 한동안 쓰지 않으면 그 전에도 만료된다. 토큰이 없거나 만료되면 `LoginRequired` 가 오고, 로그인한 수단으로 다시 로그인한다.
   - 한 계정은 한 곳에서만 로그인한다. 로그인하면 그 계정의 앞 토큰은 모두 무효가 되고, 그 토큰을 쓰던 곳에는 `LoggedInElsewhere` 가 온다(대기방이나 경기에 있었으면 서버가 이 코드를 보내고 연결을 닫는다). 이때는 자동으로 다시 로그인하지 않고, 경기 중이었어도 재접속하거나 방으로 돌아가지 않는다(두 곳이 서로를 밀어낸다).
   - 로그인할 때 그 계정의 경기가 진행 중이면(앞 로그인이 하던 경기, 앱을 껐다 켬) 서버가 그 좌석을 비워 두고 남은 시간을 `LoginResponse.RejoinSecondsLeft` 로 알린다. 그 안에 로비 연결로 `Rejoin` 을 보내면 그 경기를 이어서 하고, 들어가지 않으면 그 좌석은 재접속 유예가 지나 끊김으로 진다.
   - 경로, 요청과 답의 흐름은 `AccountMessages.cs` 위 주석에 있다. 다른 로그인 수단(소셜)도 수단마다 경로를 따로 두고 같은 `LoginResponse` 로 답하게 붙인다.
