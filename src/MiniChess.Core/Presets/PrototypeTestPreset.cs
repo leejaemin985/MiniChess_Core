@@ -69,8 +69,8 @@ namespace MiniChess.Core.Presets
         }
 
         /// <summary>
-        /// 기획서(MiniChessSpec_v0.7_KO.pdf)의 테스트 맵. 벽 배치는 기획서 그대로이며,
-        /// 시작 위치는 기획서에 없어 임의로 정했다.
+        /// 테스트 맵. 벽은 점령 칸의 대각선 네 칸과 오른쪽 가장자리 가운데 한 칸이다.
+        /// 클라이언트 맵 씬의 벽 칸 등록(MapSceneSettings)과 같아야 경기를 시작할 수 있다.
         /// </summary>
         public static MapData CreateTestMap()
         {
@@ -81,9 +81,9 @@ namespace MiniChess.Core.Presets
                 {
                     "2222222",
                     "2222222",
-                    "...#...",
-                    "#..C..#",
-                    "...#...",
+                    "..#.#..",
+                    "...C..#",
+                    "..#.#..",
                     "1111111",
                     "1111111",
                 },

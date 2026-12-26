@@ -136,8 +136,11 @@ namespace MiniChess.Core.Tests
         {
             var (game, p1, p2) = StartedGame();
 
-            // 전사 (0,1): 위 (0,2) 까지(벽 (0,3)), 아래 (0,0), 오른쪽은 아군
-            Assert.Equal(new[] { new Position(0, 0), new Position(0, 2) }.ToHashSet(), game.GetMoveDestinations(p1[0]).ToHashSet());
+            // 전사 (0,1): 위 (0,4) 까지((0,5) 는 적), 아래 (0,0), 오른쪽은 아군
+            Assert.Equal(new[] { new Position(0, 0), new Position(0, 2), new Position(0, 3), new Position(0, 4) }.ToHashSet(),
+                game.GetMoveDestinations(p1[0]).ToHashSet());
+            // (2,1): 바로 위가 벽 (2,2), 양옆은 아군이라 아래로만
+            Assert.Equal(new[] { new Position(2, 0) }, game.GetMoveDestinations(p1[2]));
             Assert.Empty(game.GetMoveDestinations(p2[0])); // 상대 턴의 유닛
             Assert.Empty(game.GetAttackTargets(p1[0]));    // 사거리 안에 적 없음
 
@@ -242,10 +245,10 @@ namespace MiniChess.Core.Tests
             Assert.Equal(MoveFailReason.None, preview.FailReason);
             Assert.Equal(new[] { new Position(0, 2) }, preview.Path);
 
-            // 벽 (0,3) 너머: 경로는 보여주되 막혔다고 알린다
-            MovePreview blocked = game.GetMovePreview(p1[0], new Position(0, 4));
+            // (2,1) 에서 벽 (2,2) 너머: 경로는 보여주되 막혔다고 알린다
+            MovePreview blocked = game.GetMovePreview(p1[2], new Position(2, 3));
             Assert.Equal(MoveFailReason.PathBlocked, blocked.FailReason);
-            Assert.Equal(3, blocked.Path.Count);
+            Assert.Equal(2, blocked.Path.Count);
 
             Assert.Equal(MoveFailReason.NotStraightLine, game.GetMovePreview(p1[0], new Position(1, 2)).FailReason);
             Assert.Equal(MoveFailReason.NotYourTurn, game.GetMovePreview(p2[0], new Position(0, 4)).FailReason);

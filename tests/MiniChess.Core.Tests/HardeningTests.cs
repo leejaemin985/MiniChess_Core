@@ -175,7 +175,7 @@ namespace MiniChess.Core.Tests
         [Fact]
         public void OpponentUpdate_IsTheSame_WhetherATrapIsNewOrReplacesOne()
         {
-            (string fresh, int freshHidden) = SecondTrapAsSeenByPlayer2(new Position(2, 2));
+            (string fresh, int freshHidden) = SecondTrapAsSeenByPlayer2(new Position(1, 3));
             (string replaced, int replacedHidden) = SecondTrapAsSeenByPlayer2(new Position(1, 2));
 
             Assert.Equal((1, 2), (freshHidden, replacedHidden));
