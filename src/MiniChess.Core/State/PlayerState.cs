@@ -23,6 +23,12 @@ namespace MiniChess.Core.State
         /// <summary>Setup 단계에서 배치를 마쳤는지. 배치는 한 번만 할 수 있다.</summary>
         public bool HasPlaced { get; internal set; }
 
+        /// <summary>배치 때 고른 스펠(SpellIds). 고르지 않았으면 null.</summary>
+        public string SpellId { get; internal set; }
+
+        /// <summary>스펠을 마지막으로 쓴 전체 턴 번호. 쓴 적이 없으면 null. 남은 쿨타임은 이 값으로 계산한다.</summary>
+        public int? SpellCastTurn { get; internal set; }
+
         public IReadOnlyList<Unit> Units => _units;
         public IEnumerable<Unit> AliveUnits => _units.Where(unit => unit.IsAlive);
 
@@ -38,13 +44,15 @@ namespace MiniChess.Core.State
             Ap = ap ?? throw new ArgumentNullException(nameof(ap));
         }
 
-        /// <summary>경기 복사(GameState.Fork)용: 유닛 목록을 비운 채 나머지 값(AP, 턴 수, 팀 버프)을 복사한 플레이어.</summary>
+        /// <summary>경기 복사(GameState.Fork)용: 유닛 목록을 비운 채 나머지 값(AP, 턴 수, 스펠, 팀 버프)을 복사한 플레이어.</summary>
         internal PlayerState ForkWithoutUnits()
         {
             var copy = new PlayerState(Team, new ApPool(Ap.Max, Ap.Current))
             {
                 TurnsStarted = TurnsStarted,
                 HasPlaced = HasPlaced,
+                SpellId = SpellId,
+                SpellCastTurn = SpellCastTurn,
             };
             copy._basicAttackStatuses.AddRange(_basicAttackStatuses);
             return copy;

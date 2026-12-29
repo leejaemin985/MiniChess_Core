@@ -43,6 +43,8 @@ namespace MiniChess.Core.Snapshots
             {
                 state.GetPlayer(player.Team).Ap.Restore(player.Ap);
                 state.GetPlayer(player.Team).HasPlaced = player.HasPlaced;
+                state.GetPlayer(player.Team).SpellId = player.SpellId;
+                state.GetPlayer(player.Team).SpellCastTurn = player.SpellCastTurn;
             }
 
             foreach (CellSnapshot cell in snapshot.Cells)

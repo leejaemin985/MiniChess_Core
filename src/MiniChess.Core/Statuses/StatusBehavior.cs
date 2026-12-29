@@ -63,6 +63,18 @@ namespace MiniChess.Core.Statuses
             return false;
         }
 
+        /// <summary>피해를 받아도 대상의 체력이 내려가지 않는 하한. 하한이 없으면 0.</summary>
+        public virtual int GetMinHp(StatusContext context)
+        {
+            return 0;
+        }
+
+        /// <summary>대상이 받을 피해 한 건에 더하는 양. 가로채기(호위 등)보다 먼저 더하므로 대신 받는 유닛에게도 넘어간다.</summary>
+        public virtual int GetBonusDamage(StatusContext context, DamageRequest request)
+        {
+            return 0;
+        }
+
         /// <summary>
         /// 이 상태의 대상을 공격·스킬·범위 효과의 대상으로 고를 수 없는지.
         /// 대상 판정(TargetFilter)은 경기 상태 없이 이뤄지므로 상태 정보 없이 정한다.

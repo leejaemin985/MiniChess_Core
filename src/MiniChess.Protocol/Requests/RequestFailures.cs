@@ -35,6 +35,7 @@ namespace MiniChess.Protocol.Requests
             typeof(MoveFailReason),
             typeof(AttackFailReason),
             typeof(SkillFailReason),
+            typeof(SpellFailReason),
             typeof(EndTurnFailReason),
         };
 

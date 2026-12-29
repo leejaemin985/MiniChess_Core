@@ -112,13 +112,14 @@ namespace MiniChess.Core.Tests
 
             public (Team, CommandMessage) Arbitrary()
             {
-                CommandMessage command = _random.Next(6) switch
+                CommandMessage command = _random.Next(7) switch
                 {
                     0 => new MoveMessage { UnitId = MaybeUnitId(), Destination = MaybeCell() },
                     1 => new AttackMessage { UnitId = MaybeUnitId(), TargetUnitId = MaybeUnitId() },
                     2 => new AttackObstacleMessage { UnitId = MaybeUnitId(), Target = MaybeCell() },
-                    3 => new PlaceUnitsMessage { Placements = Placements() },
+                    3 => new PlaceUnitsMessage { Placements = Placements(), SpellId = Chance(50) ? "no_such_spell" : null },
                     4 => new EndTurnMessage(),
+                    5 => new CastSpellMessage { Targets = Chance(10) ? null : Cells(_random.Next(0, 4)) },
                     _ => new UseSkillMessage
                     {
                         UnitId = MaybeUnitId(),
@@ -141,6 +142,7 @@ namespace MiniChess.Core.Tests
                     "Attack" => new AttackMessage { UnitId = step.UnitId, TargetUnitId = UnitId() },
                     "Obstacle" => new AttackObstacleMessage { UnitId = step.UnitId, Target = Cell() },
                     "Skill" => CorruptSkill(step),
+                    "Spell" => new CastSpellMessage { Targets = step.Targets.Append(Cell()).ToList() },
                     _ => new EndTurnMessage(),
                 };
                 if (command is EndTurnMessage)

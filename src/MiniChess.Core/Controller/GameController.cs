@@ -10,6 +10,7 @@ using MiniChess.Core.Movement;
 using MiniChess.Core.Skills;
 using MiniChess.Core.Skills.Areas;
 using MiniChess.Core.Snapshots;
+using MiniChess.Core.Spells;
 using MiniChess.Core.State;
 using MiniChess.Core.Turns;
 
@@ -91,7 +92,7 @@ namespace MiniChess.Core.Controller
             EnsureWritable();
             if (!IsWellFormed(request)) return GameResponse<PlaceFailReason, PlaceUnitsResult>.Fail(PlaceFailReason.InvalidRequest);
 
-            var action = new PlaceUnitsAction(request.Team, request.Placements);
+            var action = new PlaceUnitsAction(request.Team, request.Placements, request.SpellId);
 
             PlaceFailReason reason = action.Validate(State);
             if (reason != PlaceFailReason.None)
@@ -178,6 +179,21 @@ namespace MiniChess.Core.Controller
 
             SkillResult result = action.Execute(State);
             return GameResponse<SkillFailReason, SkillResult>.Ok(result, result.Events);
+        }
+
+        public GameResponse<SpellFailReason, SpellResult> CastSpell(CastSpellRequest request)
+        {
+            EnsureWritable();
+            if (!IsWellFormed(request)) return GameResponse<SpellFailReason, SpellResult>.Fail(SpellFailReason.InvalidRequest);
+
+            var action = new CastSpellAction(request.Team, request.Targets);
+
+            SpellFailReason reason = action.Validate(State);
+            if (reason != SpellFailReason.None)
+                return GameResponse<SpellFailReason, SpellResult>.Fail(reason);
+
+            SpellResult result = action.Execute(State);
+            return GameResponse<SpellFailReason, SpellResult>.Ok(result, result.Events);
         }
 
         public GameResponse<EndTurnFailReason, EndTurnResult> EndTurn(EndTurnRequest request)
@@ -475,6 +491,41 @@ namespace MiniChess.Core.Controller
                 return null;
 
             return SkillQueries.PredictPush(State, caster, skillId, targets);
+        }
+
+        /// <summary>배치할 때 고를 수 있는 스펠 전부. 스펠 규칙이 없는 경기면 빈 목록.</summary>
+        public IReadOnlyList<SpellDefinition> GetSpells()
+        {
+            return State.Spells.All;
+        }
+
+        /// <summary>팀이 고른 스펠과 지금 사용 가능 여부, 남은 쿨타임. 고르지 않았거나 아직 공개되지 않은 상대 스펠(복원한 경기)이면 null.</summary>
+        public SpellInfo GetSpell(Team team)
+        {
+            SpellDefinition spell = CastSpellAction.FindSpell(State, team);
+            if (spell == null)
+                return null;
+
+            return new SpellInfo(
+                spell, CastSpellAction.ValidateUsable(State, team), CastSpellAction.GetCooldownLeft(State, team), State.Rules.GetSpellCost(team, spell));
+        }
+
+        /// <summary>팀 스펠의 다음 지정 가능 칸. chosen 은 이미 지정한 칸(없으면 null). 지금 쓸 수 없거나 더 지정할 것이 없으면 빈 목록.</summary>
+        public IReadOnlyList<Position> GetSpellTargets(Team team, IReadOnlyList<Position> chosen = null)
+        {
+            if (CastSpellAction.ValidateUsable(State, team) != SpellFailReason.None)
+                return Array.Empty<Position>();
+
+            return CastSpellAction.FindSpell(State, team).GetCandidates(State, team, chosen ?? Array.Empty<Position>());
+        }
+
+        /// <summary>지정한 칸들로 지금 스펠을 쓸 수 있는지(스펠 사용 명령과 같은 검사). None 이면 사용 가능.</summary>
+        public SpellFailReason GetSpellFailReason(Team team, IReadOnlyList<Position> targets)
+        {
+            if (targets == null || !IsDefined(team))
+                return SpellFailReason.InvalidRequest;
+
+            return new CastSpellAction(team, targets).Validate(State);
         }
 
         #endregion

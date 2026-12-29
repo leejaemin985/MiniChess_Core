@@ -51,7 +51,7 @@ namespace MiniChess.Core.Events
         public int TargetId { get; }
         public DamageType Type { get; }
 
-        /// <summary>요청된 피해량(가로채기 전).</summary>
+        /// <summary>요청된 피해량(상태의 추가 피해를 더한 값, 가로채기 전).</summary>
         public int RequestedAmount { get; }
 
         /// <summary>실제로 HP 에서 깎인 양.</summary>

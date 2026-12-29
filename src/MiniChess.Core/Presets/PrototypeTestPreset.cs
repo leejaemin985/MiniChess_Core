@@ -65,6 +65,26 @@ namespace MiniChess.Core.Presets
                     ApAmount = 4,
                     HealAmount = 6,
                 },
+                Spell = CreateSpellRules(),
+            };
+        }
+
+        /// <summary>스펠 규칙과 수치. 근거는 GAME_DESIGN.md 11장.</summary>
+        public static SpellRuleData CreateSpellRules()
+        {
+            // 모든 스펠이 같은 AP 를 쓴다.
+            const int apCost = 5;
+
+            return new SpellRuleData
+            {
+                UnlockRound = 3,
+                CooldownTurns = 5,
+                Stun = new StunSpellData { ApCost = apCost, TargetTurns = 1 },
+                Endure = new EndureSpellData { ApCost = apCost, MinHp = 1 },
+                Recover = new RecoverSpellData { ApCost = apCost, Heal = 12 },
+                Teleport = new TeleportSpellData { ApCost = apCost },
+                FocusMark = new FocusMarkSpellData { ApCost = apCost, BonusDamage = 3 },
+                Phalanx = new PhalanxSpellData { ApCost = apCost, Shield = 4 },
             };
         }
 

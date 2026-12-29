@@ -65,6 +65,8 @@ namespace MiniChess.Protocol
                     return From(game.AttackObstacle(attackObstacle));
                 case UseSkillRequest useSkill:
                     return From(game.UseSkill(useSkill));
+                case CastSpellRequest castSpell:
+                    return From(game.CastSpell(castSpell));
                 case EndTurnRequest endTurn:
                     return From(game.EndTurn(endTurn));
                 default:

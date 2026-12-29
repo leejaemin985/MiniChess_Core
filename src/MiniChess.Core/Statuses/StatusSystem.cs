@@ -178,6 +178,22 @@ namespace MiniChess.Core.Statuses
                 status.Definition.Behavior != null && status.Definition.Behavior.BlocksHpChange(new StatusContext(state, status)));
         }
 
+        /// <summary>걸린 상태가 정한 체력 하한 중 가장 높은 값. 없으면 0.</summary>
+        internal static int GetMinHp(GameState state, Unit unit)
+        {
+            return unit.Statuses
+                .Select(status => status.Definition.Behavior?.GetMinHp(new StatusContext(state, status)) ?? 0)
+                .DefaultIfEmpty(0)
+                .Max();
+        }
+
+        /// <summary>걸린 상태들이 이 피해에 더하는 양의 합.</summary>
+        internal static int GetBonusDamage(GameState state, DamageRequest request)
+        {
+            return request.Target.Statuses
+                .Sum(status => status.Definition.Behavior?.GetBonusDamage(new StatusContext(state, status), request) ?? 0);
+        }
+
         private static void Decrement(GameState state, StatusEffect status)
         {
             status.Remaining--;

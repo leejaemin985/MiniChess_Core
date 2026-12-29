@@ -252,6 +252,8 @@ namespace MiniChess.Core.Tests
             [nameof(StatusLibrary.CurseMark)] = StatusLibrary.CurseMark(4),
             [nameof(StatusLibrary.Sealed)] = StatusLibrary.Sealed(),
             [nameof(StatusLibrary.Stunned)] = StatusLibrary.Stunned(2),
+            [nameof(StatusLibrary.Endure)] = StatusLibrary.Endure(3),
+            [nameof(StatusLibrary.FocusMark)] = StatusLibrary.FocusMark(4),
         };
 
         [Fact]

@@ -75,8 +75,16 @@ namespace MiniChess.Core.Snapshots
         /// <summary>이 팀이 배치할 수 있는 칸(시작 위치).</summary>
         public IReadOnlyList<Position> SpawnCells { get; }
 
-        public PlayerSnapshot(Team team, int ap, int maxAp, bool hasPlaced, IReadOnlyList<Position> spawnCells)
+        /// <summary>고른 스펠. 고르지 않았거나, 전투가 시작되기 전의 상대 팀이면 null.</summary>
+        public string SpellId { get; }
+
+        /// <summary>스펠을 마지막으로 쓴 전체 턴 번호. 쓴 적이 없으면 null.</summary>
+        public int? SpellCastTurn { get; }
+
+        public PlayerSnapshot(Team team, int ap, int maxAp, bool hasPlaced, IReadOnlyList<Position> spawnCells, string spellId, int? spellCastTurn)
         {
+            SpellId = spellId;
+            SpellCastTurn = spellCastTurn;
             SpawnCells = spawnCells;
             Team = team;
             Ap = ap;

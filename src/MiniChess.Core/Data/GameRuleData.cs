@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using MiniChess.Core.Common;
 using MiniChess.Core.Skills;
+using MiniChess.Core.Spells;
 using MiniChess.Core.State;
 
 namespace MiniChess.Core.Data
@@ -18,6 +19,9 @@ namespace MiniChess.Core.Data
 
         /// <summary>피로도 규칙. null 이면 피로도 피해가 없다.</summary>
         public FatigueRuleData Fatigue { get; set; }
+
+        /// <summary>스펠 규칙과 수치. null 이면 스펠이 없다.</summary>
+        public SpellRuleData Spell { get; set; }
 
         /// <summary>개발용 테스트 규칙. null 이면 꺼짐(일반 규칙).</summary>
         public TestRuleData Test { get; set; }
@@ -38,7 +42,7 @@ namespace MiniChess.Core.Data
             return Test != null && Test.FreeAp && Test.AppliesTo(team);
         }
 
-        /// <summary>team 이 턴당 횟수 제한과 행동 종료 없이 행동하는지(테스트 규칙).</summary>
+        /// <summary>team 이 턴당 횟수 제한, 행동 종료, 스펠의 해금 라운드와 쿨타임 없이 행동하는지(테스트 규칙).</summary>
         public bool HasUnlimitedActions(Team team)
         {
             return Test != null && Test.UnlimitedActions && Test.AppliesTo(team);
@@ -54,6 +58,12 @@ namespace MiniChess.Core.Data
         public int GetBasicAttackCost(Team team)
         {
             return IsApFree(team) ? 0 : ActionCost.BasicAttackCost;
+        }
+
+        /// <summary>team 이 실제로 내는 스펠 AP.</summary>
+        public int GetSpellCost(Team team, SpellDefinition spell)
+        {
+            return IsApFree(team) ? 0 : spell.ApCost;
         }
 
         /// <summary>team 이 실제로 내는 스킬의 기본 AP(시전자를 모를 때. 조건부 비용은 빼고, 비용 미설정이면 0). 시전자가 있으면 시전자를 받는 쪽을 쓴다.</summary>

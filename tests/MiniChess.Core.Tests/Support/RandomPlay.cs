@@ -5,6 +5,7 @@ using MiniChess.Core.Data;
 using MiniChess.Core.Presets;
 using MiniChess.Core.Setup;
 using MiniChess.Core.Skills.Areas;
+using MiniChess.Core.Spells;
 using MiniChess.Core.State;
 
 namespace MiniChess.Core.Tests.Support
@@ -29,7 +30,7 @@ namespace MiniChess.Core.Tests.Support
             };
         }
 
-        /// <summary>시드마다 다른 캐릭터 조합(모든 캐릭터가 돌아가며 나온다)의 프리셋 경기. 무작위 값은 고정한다.</summary>
+        /// <summary>시드마다 다른 캐릭터 조합과 스펠(모두 돌아가며 나온다)의 프리셋 경기. 무작위 값은 고정한다.</summary>
         public static GameController CreateGame(int seed)
         {
             GameRuleData rules = PrototypeTestPreset.CreateRules();
@@ -37,8 +38,12 @@ namespace MiniChess.Core.Tests.Support
             int count = rules.Match.UnitsPerTeam;
             List<string> Lineup(int offset) => Enumerable.Range(0, count).Select(i => characters[(offset + i) % characters.Count].Id).ToList();
 
+            IReadOnlyList<SpellDefinition> spells = SpellCatalog.Create(rules.Spell).All;
+            string Spell(int offset) => spells[(seed + offset) % spells.Count].Id;
+
             GameController game = QuickBattleFactory.Create(
-                rules, PrototypeTestPreset.CreateTestMap(), characters, Lineup(seed * count), Lineup(seed * count + count), PrototypeTestPreset.CreateSkills());
+                rules, PrototypeTestPreset.CreateTestMap(), characters, Lineup(seed * count), Lineup(seed * count + count), PrototypeTestPreset.CreateSkills(),
+                Spell(0), Spell(1));
             game.State.Random = new FixedRandom();
             return game;
         }
@@ -55,6 +60,7 @@ namespace MiniChess.Core.Tests.Support
                     case "Attack": return game.Attack(new AttackRequest(Team, UnitId, TargetId)).Success;
                     case "Obstacle": return game.AttackObstacle(new AttackObstacleRequest(Team, UnitId, Cell)).Success;
                     case "Skill": return game.UseSkill(new UseSkillRequest(Team, UnitId, SkillId, Targets, Rotation)).Success;
+                    case "Spell": return game.CastSpell(new CastSpellRequest(Team, Targets)).Success;
                     default: return game.EndTurn(new EndTurnRequest(Team)).Success;
                 }
             }
@@ -89,6 +95,22 @@ namespace MiniChess.Core.Tests.Support
                         steps.Add(new Step("Skill", team, unit.Id, SkillId: skill.Id, Targets: targets, Rotation: rotation));
                     }
                 }
+            }
+
+            if (game.GetSpell(team)?.Usable == SpellFailReason.None)
+            {
+                var targets = new List<Position>();
+                int targetCount = game.GetSpell(team).Definition.TargetCount;
+                while (targets.Count < targetCount)
+                {
+                    IReadOnlyList<Position> next = game.GetSpellTargets(team, targets);
+                    if (next.Count == 0)
+                        break;
+                    targets.Add(next[random.Next(next.Count)]);
+                }
+
+                if (game.GetSpellFailReason(team, targets) == SpellFailReason.None)
+                    steps.Add(new Step("Spell", team, Targets: targets));
             }
 
             // 공격/스킬을 더 자주 골라 상태이상, 장판, 호위, 포격이 쌓이게 한다.

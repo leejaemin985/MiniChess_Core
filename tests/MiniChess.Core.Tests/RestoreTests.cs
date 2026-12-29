@@ -61,6 +61,12 @@ namespace MiniChess.Core.Tests
 
             Same(context, "스냅샷", Comparable(sent), Comparable(client.GetSnapshot(viewer)));
 
+            foreach (Team team in Teams)
+            {
+                Same(context, $"{team} 스펠", Summary(server.GetSpell(team)), Summary(client.GetSpell(team)));
+                Same(context, $"{team} 스펠 지정 칸", server.GetSpellTargets(team), client.GetSpellTargets(team));
+            }
+
             foreach (Unit unit in server.State.AllUnits().Where(unit => unit.Team == viewer && unit.IsOnBoard))
             {
                 int id = unit.Id;
@@ -128,6 +134,8 @@ namespace MiniChess.Core.Tests
 
             return json;
         }
+
+        private static object Summary(SpellInfo spell) => new { spell.Definition.Id, spell.Usable, spell.CooldownLeft, spell.ApCost };
 
         private static object Summary(SkillInfo skill) => new { skill.Id, skill.IsExtra, skill.Usable, skill.CanRotate };
 

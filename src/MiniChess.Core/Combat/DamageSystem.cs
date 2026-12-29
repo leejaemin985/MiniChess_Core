@@ -9,7 +9,7 @@ namespace MiniChess.Core.Combat
 {
     /// <summary>
     /// 모든 피해/회복의 단일 처리 경로.
-    /// 처리 순서: 가로채기(Order 순) → 보호막 흡수 → HP 적용 → 이벤트 기록 → 사망·승패 판정 → (생존 시) 상태효과 OnDamaged.
+    /// 처리 순서: 상태의 추가 피해(집중 표식) → 가로채기(Order 순) → 보호막 흡수 → HP 적용(상태의 체력 하한까지) → 이벤트 기록 → 사망·승패 판정 → (생존 시) 상태효과 OnDamaged.
     /// </summary>
     public static class DamageSystem
     {
@@ -48,6 +48,10 @@ namespace MiniChess.Core.Combat
             if (state.IsGameOver || !target.IsOnBoard || StatusSystem.BlocksHpChange(state, target))
                 return DamageOutcome.None;
 
+            int bonus = StatusSystem.GetBonusDamage(state, request);
+            if (bonus > 0)
+                request = new DamageRequest(request.Source, target, request.Amount + bonus, request.Type);
+
             int amount = request.Amount;
             foreach (IDamageInterceptor interceptor in state.DamageInterceptors.OrderBy(i => i.Order))
                 amount = Math.Max(0, interceptor.Intercept(state, request, amount));
@@ -63,7 +67,7 @@ namespace MiniChess.Core.Combat
             amount -= absorbed;
 
             int hpBefore = target.Stats.CurrentHp;
-            target.Stats.ApplyDamage(amount);
+            target.Stats.ApplyDamage(amount, StatusSystem.GetMinHp(state, target));
             int applied = hpBefore - target.Stats.CurrentHp;
 
             state.Events.Record(new UnitDamagedEvent(

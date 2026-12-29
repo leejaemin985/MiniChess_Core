@@ -7,7 +7,7 @@ namespace MiniChess.Core.Statuses.Library
     /// 공용 상태효과 정의 모음. 스킬, 덫, 보상 등 어디서든 같은 상태를 이 정의로 건다.
     /// 수치가 하나라도 null 이면 null 을 반환한다(그 상태를 쓰는 기능은 설정 누락으로 사용 불가).
     /// 쌓임 범위: 중독/화상/속박/기절/이동 제한은 출처별(건 유닛 + 원인 스킬마다 따로),
-    /// 호위/저주 표식/봉인은 대상당 하나. "다시 걸면 갱신" 설명은 같은 건끼리의 규칙이다.
+    /// 호위/저주 표식/봉인/불굴/집중 표식은 대상당 하나. "다시 걸면 갱신" 설명은 같은 건끼리의 규칙이다.
     /// </summary>
     public static class StatusLibrary
     {
@@ -19,6 +19,8 @@ namespace MiniChess.Core.Statuses.Library
         public const string CurseMarkId = "CURSE_MARK";
         public const string SealedId = "SEALED";
         public const string StunnedId = "STUNNED";
+        public const string EndureId = "ENDURE";
+        public const string FocusMarkId = "FOCUS_MARK";
 
         // 대상 소유자의 턴 종료 단계. 걸린 그 턴은 세지 않아, 1 이면 대상의 다음 자기 턴까지 유지된다.
         private static readonly StatusTiming TargetDurationTick =
@@ -34,6 +36,10 @@ namespace MiniChess.Core.Statuses.Library
         // 건 쪽 소유자의 턴 종료 단계. 걸린 그 턴은 세지 않아, 1 이면 상대 턴을 지나 건 쪽의 다음 턴 종료에 풀린다(대상이 누구든 같은 기간).
         private static readonly StatusTiming SourceDurationTick =
             new StatusTiming(TurnStep.EndDurationTick, TimingOwner.SourceOwner, includeApplicationTurn: false);
+
+        // 건 쪽 소유자의 턴 종료 단계. 걸린 그 턴도 세어, 1 이면 건 그 턴에만 유지된다.
+        private static readonly StatusTiming SourceSameTurnEnd =
+            new StatusTiming(TurnStep.EndDurationTick, TimingOwner.SourceOwner, includeApplicationTurn: true);
 
         /// <summary>
         /// 속박: 자발적 이동 불가. 기본 공격과 스킬은 쓸 수 있지만, 자신을 옮기는 스킬(분신 교환, 연속 베기)은 이동 조건에서 막힌다.
@@ -175,6 +181,8 @@ namespace MiniChess.Core.Statuses.Library
                 case CurseMarkId: return CurseMark(Get(nameof(CurseMarkBehavior.BonusDamage)));
                 case SealedId: return Sealed();
                 case StunnedId: return Stunned(duration);
+                case EndureId: return Endure(Get(nameof(EndureBehavior.MinHp)));
+                case FocusMarkId: return FocusMark(Get(nameof(FocusMarkBehavior.BonusDamage)));
                 default: return null;
             }
         }
@@ -197,6 +205,39 @@ namespace MiniChess.Core.Statuses.Library
                 TargetDurationTick,
                 behavior: new StunnedBehavior(),
                 stackScope: StatusStackScope.PerSource);
+        }
+
+        /// <summary>
+        /// 불굴: 건 쪽의 다음 턴 시작까지 체력이 minHp 아래로 내려가지 않는다. 피로도를 포함한 모든 피해에 적용한다.
+        /// 소환자가 죽어 소환물이 사라지는 것은 피해가 아니라서 막지 않는다.
+        /// </summary>
+        /// <param name="minHp">체력 하한.</param>
+        public static StatusDefinition Endure(int? minHp)
+        {
+            if (minHp == null)
+                return null;
+
+            return new StatusDefinition(
+                EndureId,
+                duration: 1,
+                StatusStackPolicy.Refresh,
+                SourceTurnStart,
+                behavior: new EndureBehavior(minHp.Value));
+        }
+
+        /// <summary>집중 표식: 건 그 턴이 끝날 때까지 대상이 받는 직접 피해를 한 건마다 늘린다.</summary>
+        /// <param name="bonusDamage">한 건마다 더하는 피해.</param>
+        public static StatusDefinition FocusMark(int? bonusDamage)
+        {
+            if (bonusDamage == null)
+                return null;
+
+            return new StatusDefinition(
+                FocusMarkId,
+                duration: 1,
+                StatusStackPolicy.Refresh,
+                SourceSameTurnEnd,
+                behavior: new FocusMarkBehavior(bonusDamage.Value));
         }
 
         /// <summary>

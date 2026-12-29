@@ -24,7 +24,7 @@ namespace MiniChess.Core.Actions
     }
 
     /// <summary>
-    /// 한 팀의 배치를 한 번에 확정하는 명령(팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가).
+    /// 한 팀의 배치와 고른 스펠을 한 번에 확정하는 명령(팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가).
     /// 두 팀이 모두 배치하면 바로 Battle 을 시작한다.
     /// </summary>
     internal class PlaceUnitsAction
@@ -32,10 +32,14 @@ namespace MiniChess.Core.Actions
         public Team Team { get; }
         public IReadOnlyList<UnitPlacement> Placements { get; }
 
-        public PlaceUnitsAction(Team team, IReadOnlyList<UnitPlacement> placements)
+        /// <summary>고른 스펠. null 이면 스펠 없이 시작한다.</summary>
+        public string SpellId { get; }
+
+        public PlaceUnitsAction(Team team, IReadOnlyList<UnitPlacement> placements, string spellId = null)
         {
             Team = team;
             Placements = placements ?? throw new ArgumentNullException(nameof(placements));
+            SpellId = spellId;
         }
 
         public PlaceFailReason Validate(GameState state)
@@ -60,6 +64,9 @@ namespace MiniChess.Core.Actions
             if (Placements.Select(p => p.Position).Distinct().Count() != Placements.Count)
                 return PlaceFailReason.DuplicatePosition;
 
+            if (SpellId != null && state.Spells.Find(SpellId) == null)
+                return PlaceFailReason.UnknownSpell;
+
             return PlaceFailReason.None;
         }
 
@@ -81,6 +88,7 @@ namespace MiniChess.Core.Actions
             }
 
             state.GetPlayer(Team).HasPlaced = true;
+            state.GetPlayer(Team).SpellId = SpellId;
             state.Events.Record(new UnitsPlacedEvent(Team, units.Select(SnapshotBuilder.Unit).ToList()));
 
             bool battleStarted = state.GetPlayer(TurnSystem.GetOpponent(Team)).HasPlaced;

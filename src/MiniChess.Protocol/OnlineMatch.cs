@@ -6,6 +6,7 @@ using MiniChess.Core.Common;
 using MiniChess.Core.Controller;
 using MiniChess.Core.Presets;
 using MiniChess.Core.Snapshots;
+using MiniChess.Core.Spells;
 
 namespace MiniChess.Protocol
 {
@@ -23,7 +24,7 @@ namespace MiniChess.Protocol
         public const int SetupTimeSeconds = 90;
 
         /// <summary>
-        /// 무작위 배치: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터를 무작위로 골라 무작위 시작 칸에 둔다.
+        /// 무작위 배치: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터를 무작위로 골라 무작위 시작 칸에 두고, 스펠도 무작위로 고른다.
         /// random 은 경기의 무작위 흐름과 따로 둔다. 같은 흐름을 쓰면 배치 결과로 이후 토큰 위치와 점령 보상을 짐작할 수 있다.
         /// </summary>
         public static PlaceUnitsRequest RandomPlacement(GameController game, Team team, IRandomSource random)
@@ -40,7 +41,10 @@ namespace MiniChess.Protocol
             if (lineup.Count < count || cells.Count < count)
                 throw new InvalidOperationException($"{team} 무작위 배치 불가: 캐릭터 {lineup.Count}, 시작 칸 {cells.Count}, 필요 {count}");
 
-            return new PlaceUnitsRequest(team, lineup.Select((id, i) => new UnitPlacement(id, cells[i])).ToList());
+            IReadOnlyList<SpellDefinition> spells = game.GetSpells();
+            string spellId = spells.Count == 0 ? null : spells[random.Next(spells.Count)].Id;
+
+            return new PlaceUnitsRequest(team, lineup.Select((id, i) => new UnitPlacement(id, cells[i])).ToList(), spellId);
         }
 
         private static List<T> Shuffle<T>(IEnumerable<T> items, IRandomSource random)

@@ -26,6 +26,9 @@ namespace MiniChess.Core.Actions
         /// <summary>같은 칸에 둘 이상 배치했다.</summary>
         DuplicatePosition,
 
+        /// <summary>경기 스펠 목록에 없는 Id.</summary>
+        UnknownSpell,
+
         /// <summary>요청 형식이 잘못됨(요청 없음, 존재하지 않는 팀 등).</summary>
         InvalidRequest,
     }

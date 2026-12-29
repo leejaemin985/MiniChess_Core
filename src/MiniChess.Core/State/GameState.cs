@@ -10,6 +10,7 @@ using MiniChess.Core.Effects.Zones;
 using MiniChess.Core.Events;
 using MiniChess.Core.Skills;
 using MiniChess.Core.Snapshots;
+using MiniChess.Core.Spells;
 using MiniChess.Core.Statuses;
 using MiniChess.Core.Statuses.Library;
 using MiniChess.Core.Tokens;
@@ -35,6 +36,9 @@ namespace MiniChess.Core.State
 
         /// <summary>배치할 때 고를 수 있는 캐릭터 정의.</summary>
         public CharacterCatalog Characters { get; }
+
+        /// <summary>배치할 때 고를 수 있는 스펠 정의. 스펠 규칙이 없는 경기면 비어 있다.</summary>
+        public SpellCatalog Spells { get; }
 
         /// <summary>경기 중 발생한 상태 변화 기록.</summary>
         public GameEventLog Events { get; } = new GameEventLog();
@@ -86,6 +90,7 @@ namespace MiniChess.Core.State
             Board = new Board(map);
             Skills = skills ?? SkillCatalog.Empty;
             Characters = characters ?? CharacterCatalog.Empty;
+            Spells = SpellCatalog.Create(rules.Spell);
             Capture = CreateCapture(Board, rules.Capture);
 
             _players = new Dictionary<Team, PlayerState>
@@ -117,6 +122,7 @@ namespace MiniChess.Core.State
             Rules = source.Rules;
             Skills = source.Skills;
             Characters = source.Characters;
+            Spells = source.Spells;
             Phase = source.Phase;
             CurrentTeam = source.CurrentTeam;
             TurnNumber = source.TurnNumber;

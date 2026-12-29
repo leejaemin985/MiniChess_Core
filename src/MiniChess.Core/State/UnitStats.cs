@@ -37,12 +37,12 @@ namespace MiniChess.Core.State
             CurrentHp = MaxHp;
         }
 
-        /// <summary>피해를 적용한다. HP 는 0 아래로 내려가지 않는다.</summary>
-        internal void ApplyDamage(int amount)
+        /// <summary>피해를 적용한다. HP 는 minHp 아래로 내려가지 않는다(이미 minHp 이하면 그대로).</summary>
+        internal void ApplyDamage(int amount, int minHp = 0)
         {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
 
-            CurrentHp = Math.Max(0, CurrentHp - amount);
+            CurrentHp = Math.Max(Math.Min(CurrentHp, Math.Max(0, minHp)), CurrentHp - amount);
         }
 
         /// <summary>스냅샷 복원용: 현재 HP 를 그대로 맞춘다.</summary>

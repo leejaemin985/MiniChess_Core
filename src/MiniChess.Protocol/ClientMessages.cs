@@ -190,12 +190,15 @@ namespace MiniChess.Protocol
     {
         public List<PlacementEntry> Placements { get; set; }
 
+        /// <summary>고른 스펠(SpellIds). 비우면 스펠 없이 시작한다.</summary>
+        public string SpellId { get; set; }
+
         public override GameRequest ToRequest(Team team)
         {
             if (Placements == null || Placements.Any(entry => entry == null || entry.CharacterId == null || !entry.Position.HasValue))
                 return null;
 
-            return new PlaceUnitsRequest(team, Placements.Select(entry => new UnitPlacement(entry.CharacterId, entry.Position.Value)).ToList());
+            return new PlaceUnitsRequest(team, Placements.Select(entry => new UnitPlacement(entry.CharacterId, entry.Position.Value)).ToList(), SpellId);
         }
     }
 
@@ -249,6 +252,15 @@ namespace MiniChess.Protocol
 
             return new UseSkillRequest(team, UnitId.Value, SkillId, Targets.ToList(), Rotation);
         }
+    }
+
+    /// <summary>배치 때 고른 스펠을 쓴다.</summary>
+    public class CastSpellMessage : CommandMessage
+    {
+        /// <summary>지정 칸 전부(지정 순). 지정이 없는 스펠이면 빈 목록.</summary>
+        public List<Position> Targets { get; set; }
+
+        public override GameRequest ToRequest(Team team) => Targets == null ? null : new CastSpellRequest(team, Targets.ToList());
     }
 
     public class EndTurnMessage : CommandMessage

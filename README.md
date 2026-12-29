@@ -46,12 +46,13 @@
 | 폴더 | 책임 | 먼저 볼 타입 |
 |---|---|---|
 | `Controller/` | 단일 진입점. 명령(요청 → 검사 → 실행 → 응답), 조회(가능 칸, 미리보기), 팀 시점 스냅샷 | `GameController`, `GameConfig`, `GameRequests`, `GameResponse` |
-| `Actions/` | 명령 하나씩의 검사와 실행, 실패 사유 enum, 결과 | `UseSkillAction`, `MoveAction`, `AttackAction`, `EndTurnAction`, `PlaceUnitsAction` |
+| `Actions/` | 명령 하나씩의 검사와 실행, 실패 사유 enum, 결과 | `UseSkillAction`, `MoveAction`, `AttackAction`, `EndTurnAction`, `PlaceUnitsAction`, `CastSpellAction` |
 | `Skills/` | 스킬 정의. 스킬 = 지정 규칙 + 범위 + 효과 목록 + 사용 조건 | `SkillDefinition`, `SkillContext`, `SkillQueries` |
 | `Skills/Targeting/` | 플레이어가 무엇을 지정하는지(유닛, 칸, 방향, 연속 대상) | `SkillTargeting` 파생 |
 | `Skills/Areas/` | 지정한 칸에서 실제로 영향받는 칸(문자열 그리드 모양, 회전) | `PatternArea`, `AreaShape` |
 | `Skills/Effects/` | 스킬이 상태를 바꾸는 부품. 목록 순서대로 실행 | `SkillEffect` 파생 |
 | `Skills/Conditions/` | 지정과 무관한 사용 조건(설치 중, 소환물 없음, 개수 제한) | `SkillCondition` 파생 |
+| `Spells/` | 스펠 정의. 유닛이 아니라 플레이어가 팀 단위로 쓰는 능력. 지정 규칙 + 효과이고 수치는 규칙 데이터(`SpellRuleData`)로 받는다 | `SpellDefinition`, `SpellCatalog`, `Library/*Spell.cs` |
 | `Characters/` | 캐릭터 정의. 캐릭터마다 파일 하나 | `PieceModule`, `PieceModules`, `SkillTuning`, `Pieces/*Piece.cs` |
 | `Statuses/` | 상태이상(기절, 봉인, 속박, 호위, 중독 등). 정의 + 동작 + 중첩 정책 + 턴 타이밍 | `StatusSystem`, `StatusDefinition`, `StatusBehavior`, `Library/StatusLibrary` |
 | `Effects/` | 칸 위 효과(장판, 덫, 장애물)와 예약 포격 | `ICellEffect`, `CellEffectSystem`, `Zones/FieldZone`, `Scheduled/ScheduledStrikeSystem` |
@@ -83,10 +84,10 @@
 3. `UseSkillAction.Execute`: 범위 계산(`SkillArea.GetCells`) → `SkillUsedEvent` → AP 차감 → 사용 기록 → `SkillEffect.ApplyAll`(효과 목록 순서. 경기가 끝나거나 시전자가 보드에서 사라지면 나머지는 건너뜀) → 필요하면 행동 종료
 4. `GameResponse`: 결과와 이번 명령의 이벤트(`Events.Since(시작 위치)`)
 
-다른 명령(배치, 이동, 기본 공격, 장애물 공격, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
+다른 명령(배치, 이동, 기본 공격, 장애물 공격, 스펠, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
 
 ### 피해 (`DamageSystem.Apply`)
-체력 변화를 막는 상태(봉인)면 무효 → 가로채기(`IDamageInterceptor`, `Order` 순. 호위 등) → 보호막 흡수 → HP 감소 → `UnitDamagedEvent` → `DeathSystem.HandleIfDead` → 살아 있으면 상태이상에 `OnDamaged` 알림.
+체력 변화를 막는 상태(봉인)면 무효 → 상태의 추가 피해(집중 표식) → 가로채기(`IDamageInterceptor`, `Order` 순. 호위 등) → 보호막 흡수 → HP 감소(상태가 정한 체력 하한까지. 불굴) → `UnitDamagedEvent` → `DeathSystem.HandleIfDead` → 살아 있으면 상태이상에 `OnDamaged` 알림.
 양 팀 유닛을 함께 맞히는 피해(지금은 피로도뿐)는 `ApplyBatch` 로 묶어 전멸 판정을 마지막에 한 번만 한다(양 팀 전멸은 무승부). 한쪽 팀만 맞는 피해(범위 스킬, 포격 착탄, 피해 장판)는 대상마다 `Apply` 하고, 경기가 끝나면 남은 대상은 건너뛴다. 양 팀을 함께 맞히는 피해를 새로 만들면 `ApplyBatch` 를 쓴다.
 
 ### 이동 (`MovementResolver.Resolve`)
@@ -140,6 +141,12 @@
 
 - 수치는 Piece 파일에 직접 쓰지 않는다. `{이름}Tuning` 으로 받고 프리셋에서 채운다. 값이 비면 그 스킬은 설정 누락(`ConfigMissing`)으로 쓸 수 없다.
 - 기존 부품으로 안 되면 새 부품을 만든다: 지정(`Skills/Targeting`), 범위(`Skills/Areas`), 효과(`Skills/Effects`), 조건(`Skills/Conditions`), 상태이상(`Statuses/Library` + `StatusLibrary`), 칸 효과(`Effects/Zones` + `CellEffectKinds`).
+
+### 새 스펠
+1. `Data/SpellRuleData.cs`: 수치 항목. 규칙 데이터라 `ConfigHash` 에 자동으로 들어간다
+2. `Spells/SpellIds.cs` 에 Id, `Spells/Library/{이름}Spell.cs` 에 정의(`UnitSpell` 이나 `TeamSpell` 상속), `Spells/SpellCatalog.cs` 의 `Create` 에 한 줄
+3. `Presets/PrototypeTestPreset.cs` 의 `CreateSpellRules` 에 수치
+4. `GAME_DESIGN.md` 11장, 테스트 `SpellTests.cs`
 
 ### 경기 상태에 새 값 추가
 아래를 같이 고치지 않으면 봇, 온라인, 재접속에서 그 값이 사라진다.
