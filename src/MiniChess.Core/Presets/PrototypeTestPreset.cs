@@ -72,8 +72,8 @@ namespace MiniChess.Core.Presets
         /// <summary>스펠 규칙과 수치. 근거는 GAME_DESIGN.md 11장.</summary>
         public static SpellRuleData CreateSpellRules()
         {
-            // 모든 스펠이 같은 AP 를 쓴다.
-            const int apCost = 5;
+            // 스펠은 AP 를 쓰지 않는다. 사용은 해금 라운드와 쿨타임으로만 제한한다.
+            const int apCost = 0;
 
             return new SpellRuleData
             {
