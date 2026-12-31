@@ -8,7 +8,7 @@ namespace MiniChess.Protocol
     public static class ProtocolInfo
     {
         /// <summary>메시지 형식과 규칙 코드의 버전. 메시지/이벤트/스냅샷의 모양이나 ConfigHash 에 잡히지 않는 규칙 코드가 바뀌면 올린다.</summary>
-        public const int Version = 28;
+        public const int Version = 29;
 
         /// <summary>
         /// 로비 연결의 경로(서버 주소의 경로, ws://host:5055/ws). 대기방 참가(JoinMatchMessage)를 보내는 곳이다.
@@ -69,6 +69,7 @@ namespace MiniChess.Protocol
             typeof(JoinMatchMessage),
             typeof(ReadyMessage),
             typeof(EnterGameMessage),
+            typeof(SelectLineupMessage),
             typeof(PlaceUnitsMessage),
             typeof(MoveMessage),
             typeof(AttackMessage),

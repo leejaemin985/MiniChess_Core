@@ -81,7 +81,7 @@ namespace MiniChess.Core.State
         public bool IsGameOver => Phase == GamePhase.Ended;
         public PlayerState CurrentPlayer => GetPlayer(CurrentTeam);
 
-        /// <summary>유닛 없이 Setup 단계로 만든다. 외부에서는 GameController.Create 를 쓴다.</summary>
+        /// <summary>유닛 없이 Lineup 단계로 만든다. 외부에서는 GameController.Create 를 쓴다.</summary>
         internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, long seed = 0)
         {
             Seed = seed;
@@ -99,7 +99,7 @@ namespace MiniChess.Core.State
                 { Team.Player2, CreatePlayer(Team.Player2, rules.Ap, rules.Match.FirstTeam) },
             };
 
-            Phase = GamePhase.Setup;
+            Phase = GamePhase.Lineup;
             CurrentTeam = rules.Match.FirstTeam;
             TurnNumber = 0;
         }

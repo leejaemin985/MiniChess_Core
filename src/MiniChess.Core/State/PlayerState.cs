@@ -20,10 +20,16 @@ namespace MiniChess.Core.State
         /// <summary>이 플레이어의 턴이 시작된 횟수. 첫 턴 판정(AP 회복 생략)에 사용.</summary>
         public int TurnsStarted { get; internal set; }
 
+        /// <summary>Lineup 단계에서 편성(캐릭터와 스펠)을 확정했는지. 한 번만 할 수 있다.</summary>
+        public bool HasLineup { get; private set; }
+
+        /// <summary>편성한 캐릭터 Id(고른 순서). 확정 전이거나, 상대에게 숨긴 시점의 경기면 비어 있다.</summary>
+        public IReadOnlyList<string> Lineup { get; private set; } = Array.Empty<string>();
+
         /// <summary>Setup 단계에서 배치를 마쳤는지. 배치는 한 번만 할 수 있다.</summary>
         public bool HasPlaced { get; internal set; }
 
-        /// <summary>배치 때 고른 스펠(SpellIds). 고르지 않았으면 null.</summary>
+        /// <summary>편성 때 고른 스펠(SpellIds). 고르지 않았으면 null.</summary>
         public string SpellId { get; internal set; }
 
         /// <summary>스펠을 마지막으로 쓴 전체 턴 번호. 쓴 적이 없으면 null. 남은 쿨타임은 이 값으로 계산한다.</summary>
@@ -50,12 +56,21 @@ namespace MiniChess.Core.State
             var copy = new PlayerState(Team, new ApPool(Ap.Max, Ap.Current))
             {
                 TurnsStarted = TurnsStarted,
+                HasLineup = HasLineup,
+                Lineup = Lineup,
                 HasPlaced = HasPlaced,
                 SpellId = SpellId,
                 SpellCastTurn = SpellCastTurn,
             };
             copy._basicAttackStatuses.AddRange(_basicAttackStatuses);
             return copy;
+        }
+
+        /// <summary>편성을 확정한다. 숨긴 상대 편성을 복원할 때는 빈 목록을 준다.</summary>
+        internal void SetLineup(IReadOnlyList<string> characterIds)
+        {
+            HasLineup = true;
+            Lineup = characterIds.ToList();
         }
 
         internal void AddUnit(Unit unit)

@@ -42,6 +42,8 @@ namespace MiniChess.Core.Snapshots
             foreach (PlayerSnapshot player in snapshot.Players)
             {
                 state.GetPlayer(player.Team).Ap.Restore(player.Ap);
+                if (player.HasLineup)
+                    state.GetPlayer(player.Team).SetLineup(player.Lineup);
                 state.GetPlayer(player.Team).HasPlaced = player.HasPlaced;
                 state.GetPlayer(player.Team).SpellId = player.SpellId;
                 state.GetPlayer(player.Team).SpellCastTurn = player.SpellCastTurn;

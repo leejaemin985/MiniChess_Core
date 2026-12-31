@@ -70,18 +70,26 @@ namespace MiniChess.Core.Snapshots
         public Team Team { get; }
         public int Ap { get; }
         public int MaxAp { get; }
+
+        /// <summary>편성을 확정했는지. 상대에게도 알린다.</summary>
+        public bool HasLineup { get; }
+
+        /// <summary>편성한 캐릭터 Id(고른 순서). 확정 전이거나, 두 팀이 모두 확정하기 전의 상대 팀이면 비어 있다.</summary>
+        public IReadOnlyList<string> Lineup { get; }
+
         public bool HasPlaced { get; }
 
         /// <summary>이 팀이 배치할 수 있는 칸(시작 위치).</summary>
         public IReadOnlyList<Position> SpawnCells { get; }
 
-        /// <summary>고른 스펠. 고르지 않았거나, 전투가 시작되기 전의 상대 팀이면 null.</summary>
+        /// <summary>고른 스펠. 고르지 않았거나, 두 팀이 모두 편성을 확정하기 전의 상대 팀이면 null.</summary>
         public string SpellId { get; }
 
         /// <summary>스펠을 마지막으로 쓴 전체 턴 번호. 쓴 적이 없으면 null.</summary>
         public int? SpellCastTurn { get; }
 
-        public PlayerSnapshot(Team team, int ap, int maxAp, bool hasPlaced, IReadOnlyList<Position> spawnCells, string spellId, int? spellCastTurn)
+        public PlayerSnapshot(Team team, int ap, int maxAp, bool hasLineup, IReadOnlyList<string> lineup, bool hasPlaced,
+            IReadOnlyList<Position> spawnCells, string spellId, int? spellCastTurn)
         {
             SpellId = spellId;
             SpellCastTurn = spellCastTurn;
@@ -89,6 +97,8 @@ namespace MiniChess.Core.Snapshots
             Team = team;
             Ap = ap;
             MaxAp = maxAp;
+            HasLineup = hasLineup;
+            Lineup = lineup;
             HasPlaced = hasPlaced;
         }
     }

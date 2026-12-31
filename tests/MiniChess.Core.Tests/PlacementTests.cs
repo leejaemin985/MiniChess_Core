@@ -10,7 +10,7 @@ using Xunit;
 
 namespace MiniChess.Core.Tests
 {
-    /// <summary>배치 단계(팀 순서 없음, 다시 배치 불가, 팀 안에서 같은 캐릭터 불가, 두 팀 배치 후 바로 Battle).</summary>
+    /// <summary>배치 단계(편성한 캐릭터만, 팀 순서 없음, 다시 배치 불가, 두 팀 배치 후 바로 Battle).</summary>
     public class PlacementTests
     {
         private static readonly string[] Lineup =
@@ -18,13 +18,17 @@ namespace MiniChess.Core.Tests
             WarriorPiece.PieceId, ArcherPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId,
         };
 
-        private static GameState NewSetupGame(List<CharacterDefinition> characters = null)
+        /// <summary>두 팀이 같은 캐릭터(Lineup)를 편성해 배치 단계에 들어간 경기.</summary>
+        private static GameState NewSetupGame()
         {
-            return new GameState(
+            var state = new GameState(
                 PrototypeTestPreset.CreateRules(),
                 PrototypeTestPreset.CreateTestMap(),
                 PrototypeTestPreset.CreateSkills(),
-                new CharacterCatalog(characters ?? PrototypeTestPreset.CreateCharacters()));
+                new CharacterCatalog(PrototypeTestPreset.CreateCharacters()));
+            foreach (Team team in new[] { Team.Player1, Team.Player2 })
+                new SelectLineupAction(team, Lineup).Execute(state);
+            return state;
         }
 
         /// <summary>테스트 맵 시작 위치: Player1 은 아래 두 줄(y 0~1), Player2 는 위 두 줄(y 5~6).</summary>
@@ -35,15 +39,6 @@ namespace MiniChess.Core.Tests
 
         private static PlaceFailReason Check(GameState state, Team team, List<UnitPlacement> placements) =>
             new PlaceUnitsAction(team, placements).Validate(state);
-
-        [Fact]
-        public void NewGame_StartsInSetupWithoutUnits()
-        {
-            GameState state = NewSetupGame();
-
-            Assert.Equal(GamePhase.Setup, state.Phase);
-            Assert.Empty(state.AllUnits());
-        }
 
         [Fact]
         public void BothTeamsPlaced_InAnyOrder_StartsBattleWithFirstTeam()
@@ -89,9 +84,9 @@ namespace MiniChess.Core.Tests
         {
             GameState state = NewSetupGame();
 
-            Assert.Equal(PlaceFailReason.WrongUnitCount, Check(state, Team.Player1, Row(0, WarriorPiece.PieceId)));
-            Assert.Equal(PlaceFailReason.UnknownCharacter, Check(state, Team.Player1, Row(0, "NOPE", ArcherPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId)));
-            Assert.Equal(PlaceFailReason.DuplicateCharacter, Check(state, Team.Player1, Row(0, WarriorPiece.PieceId, WarriorPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId)));
+            Assert.Equal(PlaceFailReason.LineupMismatch, Check(state, Team.Player1, Row(0, WarriorPiece.PieceId))); // 빠뜨림
+            Assert.Equal(PlaceFailReason.LineupMismatch, Check(state, Team.Player1, Row(0, MortarPiece.PieceId, ArcherPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId))); // 편성에 없음
+            Assert.Equal(PlaceFailReason.LineupMismatch, Check(state, Team.Player1, Row(0, WarriorPiece.PieceId, WarriorPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId))); // 겹침
             Assert.Equal(PlaceFailReason.NotSpawnCell, Check(state, Team.Player1, Row(2, Lineup)));  // 빈 칸
             Assert.Equal(PlaceFailReason.NotSpawnCell, Check(state, Team.Player1, Row(6, Lineup)));  // 상대 시작 위치
 
@@ -100,23 +95,6 @@ namespace MiniChess.Core.Tests
             Assert.Equal(PlaceFailReason.DuplicatePosition, Check(state, Team.Player1, samePosition));
 
             Assert.Empty(state.AllUnits());
-        }
-
-        [Fact]
-        public void UnconfiguredCharacter_IsRejected()
-        {
-            GameState state = NewSetupGame(PieceModules.CreateDefinitions());
-
-            Assert.Equal(PlaceFailReason.CharacterNotConfigured, Check(state, Team.Player1, Row(0, Lineup)));
-        }
-
-        [Fact]
-        public void SameCharacter_IsAllowedAcrossTeams()
-        {
-            GameState state = NewSetupGame();
-            new PlaceUnitsAction(Team.Player1, Row(0, Lineup)).Execute(state);
-
-            Assert.Equal(PlaceFailReason.None, Check(state, Team.Player2, Row(6, Lineup)));
         }
     }
 }

@@ -38,7 +38,7 @@ namespace MiniChess.Core.Turns
 
         /// <summary>
         /// 전체 턴 번호의 라운드(1부터). 한 라운드는 양 팀이 한 턴씩 진행한 묶음이라 전체 턴 1·2 가 1 라운드다.
-        /// 배치 단계(전체 턴 0)는 0.
+        /// 전투 전(전체 턴 0)은 0.
         /// </summary>
         public static int RoundOf(int turnNumber)
         {

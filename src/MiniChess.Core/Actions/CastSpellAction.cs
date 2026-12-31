@@ -10,7 +10,7 @@ using MiniChess.Core.Turns;
 namespace MiniChess.Core.Actions
 {
     /// <summary>
-    /// 플레이어가 배치 때 고른 스펠을 쓰는 명령. 유닛이 쓰는 것이 아니라서 아군이 모두 행동 불가여도 쓸 수 있다.
+    /// 플레이어가 편성 때 고른 스펠을 쓰는 명령. 유닛이 쓰는 것이 아니라서 아군이 모두 행동 불가여도 쓸 수 있다.
     /// 처리 순서: 검사 → SpellCastEvent → AP 차감 → 사용 기록(쿨타임 시작) → 효과.
     /// </summary>
     internal class CastSpellAction

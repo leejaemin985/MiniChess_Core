@@ -95,7 +95,7 @@ namespace MiniChess.Protocol
     }
 
     /// <summary>
-    /// 두 사람이 모두 인게임 연결로 들어와 경기가 시작되었다(배치 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
+    /// 두 사람이 모두 인게임 연결로 들어와 경기가 시작되었다(편성 단계). 클라이언트는 받은 팀과 스냅샷으로 화면을 만든다(OnlineMatch.Restore).
     /// 재접속(EnterGameMessage 를 같은 토큰으로 다시 보냄)하면 그때의 상태로 다시 온다. 그 연결의 요청 번호는 1부터 다시 센다.
     /// 재접속했을 때 상대도 끊겨 있으면 이어서 OpponentConnectionMessage 가 온다.
     /// </summary>
@@ -106,7 +106,7 @@ namespace MiniChess.Protocol
         /// <summary>받는 팀 시점으로 거른 경기 상태.</summary>
         public GameSnapshot Snapshot { get; set; }
 
-        /// <summary>배치 단계의 남은 시간(밀리초). 다 되면 서버가 아직 배치하지 않은 팀을 무작위로 배치한다. 제한이 없으면 null.</summary>
+        /// <summary>지금 단계(편성, 배치)의 남은 시간(밀리초). 다 되면 서버가 아직 확정하지 않은 팀의 것을 무작위로 정한다. 제한이 없으면 null.</summary>
         public int? TurnTimeLeftMs { get; set; }
 
         /// <summary>두 팀의 플레이어(닉네임, PlayerId). 팀마다 하나다.</summary>
@@ -154,7 +154,7 @@ namespace MiniChess.Protocol
         public string SnapshotHash { get; set; }
 
         /// <summary>
-        /// 현재 턴(배치 단계면 배치)의 남은 시간(밀리초). 다 되면 서버가 그 팀의 턴을 끝낸다(배치 단계면 아직 배치하지 않은 팀을 무작위 배치).
+        /// 현재 턴(전투 전이면 편성이나 배치 단계)의 남은 시간(밀리초). 다 되면 서버가 그 팀의 턴을 끝낸다(전투 전이면 아직 확정하지 않은 팀의 편성이나 배치를 무작위로 정한다).
         /// 제한이 없으면(경기 종료) null.
         /// </summary>
         public int? TurnTimeLeftMs { get; set; }

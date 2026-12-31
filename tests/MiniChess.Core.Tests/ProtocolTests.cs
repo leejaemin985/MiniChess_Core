@@ -26,28 +26,37 @@ namespace MiniChess.Core.Tests
                 Characters = PrototypeTestPreset.CreateCharacters(),
                 Skills = PrototypeTestPreset.CreateSkills(),
                 Seed = 1,
-            });
+            }).WithLineups(Lineup);
         }
+
+        private static readonly string[] Lineup = { WarriorPiece.PieceId, ArcherPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId };
 
         private static PlaceUnitsMessage Place(int y)
         {
-            string[] lineup = { WarriorPiece.PieceId, ArcherPiece.PieceId, GardenerPiece.PieceId, ScythePiece.PieceId };
             return new PlaceUnitsMessage
             {
-                Placements = lineup.Select((id, x) => new PlacementEntry { CharacterId = id, Position = new Position(x, y) }).ToList(),
+                Placements = Lineup.Select((id, x) => new PlacementEntry { CharacterId = id, Position = new Position(x, y) }).ToList(),
             };
         }
 
-        // 배치 시간 초과 시 서버가 쓰는 무작위 배치: 배치 규칙에 맞고, 같은 시드면 같은 결과.
+        // 제한 시간이 지나면 서버가 쓰는 무작위 편성과 배치: 규칙에 맞고, 같은 시드면 같은 결과.
         [Fact]
-        public void RandomPlacement_IsValid_AndRepeatsForTheSameSeed()
+        public void RandomLineupAndPlacement_AreValid_AndRepeatForTheSameSeed()
         {
-            GameController game = NewGame();
+            GameController game = OnlineMatch.Create(seed: 1);
+
+            foreach (Team team in new[] { Team.Player2, Team.Player1 })
+            {
+                SelectLineupRequest lineup = OnlineMatch.RandomLineup(game, team, new SeededRandomSource(3));
+                SelectLineupRequest again = OnlineMatch.RandomLineup(game, team, new SeededRandomSource(3));
+                Assert.Equal(lineup.CharacterIds, again.CharacterIds);
+                Assert.Equal(lineup.SpellId, again.SpellId);
+                Assert.NotNull(lineup.SpellId);
+                Assert.True(game.SelectLineup(lineup).Success);
+            }
 
             PlaceUnitsRequest first = OnlineMatch.RandomPlacement(game, Team.Player2, new SeededRandomSource(3));
-            PlaceUnitsRequest again = OnlineMatch.RandomPlacement(game, Team.Player2, new SeededRandomSource(3));
-
-            Assert.Equal(first.Placements, again.Placements);
+            Assert.Equal(first.Placements, OnlineMatch.RandomPlacement(game, Team.Player2, new SeededRandomSource(3)).Placements);
             Assert.True(game.PlaceUnits(first).Success);
             Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, Team.Player1, new SeededRandomSource(4))).Success);
             Assert.Equal(GamePhase.Battle, game.State.Phase);
@@ -92,6 +101,7 @@ namespace MiniChess.Core.Tests
 
             Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, null).Reason);
             Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new PlaceUnitsMessage()).Reason);
+            Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new SelectLineupMessage()).Reason);
             Assert.Equal(RequestFailures.InvalidRequest, CommandExecutor.Execute(game, Team.Player1, new UseSkillMessage { SkillId = "X" }).Reason);
         }
 

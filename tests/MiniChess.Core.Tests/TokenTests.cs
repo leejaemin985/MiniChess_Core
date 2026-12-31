@@ -358,6 +358,7 @@ namespace MiniChess.Core.Tests
             };
             GameController game = GameController.Create(config);
             string[] lineup = PrototypeTestPreset.CreateCharacters().Take(config.Rules.Match.UnitsPerTeam).Select(c => c.Id).ToArray();
+            game.WithLineups(lineup);
             game.PlaceUnits(new PlaceUnitsRequest(Team.Player1, lineup.Select((id, x) => new UnitPlacement(id, new Position(x, 1))).ToList()));
             game.PlaceUnits(new PlaceUnitsRequest(Team.Player2, lineup.Select((id, x) => new UnitPlacement(id, new Position(x, 5))).ToList()));
             for (int i = 0; i < 4; i++)

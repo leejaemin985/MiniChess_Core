@@ -55,6 +55,8 @@ namespace MiniChess.Protocol
             GameRequest request = command.ToRequest(team);
             switch (request)
             {
+                case SelectLineupRequest lineup:
+                    return From(game.SelectLineup(lineup));
                 case PlaceUnitsRequest place:
                     return From(game.PlaceUnits(place));
                 case MoveRequest move:

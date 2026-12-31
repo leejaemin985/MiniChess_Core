@@ -39,7 +39,7 @@ namespace MiniChess.Core.Tests
         /// <summary>Player1: (0..3, 1), Player2: (0..3, 5). 각 팀 유닛 Id 는 [전사, 궁수, 정원사, 낫] 순.</summary>
         private static (GameController Game, int[] P1, int[] P2) StartedGame()
         {
-            GameController game = NewGame();
+            GameController game = NewGame().WithLineups(Lineup);
             int[] p1 = game.PlaceUnits(new PlaceUnitsRequest(Team.Player1, Row(1))).Result.Units.Select(u => u.Id).ToArray();
             int[] p2 = game.PlaceUnits(new PlaceUnitsRequest(Team.Player2, Row(5))).Result.Units.Select(u => u.Id).ToArray();
             return (game, p1, p2);
@@ -48,11 +48,11 @@ namespace MiniChess.Core.Tests
         private static int Ap(GameController game, Team team) => game.State.GetPlayer(team).Ap.Current;
 
         [Fact]
-        public void Create_StartsInSetup_AndRejectsBattleCommands()
+        public void Create_StartsInLineup_AndRejectsBattleCommands()
         {
             GameController game = NewGame();
 
-            Assert.Equal(GamePhase.Setup, game.State.Phase);
+            Assert.Equal(GamePhase.Lineup, game.State.Phase);
             Assert.Equal(14, game.GetPlacementCells(Team.Player1).Count);
             Assert.Equal(12, game.GetCharacters().Count);
             Assert.Equal(EndTurnFailReason.NotBattlePhase, game.EndTurn(new EndTurnRequest(Team.Player1)).Reason);
@@ -61,7 +61,7 @@ namespace MiniChess.Core.Tests
         [Fact]
         public void Placement_ThroughController_StartsBattle()
         {
-            GameController game = NewGame();
+            GameController game = NewGame().WithLineups(Lineup);
 
             var first = game.PlaceUnits(new PlaceUnitsRequest(Team.Player2, Row(5)));
             var again = game.PlaceUnits(new PlaceUnitsRequest(Team.Player2, Row(6)));

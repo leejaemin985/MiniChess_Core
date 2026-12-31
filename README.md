@@ -67,7 +67,7 @@
 | `Snapshots/` | 한 팀 시점의 값 복사본, 숨김 규칙, 스냅샷으로 복원 | `GameProjection`, `GameVisibility`, `SnapshotBuilder`, `SnapshotRestorer` |
 | `Data/` | 규칙, 맵, 캐릭터 능력치 데이터. 정해지지 않은 값은 null(미설정) | `GameRuleData`, `MapData`, `CharacterDefinition`, `TestRuleData` |
 | `Presets/` | 플레이 테스트용 실제 값(규칙, 맵, 캐릭터 능력치, 스킬 수치) | `PrototypeTestPreset` |
-| `Setup/` | 배치를 자동으로 끝내고 바로 전투를 여는 테스트용 팩토리 | `QuickBattleFactory` |
+| `Setup/` | 편성과 배치를 자동으로 끝내고 바로 전투를 여는 테스트용 팩토리 | `QuickBattleFactory` |
 | `Common/` | 좌표, 팀, 사거리 계산, 무작위 | `Position`, `Team`, `RangeCalculator`, `IRandomSource`(`GameRandom`, `SeededRandomSource` 도 이 파일) |
 
 ### 이름이 헷갈리는 것
@@ -84,7 +84,10 @@
 3. `UseSkillAction.Execute`: 범위 계산(`SkillArea.GetCells`) → `SkillUsedEvent` → AP 차감 → 사용 기록 → `SkillEffect.ApplyAll`(효과 목록 순서. 경기가 끝나거나 시전자가 보드에서 사라지면 나머지는 건너뜀) → 필요하면 행동 종료
 4. `GameResponse`: 결과와 이번 명령의 이벤트(`Events.Since(시작 위치)`)
 
-다른 명령(배치, 이동, 기본 공격, 장애물 공격, 스펠, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
+다른 명령(편성, 배치, 이동, 기본 공격, 장애물 공격, 스펠, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
+
+### 경기 단계 (`GamePhase`)
+`Lineup`(편성) → `Setup`(배치) → `Battle` → `Ended`. 두 팀이 모두 `SelectLineupAction` 을 마치면 편성을 서로에게 공개하고 `Setup` 으로, 모두 `PlaceUnitsAction` 을 마치면 `Battle` 로 넘어간다. 공개 전의 편성과 전투 전의 배치는 `GameProjection` 이 상대에게 숨긴다.
 
 ### 피해 (`DamageSystem.Apply`)
 체력 변화를 막는 상태(봉인)면 무효 → 상태의 추가 피해(집중 표식) → 가로채기(`IDamageInterceptor`, `Order` 순. 호위 등) → 보호막 흡수 → HP 감소(상태가 정한 체력 하한까지. 불굴) → `UnitDamagedEvent` → `DeathSystem.HandleIfDead` → 살아 있으면 상태이상에 `OnDamaged` 알림.

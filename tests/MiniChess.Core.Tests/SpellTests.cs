@@ -82,31 +82,17 @@ namespace MiniChess.Core.Tests
         #region 고르기와 공개
 
         [Fact]
-        public void Placement_KeepsTheChosenSpell_AndHidesItUntilTheBattleStarts()
+        public void Lineup_KeepsTheChosenSpell_IntoTheBattle()
         {
             GameController game = OnlineMatch.Create(1);
-            PlaceUnitsRequest first = OnlineMatch.RandomPlacement(game, Team.Player1, new SeededRandomSource(1));
-            PlaceUnitsRequest second = OnlineMatch.RandomPlacement(game, Team.Player2, new SeededRandomSource(2));
-            string SeenBy(Team viewer, Team owner) => game.GetSnapshot(viewer).Players.Single(player => player.Team == owner).SpellId;
+            string[] lineup = PrototypeTestPreset.CreateStartingLineup();
+            Assert.True(game.SelectLineup(new SelectLineupRequest(Team.Player1, lineup, SpellIds.Endure)).Success);
+            Assert.True(game.SelectLineup(new SelectLineupRequest(Team.Player2, lineup, SpellIds.Phalanx)).Success);
+            foreach (Team team in new[] { Team.Player1, Team.Player2 })
+                Assert.True(game.PlaceUnits(OnlineMatch.RandomPlacement(game, team, new SeededRandomSource(1))).Success);
 
-            Assert.True(game.PlaceUnits(new PlaceUnitsRequest(Team.Player1, first.Placements, SpellIds.Endure)).Success);
-            Assert.Equal(SpellIds.Endure, SeenBy(Team.Player1, Team.Player1));
-            Assert.Null(SeenBy(Team.Player2, Team.Player1));
-
-            Assert.True(game.PlaceUnits(new PlaceUnitsRequest(Team.Player2, second.Placements, SpellIds.Phalanx)).Success);
-            Assert.Equal(SpellIds.Endure, SeenBy(Team.Player2, Team.Player1));
-            Assert.Equal(SpellIds.Phalanx, SeenBy(Team.Player1, Team.Player2));
-        }
-
-        [Fact]
-        public void Placement_WithAnUnknownSpell_IsRejected()
-        {
-            GameController game = OnlineMatch.Create(1);
-            PlaceUnitsRequest placement = OnlineMatch.RandomPlacement(game, Team.Player1, new SeededRandomSource(1));
-
-            Assert.NotNull(placement.SpellId);
-            Assert.Equal(PlaceFailReason.UnknownSpell, game.PlaceUnits(new PlaceUnitsRequest(Team.Player1, placement.Placements, "NOPE")).Reason);
-            Assert.False(game.State.GetPlayer(Team.Player1).HasPlaced);
+            Assert.Equal(SpellIds.Endure, game.State.GetPlayer(Team.Player1).SpellId);
+            Assert.Equal(SpellIds.Phalanx, game.State.GetPlayer(Team.Player2).SpellId);
         }
 
         [Fact]

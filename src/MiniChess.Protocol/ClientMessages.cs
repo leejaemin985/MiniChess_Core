@@ -180,25 +180,38 @@ namespace MiniChess.Protocol
         public abstract GameRequest ToRequest(Team team);
     }
 
-    public class PlacementEntry
+    /// <summary>한 팀의 편성(캐릭터와 스펠) 확정. 두 팀이 모두 확정하면 배치 단계로 넘어간다.</summary>
+    public class SelectLineupMessage : CommandMessage
     {
-        public string CharacterId { get; set; }
-        public Position? Position { get; set; }
-    }
-
-    public class PlaceUnitsMessage : CommandMessage
-    {
-        public List<PlacementEntry> Placements { get; set; }
+        /// <summary>고른 캐릭터 Id(고른 순서).</summary>
+        public List<string> CharacterIds { get; set; }
 
         /// <summary>고른 스펠(SpellIds). 비우면 스펠 없이 시작한다.</summary>
         public string SpellId { get; set; }
 
         public override GameRequest ToRequest(Team team)
         {
+            return CharacterIds == null || CharacterIds.Any(id => id == null) ? null : new SelectLineupRequest(team, CharacterIds.ToList(), SpellId);
+        }
+    }
+
+    public class PlacementEntry
+    {
+        public string CharacterId { get; set; }
+        public Position? Position { get; set; }
+    }
+
+    /// <summary>편성한 캐릭터를 놓을 칸 확정. 두 팀이 모두 확정하면 전투가 시작된다.</summary>
+    public class PlaceUnitsMessage : CommandMessage
+    {
+        public List<PlacementEntry> Placements { get; set; }
+
+        public override GameRequest ToRequest(Team team)
+        {
             if (Placements == null || Placements.Any(entry => entry == null || entry.CharacterId == null || !entry.Position.HasValue))
                 return null;
 
-            return new PlaceUnitsRequest(team, Placements.Select(entry => new UnitPlacement(entry.CharacterId, entry.Position.Value)).ToList(), SpellId);
+            return new PlaceUnitsRequest(team, Placements.Select(entry => new UnitPlacement(entry.CharacterId, entry.Position.Value)).ToList());
         }
     }
 
@@ -254,7 +267,7 @@ namespace MiniChess.Protocol
         }
     }
 
-    /// <summary>배치 때 고른 스펠을 쓴다.</summary>
+    /// <summary>편성 때 고른 스펠을 쓴다.</summary>
     public class CastSpellMessage : CommandMessage
     {
         /// <summary>지정 칸 전부(지정 순). 지정이 없는 스펠이면 빈 목록.</summary>

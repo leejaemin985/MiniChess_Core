@@ -32,7 +32,7 @@ namespace MiniChess.Core.Controller
             State = state ?? throw new ArgumentNullException(nameof(state));
         }
 
-        /// <summary>경기를 만든다. 유닛 없이 배치(Setup) 단계에서 시작한다.</summary>
+        /// <summary>경기를 만든다. 유닛 없이 편성(Lineup) 단계에서 시작한다.</summary>
         /// <exception cref="GameConfigException">규칙의 필수 묶음(GameRuleData.GetMissingFields)이 비어 있음.</exception>
         public static GameController Create(GameConfig config)
         {
@@ -71,7 +71,7 @@ namespace MiniChess.Core.Controller
         /// <summary>
         /// 명령을 실행해 볼 수 있는 깊은 복사본(봇의 수 읽기 등). 복사본에 무엇을 해도 이 경기는 바뀌지 않는다.
         /// viewer 를 주면 그 팀에게 숨기는 정보(GameVisibility: 상대 덫, 상대 예약 포격)를 뺀 복사본이라, 그 팀이 알 수 있는 것만으로 결과를 본다.
-        /// 배치 단계의 상대 배치는 빼지 않는다(그 숨김은 GameProjection 의 스냅샷/이벤트 투영에만 있다).
+        /// 전투 전의 상대 편성과 배치는 빼지 않는다(그 숨김은 GameProjection 의 스냅샷/이벤트 투영에만 있다).
         /// 복사본의 이벤트 기록은 비어 있고 무작위 값(점령 보상 선택 등)은 이 경기와 다르게 나온다.
         /// randomSeed 를 주면 복사본의 무작위 값을 그 시드로 낸다. 봇이 시드를 바꿔 가며 무작위 결과를 여러 번 뽑아 볼 때 쓴다
         /// (주지 않으면 원본 시드와 턴 번호로 정해져, 같은 턴의 복사본은 모두 같은 결과를 낸다).
@@ -87,12 +87,27 @@ namespace MiniChess.Core.Controller
 
         #region Commands
 
+        public GameResponse<LineupFailReason, SelectLineupResult> SelectLineup(SelectLineupRequest request)
+        {
+            EnsureWritable();
+            if (!IsWellFormed(request)) return GameResponse<LineupFailReason, SelectLineupResult>.Fail(LineupFailReason.InvalidRequest);
+
+            var action = new SelectLineupAction(request.Team, request.CharacterIds, request.SpellId);
+
+            LineupFailReason reason = action.Validate(State);
+            if (reason != LineupFailReason.None)
+                return GameResponse<LineupFailReason, SelectLineupResult>.Fail(reason);
+
+            SelectLineupResult result = action.Execute(State);
+            return GameResponse<LineupFailReason, SelectLineupResult>.Ok(result, result.Events);
+        }
+
         public GameResponse<PlaceFailReason, PlaceUnitsResult> PlaceUnits(PlaceUnitsRequest request)
         {
             EnsureWritable();
             if (!IsWellFormed(request)) return GameResponse<PlaceFailReason, PlaceUnitsResult>.Fail(PlaceFailReason.InvalidRequest);
 
-            var action = new PlaceUnitsAction(request.Team, request.Placements, request.SpellId);
+            var action = new PlaceUnitsAction(request.Team, request.Placements);
 
             PlaceFailReason reason = action.Validate(State);
             if (reason != PlaceFailReason.None)
@@ -213,7 +228,7 @@ namespace MiniChess.Core.Controller
 
         /// <summary>
         /// 한 팀의 연결이 끊겨 경기를 끝낸다(GameEndReason.Disconnect). 서버만 호출한다.
-        /// 전투 중이면 상대 승리, 배치 단계면 승자 없음(짝지어진 상대가 이미 끊긴 연결이었으면 싸우지도 않고 이기게 된다).
+        /// 전투 중이면 상대 승리, 전투 전(편성, 배치)이면 승자 없음(짝지어진 상대가 이미 끊긴 연결이었으면 싸우지도 않고 이기게 된다).
         /// 이미 끝났거나 팀이 잘못되었으면 아무것도 하지 않고 빈 목록을 돌려준다.
         /// </summary>
         public IReadOnlyList<GameEvent> EndByDisconnect(Team disconnected)
@@ -223,7 +238,7 @@ namespace MiniChess.Core.Controller
                 return Array.Empty<GameEvent>();
 
             int eventStart = State.Events.Count;
-            Team? winner = State.Phase == GamePhase.Setup ? (Team?)null : TurnSystem.GetOpponent(disconnected);
+            Team? winner = State.TurnNumber == 0 ? (Team?)null : TurnSystem.GetOpponent(disconnected);
             DeathSystem.EndGame(State, winner, GameEndReason.Disconnect);
             return State.Events.Since(eventStart);
         }
@@ -291,7 +306,7 @@ namespace MiniChess.Core.Controller
             return State.Board.GetSpawnPositions(team);
         }
 
-        /// <summary>경기에 등록된 캐릭터 전부. 설정이 빠진 캐릭터(GetMissingFields)도 들어 있으며, 배치하면 CharacterNotConfigured 로 거절된다.</summary>
+        /// <summary>경기에 등록된 캐릭터 전부. 설정이 빠진 캐릭터(GetMissingFields)도 들어 있으며, 편성하면 CharacterNotConfigured 로 거절된다.</summary>
         public IReadOnlyList<CharacterDefinition> GetCharacters()
         {
             return State.Characters.All.ToList();

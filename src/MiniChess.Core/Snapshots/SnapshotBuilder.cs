@@ -81,7 +81,8 @@ namespace MiniChess.Core.Snapshots
             var players = new[] { Team.Player1, Team.Player2 }
                 .Select(team => state.GetPlayer(team))
                 .Select(player => new PlayerSnapshot(
-                    player.Team, player.Ap.Current, player.Ap.Max, player.HasPlaced, state.Board.GetSpawnPositions(player.Team).ToList(),
+                    player.Team, player.Ap.Current, player.Ap.Max, player.HasLineup, player.Lineup.ToList(), player.HasPlaced,
+                    state.Board.GetSpawnPositions(player.Team).ToList(),
                     player.SpellId, player.SpellCastTurn))
                 .ToList();
 

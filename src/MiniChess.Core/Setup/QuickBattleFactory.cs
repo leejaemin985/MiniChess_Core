@@ -11,7 +11,7 @@ using MiniChess.Core.Skills;
 namespace MiniChess.Core.Setup
 {
     /// <summary>
-    /// 양 팀 배치를 자동으로 마치고 바로 Battle 을 시작하는 테스트용 팩토리.
+    /// 양 팀 편성과 배치를 자동으로 마치고 바로 Battle 을 시작하는 테스트용 팩토리.
     /// 각 팀의 유닛을 시작 위치 후보 칸에 앞에서부터 순서대로 컨트롤러 배치 요청으로 놓으므로 배치 규칙을 그대로 따른다.
     /// </summary>
     public static class QuickBattleFactory
@@ -50,8 +50,10 @@ namespace MiniChess.Core.Setup
 
             GameController game = GameController.Create(new GameConfig { Rules = rules, Map = map, Characters = characters, Skills = skills });
 
-            PlaceTeam(game, Team.Player1, player1Lineup, player1SpellId);
-            PlaceTeam(game, Team.Player2, player2Lineup, player2SpellId);
+            SelectLineup(game, Team.Player1, player1Lineup, player1SpellId);
+            SelectLineup(game, Team.Player2, player2Lineup, player2SpellId);
+            PlaceTeam(game, Team.Player1);
+            PlaceTeam(game, Team.Player2);
             return game;
         }
 
@@ -79,15 +81,24 @@ namespace MiniChess.Core.Setup
             }
         }
 
-        /// <summary>시작 위치 후보 칸 앞에서부터 차례로 배치 요청을 보낸다. 배치 규칙(인원, 중복 등)을 어기면 예외.</summary>
-        private static void PlaceTeam(GameController game, Team team, IReadOnlyList<string> lineup, string spellId)
+        /// <summary>편성 규칙(인원, 중복 등)을 어기면 예외.</summary>
+        private static void SelectLineup(GameController game, Team team, IReadOnlyList<string> lineup, string spellId)
         {
+            var response = game.SelectLineup(new SelectLineupRequest(team, lineup, spellId));
+            if (!response.Success)
+                throw new InvalidOperationException($"{team} 편성 실패: {response.Reason}");
+        }
+
+        /// <summary>편성한 캐릭터를 시작 위치 후보 칸 앞에서부터 차례로 놓는다.</summary>
+        private static void PlaceTeam(GameController game, Team team)
+        {
+            IReadOnlyList<string> lineup = game.State.GetPlayer(team).Lineup;
             IReadOnlyList<Position> spawnPositions = game.GetPlacementCells(team);
             if (spawnPositions.Count < lineup.Count)
                 throw new InvalidOperationException($"{team} 시작 위치 {spawnPositions.Count}칸 < 유닛 {lineup.Count}개");
 
             List<UnitPlacement> placements = lineup.Select((id, i) => new UnitPlacement(id, spawnPositions[i])).ToList();
-            var response = game.PlaceUnits(new PlaceUnitsRequest(team, placements, spellId));
+            var response = game.PlaceUnits(new PlaceUnitsRequest(team, placements));
             if (!response.Success)
                 throw new InvalidOperationException($"{team} 배치 실패: {response.Reason}");
         }

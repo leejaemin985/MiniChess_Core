@@ -53,7 +53,7 @@ namespace MiniChess.Core.Tests
                 Characters = PrototypeTestPreset.CreateCharacters(),
                 Skills = PrototypeTestPreset.CreateSkills(),
                 Seed = seed,
-            });
+            }).WithLineups(Lineup);
         }
 
         private static List<UnitPlacement> Row(int y)

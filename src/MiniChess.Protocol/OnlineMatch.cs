@@ -20,14 +20,17 @@ namespace MiniChess.Protocol
         /// <summary>한 턴의 제한 시간(초). 다 되면 서버가 그 팀의 턴을 끝낸다.</summary>
         public const int TurnTimeSeconds = 120;
 
+        /// <summary>편성 단계의 제한 시간(초). 다 되면 서버가 아직 고르지 않은 팀의 편성을 무작위로 정한다(RandomLineup).</summary>
+        public const int LineupTimeSeconds = 60;
+
         /// <summary>배치 단계의 제한 시간(초). 다 되면 서버가 아직 배치하지 않은 팀을 무작위로 배치한다(RandomPlacement).</summary>
-        public const int SetupTimeSeconds = 90;
+        public const int SetupTimeSeconds = 45;
 
         /// <summary>
-        /// 무작위 배치: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터를 무작위로 골라 무작위 시작 칸에 두고, 스펠도 무작위로 고른다.
-        /// random 은 경기의 무작위 흐름과 따로 둔다. 같은 흐름을 쓰면 배치 결과로 이후 토큰 위치와 점령 보상을 짐작할 수 있다.
+        /// 무작위 편성: 쓸 수 있는 캐릭터 중 서로 다른 캐릭터와 스펠 하나를 무작위로 고른다.
+        /// random 은 경기의 무작위 흐름과 따로 둔다. 같은 흐름을 쓰면 편성과 배치 결과로 이후 토큰 위치와 점령 보상을 짐작할 수 있다.
         /// </summary>
-        public static PlaceUnitsRequest RandomPlacement(GameController game, Team team, IRandomSource random)
+        public static SelectLineupRequest RandomLineup(GameController game, Team team, IRandomSource random)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
 
@@ -36,15 +39,25 @@ namespace MiniChess.Protocol
                 .Take(count)
                 .Select(character => character.Id)
                 .ToList();
-            List<Position> cells = Shuffle(game.GetPlacementCells(team), random);
-
-            if (lineup.Count < count || cells.Count < count)
-                throw new InvalidOperationException($"{team} 무작위 배치 불가: 캐릭터 {lineup.Count}, 시작 칸 {cells.Count}, 필요 {count}");
+            if (lineup.Count < count)
+                throw new InvalidOperationException($"{team} 무작위 편성 불가: 캐릭터 {lineup.Count}, 필요 {count}");
 
             IReadOnlyList<SpellDefinition> spells = game.GetSpells();
             string spellId = spells.Count == 0 ? null : spells[random.Next(spells.Count)].Id;
+            return new SelectLineupRequest(team, lineup, spellId);
+        }
 
-            return new PlaceUnitsRequest(team, lineup.Select((id, i) => new UnitPlacement(id, cells[i])).ToList(), spellId);
+        /// <summary>무작위 배치: 그 팀이 편성한 캐릭터를 무작위 시작 칸에 둔다. random 은 RandomLineup 과 같은 이유로 따로 둔다.</summary>
+        public static PlaceUnitsRequest RandomPlacement(GameController game, Team team, IRandomSource random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+
+            IReadOnlyList<string> lineup = game.State.GetPlayer(team).Lineup;
+            List<Position> cells = Shuffle(game.GetPlacementCells(team), random);
+            if (cells.Count < lineup.Count)
+                throw new InvalidOperationException($"{team} 무작위 배치 불가: 시작 칸 {cells.Count}, 필요 {lineup.Count}");
+
+            return new PlaceUnitsRequest(team, lineup.Select((id, i) => new UnitPlacement(id, cells[i])).ToList());
         }
 
         private static List<T> Shuffle<T>(IEnumerable<T> items, IRandomSource random)

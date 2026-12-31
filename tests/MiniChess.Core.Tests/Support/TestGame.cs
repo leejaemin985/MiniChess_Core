@@ -78,6 +78,7 @@ namespace MiniChess.Core.Tests.Support
                     throw new InvalidOperationException($"테스트 배치 실패: {position}");
             }
 
+            state.Phase = GamePhase.Setup; // 편성을 거치지 않고 유닛을 바로 놓는다
             TurnSystem.StartBattle(state);
             return (state, units);
         }

@@ -41,7 +41,7 @@ namespace MiniChess.Core.Tests
 
         private static GameController StartedGame()
         {
-            GameController game = GameController.Create(Config());
+            GameController game = GameController.Create(Config()).WithLineups(Lineup);
             game.PlaceUnits(new PlaceUnitsRequest(Team.Player1, Lineup.Select((id, x) => new UnitPlacement(id, new Position(x, 1))).ToList()));
             game.PlaceUnits(new PlaceUnitsRequest(Team.Player2, Lineup.Select((id, x) => new UnitPlacement(id, new Position(x, 5))).ToList()));
             return game;

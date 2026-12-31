@@ -20,17 +20,29 @@ namespace MiniChess.Core.Controller
         }
     }
 
-    /// <summary>한 팀의 배치와 고른 스펠을 한 번에 확정한다.</summary>
-    public class PlaceUnitsRequest : GameRequest
+    /// <summary>한 팀의 편성(캐릭터와 스펠)을 확정한다.</summary>
+    public class SelectLineupRequest : GameRequest
     {
-        public IReadOnlyList<UnitPlacement> Placements { get; }
+        /// <summary>고른 캐릭터(고른 순서).</summary>
+        public IReadOnlyList<string> CharacterIds { get; }
 
         /// <summary>고른 스펠(SpellIds). null 이면 스펠 없이 시작한다.</summary>
         public string SpellId { get; }
 
-        public PlaceUnitsRequest(Team team, IReadOnlyList<UnitPlacement> placements, string spellId = null) : base(team)
+        public SelectLineupRequest(Team team, IReadOnlyList<string> characterIds, string spellId = null) : base(team)
         {
+            CharacterIds = characterIds ?? throw new ArgumentNullException(nameof(characterIds));
             SpellId = spellId;
+        }
+    }
+
+    /// <summary>편성한 캐릭터를 놓을 칸을 한 번에 확정한다.</summary>
+    public class PlaceUnitsRequest : GameRequest
+    {
+        public IReadOnlyList<UnitPlacement> Placements { get; }
+
+        public PlaceUnitsRequest(Team team, IReadOnlyList<UnitPlacement> placements) : base(team)
+        {
             Placements = placements ?? throw new ArgumentNullException(nameof(placements));
         }
     }
@@ -98,7 +110,7 @@ namespace MiniChess.Core.Controller
         }
     }
 
-    /// <summary>요청한 팀이 배치 때 고른 스펠을 쓴다. 지정 칸은 스펠이 요구하는 개수만큼이고, 지정이 없는 스펠이면 빈 목록이다.</summary>
+    /// <summary>요청한 팀이 편성 때 고른 스펠을 쓴다. 지정 칸은 스펠이 요구하는 개수만큼이고, 지정이 없는 스펠이면 빈 목록이다.</summary>
     public class CastSpellRequest : GameRequest
     {
         public IReadOnlyList<Position> Targets { get; }

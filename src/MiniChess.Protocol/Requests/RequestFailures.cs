@@ -31,6 +31,7 @@ namespace MiniChess.Protocol.Requests
         /// <summary>규칙 실패 사유를 내는 규칙 엔진 enum(GameController 명령의 응답 사유). 첫 멤버(None)는 실패가 아니다.</summary>
         public static readonly IReadOnlyList<Type> RuleReasonTypes = new[]
         {
+            typeof(LineupFailReason),
             typeof(PlaceFailReason),
             typeof(MoveFailReason),
             typeof(AttackFailReason),

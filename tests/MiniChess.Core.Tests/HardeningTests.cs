@@ -25,7 +25,7 @@ namespace MiniChess.Core.Tests
             ChemistPiece.PieceId, MortarPiece.PieceId, WarriorPiece.PieceId, ArcherPiece.PieceId,
         };
 
-        private static GameController NewGame() => OnlineMatch.Create(seed: 3);
+        private static GameController NewGame() => OnlineMatch.Create(seed: 3).WithLineups(Lineup);
 
         private static List<UnitPlacement> Row(int y) => Lineup.Select((id, x) => new UnitPlacement(id, new Position(x, y))).ToList();
 
