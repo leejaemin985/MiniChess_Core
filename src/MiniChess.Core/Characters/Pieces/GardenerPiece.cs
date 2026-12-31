@@ -21,7 +21,8 @@ namespace MiniChess.Core.Characters.Pieces
         public const string SingleShieldId = "GARDENER_SINGLE_SHIELD";
 
         public override string Id => PieceId;
-        public override string Name => "원예부 선배 수호자";
+        public override string Name => "엘로이즈";
+        public override string LastName => "드 브리엔";
         public override CharacterRole Role => CharacterRole.Guardian;
         public override string Skill1Id => HealingMeadowId;
         public override string Skill2Id => SingleShieldId;

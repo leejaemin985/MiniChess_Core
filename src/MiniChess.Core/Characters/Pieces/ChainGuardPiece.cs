@@ -20,7 +20,8 @@ namespace MiniChess.Core.Characters.Pieces
         public const string ChainBindId = "CHAIN_GUARD_CHAIN_BIND";
 
         public override string Id => PieceId;
-        public override string Name => "사슬 수호기사";
+        public override string Name => "블랑슈";
+        public override string LastName => "드 쿠시";
         public override CharacterRole Role => CharacterRole.Guardian;
         public override string Skill1Id => GuardId;
         public override string Skill2Id => ChainBindId;

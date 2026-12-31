@@ -18,7 +18,7 @@ namespace MiniChess.Core.Characters.Pieces
         public const string DashId = "WARRIOR_DASH";
 
         public override string Id => PieceId;
-        public override string Name => "대검 전사";
+        public override string Name => "바르카";
         public override CharacterRole Role => CharacterRole.Combat;
         public override string Skill1Id => SmashId;
         public override string Skill2Id => DashId;

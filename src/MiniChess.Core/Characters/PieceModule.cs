@@ -13,8 +13,11 @@ namespace MiniChess.Core.Characters
     {
         public abstract string Id { get; }
 
-        /// <summary>임시 기능명(고유 이름 아님).</summary>
+        /// <summary>성을 뺀 이름. 화면에 보이는 캐릭터 이름이 모두 이 값을 쓰므로 이름을 바꿀 때는 여기만 고친다.</summary>
         public abstract string Name { get; }
+
+        /// <summary>성. 없으면 null. 화면에는 보이지 않는다.</summary>
+        public virtual string LastName => null;
 
         public abstract CharacterRole Role { get; }
 

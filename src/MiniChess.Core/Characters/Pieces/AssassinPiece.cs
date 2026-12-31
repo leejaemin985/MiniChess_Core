@@ -20,7 +20,8 @@ namespace MiniChess.Core.Characters.Pieces
         public const string ChainSlashId = "ASSASSIN_CHAIN_SLASH";
 
         public override string Id => PieceId;
-        public override string Name => "수리검 / 연속 베기 암살자";
+        public override string Name => "나기";
+        public override string LastName => "시노하라";
         public override CharacterRole Role => CharacterRole.Combat;
         public override string Skill1Id => ShurikenId;
         public override string Skill2Id => ChainSlashId;

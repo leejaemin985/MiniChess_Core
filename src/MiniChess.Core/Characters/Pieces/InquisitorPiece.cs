@@ -18,7 +18,8 @@ namespace MiniChess.Core.Characters.Pieces
         public const string JudgmentId = "INQUISITOR_JUDGMENT";
 
         public override string Id => PieceId;
-        public override string Name => "이단심판관";
+        public override string Name => "아그네스";
+        public override string LastName => "로트";
         public override CharacterRole Role => CharacterRole.Guardian;
         public override string Skill1Id => PurifyId;
         public override string Skill2Id => JudgmentId;

@@ -132,7 +132,7 @@
 ## 5. 작업별 체크리스트
 
 ### 새 캐릭터
-1. `Characters/Pieces/{이름}Piece.cs`: `PieceModule` 상속(Id, Name, Role, 스킬 칸 Id, `CreateSkills`)과 같은 파일에 `{이름}Tuning`(스킬 수치 항목)
+1. `Characters/Pieces/{이름}Piece.cs`: `PieceModule` 상속(Id, Name, 있으면 LastName, Role, 스킬 칸 Id, `CreateSkills`)과 같은 파일에 `{이름}Tuning`(스킬 수치 항목)
 2. `Characters/PieceModules.cs` 의 `All` 에 한 줄 추가
 3. `Characters/SkillTuning.cs` 에 `{이름}Tuning` 속성 추가
 4. `Presets/PrototypeTestPreset.cs`: `CreateCharacters` 에 능력치, `CreateSkillTuning` 에 스킬 수치

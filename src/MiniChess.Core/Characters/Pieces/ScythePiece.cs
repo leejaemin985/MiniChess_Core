@@ -27,7 +27,7 @@ namespace MiniChess.Core.Characters.Pieces
         public const string CloneBlinkId = "SCYTHE_CLONE_BLINK";
 
         public override string Id => PieceId;
-        public override string Name => "낫 / 그림자 분신 전투원";
+        public override string Name => "모라";
         public override CharacterRole Role => CharacterRole.Combat;
         public override string Skill1Id => SlashId;
         public override string Skill2Id => ShadowCloneId;

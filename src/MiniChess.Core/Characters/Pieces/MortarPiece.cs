@@ -27,7 +27,8 @@ namespace MiniChess.Core.Characters.Pieces
         public const string InstallShieldId = "MORTAR_INSTALL_SHIELD";
 
         public override string Id => PieceId;
-        public override string Name => "마법공학 박격포 여학생";
+        public override string Name => "피아";
+        public override string LastName => "벨";
         public override CharacterRole Role => CharacterRole.Control;
         public override string Skill1Id => BombardId;
         public override string Skill2Id => ShockShellId;

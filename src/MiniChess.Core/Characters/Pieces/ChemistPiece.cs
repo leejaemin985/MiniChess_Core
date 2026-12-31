@@ -24,7 +24,7 @@ namespace MiniChess.Core.Characters.Pieces
         public const string PoisonGasId = "CHEMIST_POISON_GAS";
 
         public override string Id => PieceId;
-        public override string Name => "화학공학 덫 전문가";
+        public override string Name => "베스크";
         public override CharacterRole Role => CharacterRole.Control;
         public override string Skill1Id => RootTrapId;
         public override string Skill2Id => PoisonGasId;

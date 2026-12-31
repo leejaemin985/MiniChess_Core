@@ -22,7 +22,7 @@ namespace MiniChess.Core.Characters.Pieces
         public const string CompressedShellId = "FLAME_COMPRESSED_SHELL";
 
         public override string Id => PieceId;
-        public override string Name => "소형 중화기 화염 딜러";
+        public override string Name => "루시아";
         public override CharacterRole Role => CharacterRole.Combat;
         public override string Skill1Id => FlameZoneId;
         public override string Skill2Id => CompressedShellId;

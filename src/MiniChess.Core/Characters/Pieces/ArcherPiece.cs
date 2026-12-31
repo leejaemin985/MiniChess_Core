@@ -20,7 +20,7 @@ namespace MiniChess.Core.Characters.Pieces
         public const string BolaId = "ARCHER_BOLA";
 
         public override string Id => PieceId;
-        public override string Name => "궁수 / 볼라 사냥꾼";
+        public override string Name => "로엔";
         public override CharacterRole Role => CharacterRole.Combat;
         public override string Skill1Id => AimedShotId;
         public override string Skill2Id => BolaId;
