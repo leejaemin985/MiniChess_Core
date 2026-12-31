@@ -49,7 +49,7 @@ namespace MiniChess.Protocol
 
             if (command == null)
                 return CommandOutcome.Fail(RequestFailures.InvalidRequest);
-            if (command.TurnNumber != game.State.TurnNumber)
+            if (!(command is SurrenderMessage) && command.TurnNumber != game.State.TurnNumber)
                 return CommandOutcome.Fail(RequestFailures.StaleTurn);
 
             GameRequest request = command.ToRequest(team);
@@ -71,6 +71,8 @@ namespace MiniChess.Protocol
                     return From(game.CastSpell(castSpell));
                 case EndTurnRequest endTurn:
                     return From(game.EndTurn(endTurn));
+                case SurrenderRequest surrender:
+                    return From(game.Surrender(surrender));
                 default:
                     return CommandOutcome.Fail(RequestFailures.InvalidRequest);
             }

@@ -23,8 +23,8 @@ namespace MiniChess.Core.Tests
     public class ProtocolShapeTests
     {
         // ProtocolInfo.Version 을 올릴 때 두 값을 같이 고친다. 버전을 그대로 두고 모양 값만 고치지 않는다.
-        private const int RecordedVersion = 29;
-        private const string RecordedShape = "84f137d7a8f11bd0";
+        private const int RecordedVersion = 30;
+        private const string RecordedShape = "d70df052f7cfa618";
 
         [Fact]
         public void ProtocolShape_ChangesOnlyWithAVersionBump()

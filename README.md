@@ -46,7 +46,7 @@
 | 폴더 | 책임 | 먼저 볼 타입 |
 |---|---|---|
 | `Controller/` | 단일 진입점. 명령(요청 → 검사 → 실행 → 응답), 조회(가능 칸, 미리보기), 팀 시점 스냅샷 | `GameController`, `GameConfig`, `GameRequests`, `GameResponse` |
-| `Actions/` | 명령 하나씩의 검사와 실행, 실패 사유 enum, 결과 | `UseSkillAction`, `MoveAction`, `AttackAction`, `EndTurnAction`, `PlaceUnitsAction`, `CastSpellAction` |
+| `Actions/` | 명령 하나씩의 검사와 실행, 실패 사유 enum, 결과 | `UseSkillAction`, `MoveAction`, `AttackAction`, `EndTurnAction`, `PlaceUnitsAction`, `CastSpellAction`, `SurrenderAction` |
 | `Skills/` | 스킬 정의. 스킬 = 지정 규칙 + 범위 + 효과 목록 + 사용 조건 | `SkillDefinition`, `SkillContext`, `SkillQueries` |
 | `Skills/Targeting/` | 플레이어가 무엇을 지정하는지(유닛, 칸, 방향, 연속 대상) | `SkillTargeting` 파생 |
 | `Skills/Areas/` | 지정한 칸에서 실제로 영향받는 칸(문자열 그리드 모양, 회전) | `PatternArea`, `AreaShape` |
@@ -84,7 +84,7 @@
 3. `UseSkillAction.Execute`: 범위 계산(`SkillArea.GetCells`) → `SkillUsedEvent` → AP 차감 → 사용 기록 → `SkillEffect.ApplyAll`(효과 목록 순서. 경기가 끝나거나 시전자가 보드에서 사라지면 나머지는 건너뜀) → 필요하면 행동 종료
 4. `GameResponse`: 결과와 이번 명령의 이벤트(`Events.Since(시작 위치)`)
 
-다른 명령(편성, 배치, 이동, 기본 공격, 장애물 공격, 스펠, 턴 종료)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
+다른 명령(편성, 배치, 이동, 기본 공격, 장애물 공격, 스펠, 턴 종료, 기권)도 `XxxAction.Validate` / `Execute` 의 같은 모양이다.
 
 ### 경기 단계 (`GamePhase`)
 `Lineup`(편성) → `Setup`(배치) → `Battle` → `Ended`. 두 팀이 모두 `SelectLineupAction` 을 마치면 편성을 서로에게 공개하고 `Setup` 으로, 모두 `PlaceUnitsAction` 을 마치면 `Battle` 로 넘어간다. 공개 전의 편성과 전투 전의 배치는 `GameProjection` 이 상대에게 숨긴다.

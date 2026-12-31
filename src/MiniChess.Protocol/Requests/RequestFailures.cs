@@ -19,7 +19,7 @@ namespace MiniChess.Protocol.Requests
         /// <summary>요청 형식이 잘못됨(필수 값 누락 등). 규칙 엔진의 같은 이름 사유도 같은 뜻이다.</summary>
         public const string InvalidRequest = "InvalidRequest";
 
-        /// <summary>요청 턴 번호가 경기의 현재 턴과 다름(오래되었거나 중복된 요청).</summary>
+        /// <summary>요청 턴 번호가 경기의 현재 턴과 다름(오래되었거나 중복된 요청). 기권은 검사하지 않는다.</summary>
         public const string StaleTurn = "StaleTurn";
 
         /// <summary>아직 명령을 받을 때가 아님(짝을 기다리는 중, 상대가 아직 입장하지 않음).</summary>
@@ -38,6 +38,7 @@ namespace MiniChess.Protocol.Requests
             typeof(SkillFailReason),
             typeof(SpellFailReason),
             typeof(EndTurnFailReason),
+            typeof(SurrenderFailReason),
         };
 
         /// <summary>요청 검사 코드.</summary>

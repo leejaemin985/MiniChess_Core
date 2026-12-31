@@ -76,6 +76,9 @@ namespace MiniChess.Core.Events
 
         /// <summary>규칙 밖의 이유로 경기가 무효 처리됨. 승자 없음.</summary>
         Aborted,
+
+        /// <summary>한쪽이 기권함. 상대 승리.</summary>
+        Surrender,
     }
 
     public class GameEndedEvent : GameEvent

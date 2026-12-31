@@ -173,7 +173,7 @@ namespace MiniChess.Protocol
         /// 서버는 마지막으로 처리한 번호보다 작으면 무시하고, 같으면 저장해 둔 결과를 다시 보낸다(재전송 대비).</summary>
         public int RequestId { get; set; }
 
-        /// <summary>클라이언트가 알고 있는 경기 턴 번호(GameSnapshot.TurnNumber). 서버의 턴 번호와 다르면 오래된 요청으로 보고 거절한다.</summary>
+        /// <summary>클라이언트가 알고 있는 경기 턴 번호(GameSnapshot.TurnNumber). 서버의 턴 번호와 다르면 오래된 요청으로 보고 거절한다(기권은 예외).</summary>
         public int TurnNumber { get; set; }
 
         /// <summary>코어 요청으로 바꾼다. 필수 값이 비어 있는 등 형식이 잘못되었으면 null.</summary>
@@ -279,5 +279,11 @@ namespace MiniChess.Protocol
     public class EndTurnMessage : CommandMessage
     {
         public override GameRequest ToRequest(Team team) => new EndTurnRequest(team);
+    }
+
+    /// <summary>기권한다. 상대 턴에도 보낼 수 있고, 도착하기 전에 턴이 넘어가도 뜻이 같으므로 턴 번호를 검사하지 않는다.</summary>
+    public class SurrenderMessage : CommandMessage
+    {
+        public override GameRequest ToRequest(Team team) => new SurrenderRequest(team);
     }
 }

@@ -128,4 +128,12 @@ namespace MiniChess.Core.Controller
         {
         }
     }
+
+    /// <summary>요청한 팀이 기권한다. 전투 중이면 상대 턴에도 할 수 있다.</summary>
+    public class SurrenderRequest : GameRequest
+    {
+        public SurrenderRequest(Team team) : base(team)
+        {
+        }
+    }
 }

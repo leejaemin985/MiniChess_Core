@@ -226,6 +226,21 @@ namespace MiniChess.Core.Controller
             return GameResponse<EndTurnFailReason, EndTurnResult>.Ok(result, result.Events);
         }
 
+        public GameResponse<SurrenderFailReason, SurrenderResult> Surrender(SurrenderRequest request)
+        {
+            EnsureWritable();
+            if (!IsWellFormed(request)) return GameResponse<SurrenderFailReason, SurrenderResult>.Fail(SurrenderFailReason.InvalidRequest);
+
+            var action = new SurrenderAction(request.Team);
+
+            SurrenderFailReason reason = action.Validate(State);
+            if (reason != SurrenderFailReason.None)
+                return GameResponse<SurrenderFailReason, SurrenderResult>.Fail(reason);
+
+            SurrenderResult result = action.Execute(State);
+            return GameResponse<SurrenderFailReason, SurrenderResult>.Ok(result, result.Events);
+        }
+
         /// <summary>
         /// 한 팀의 연결이 끊겨 경기를 끝낸다(GameEndReason.Disconnect). 서버만 호출한다.
         /// 전투 중이면 상대 승리, 전투 전(편성, 배치)이면 승자 없음(짝지어진 상대가 이미 끊긴 연결이었으면 싸우지도 않고 이기게 된다).
