@@ -7,6 +7,7 @@ using MiniChess.Core.Setup;
 using MiniChess.Core.Skills.Areas;
 using MiniChess.Core.Spells;
 using MiniChess.Core.State;
+using MiniChess.Protocol;
 
 namespace MiniChess.Core.Tests.Support
 {
@@ -30,11 +31,11 @@ namespace MiniChess.Core.Tests.Support
             };
         }
 
-        /// <summary>시드마다 다른 캐릭터 조합과 스펠(모두 돌아가며 나온다)의 프리셋 경기. 무작위 값은 고정한다.</summary>
-        public static GameController CreateGame(int seed)
+        /// <summary>시드마다 다른 캐릭터 조합과 스펠(모두 돌아가며 나온다)의 프리셋 경기. 무작위 값은 고정한다. balance 가 있으면 프리셋 대신 그 수치를 쓴다.</summary>
+        public static GameController CreateGame(int seed, GameBalance balance = null)
         {
-            GameRuleData rules = PrototypeTestPreset.CreateRules();
-            List<CharacterDefinition> characters = PrototypeTestPreset.CreateCharacters();
+            GameRuleData rules = balance?.CreateRules() ?? PrototypeTestPreset.CreateRules();
+            List<CharacterDefinition> characters = balance?.CreateCharacters() ?? PrototypeTestPreset.CreateCharacters();
             int count = rules.Match.UnitsPerTeam;
             List<string> Lineup(int offset) => Enumerable.Range(0, count).Select(i => characters[(offset + i) % characters.Count].Id).ToList();
 
@@ -42,7 +43,7 @@ namespace MiniChess.Core.Tests.Support
             string Spell(int offset) => spells[(seed + offset) % spells.Count].Id;
 
             GameController game = QuickBattleFactory.Create(
-                rules, PrototypeTestPreset.CreateTestMap(), characters, Lineup(seed * count), Lineup(seed * count + count), PrototypeTestPreset.CreateSkills(),
+                rules, PrototypeTestPreset.CreateTestMap(), characters, Lineup(seed * count), Lineup(seed * count + count), balance?.CreateSkills() ?? PrototypeTestPreset.CreateSkills(),
                 Spell(0), Spell(1));
             game.State.Random = new FixedRandom();
             return game;

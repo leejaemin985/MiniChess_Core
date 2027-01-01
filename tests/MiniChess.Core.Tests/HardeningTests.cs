@@ -111,17 +111,15 @@ namespace MiniChess.Core.Tests
             Assert.Contains("\"Rotation\":\"R90\"", json);
         }
 
+        // 수치의 값은 서버가 경기마다 알려 주므로(ContentRelease.BalanceHash) 지문은 항목만 본다.
         [Fact]
-        public void ConfigHash_IsStable_AndChangesWithBalance()
+        public void ConfigHash_IsStable_AndListsEveryBalanceValue()
         {
-            string hash = OnlineMatch.ConfigHash();
+            Assert.Equal(OnlineMatch.ConfigHash(), OnlineMatch.ConfigHash());
 
-            Assert.Equal(hash, OnlineMatch.ConfigHash());
-
-            var tuning = PrototypeTestPreset.CreateSkillTuning();
-            string before = ProtocolJson.Fingerprint(tuning);
-            tuning.Mortar.Bombard.Damage++;
-            Assert.NotEqual(before, ProtocolJson.Fingerprint(tuning));
+            Assert.Contains("Skills.Mortar.Bombard.Damage", GameBalance.Preset.Paths());
+            Assert.Contains("Characters.WARRIOR.MaxHp", GameBalance.Preset.Paths());
+            Assert.Contains("Rules.Spell.Recover.Heal", GameBalance.Preset.Paths());
         }
 
         #endregion

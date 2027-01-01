@@ -30,6 +30,12 @@ namespace MiniChess.Protocol
                 return string.Concat(sha.ComputeHash(content).Select(part => part.ToString("x2")));
         }
 
+        /// <summary>HashOf 가 내는 모양인지(소문자 16진수 64자).</summary>
+        public static bool IsHash(string text)
+        {
+            return text != null && text.Length == 64 && text.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+        }
+
         /// <summary>같은 목록 파일인지. 둘 다 null 이어도 같다.</summary>
         public static bool AreSame(ContentAssets a, ContentAssets b)
         {
@@ -44,7 +50,7 @@ namespace MiniChess.Protocol
                 yield return $"{name}: Platform 이 없음";
             if (!Uri.TryCreate(CatalogUrl, UriKind.Absolute, out Uri url) || (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
                 yield return $"{name}: CatalogUrl 이 http(s) 전체 주소가 아님 '{CatalogUrl}'";
-            if (CatalogHash == null || CatalogHash.Length != 64 || !CatalogHash.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
+            if (!IsHash(CatalogHash))
                 yield return $"{name}: CatalogHash 가 SHA-256 이 아님 '{CatalogHash}'";
         }
     }

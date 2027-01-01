@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using MiniChess.Core.Common;
 using MiniChess.Core.Events;
@@ -108,7 +107,10 @@ namespace MiniChess.Protocol
         /// 값 객체(설정 데이터 등)의 지문: 속성 이름 순으로 정렬한 JSON 의 SHA-256(16진수).
         /// 서버와 클라이언트가 같은 데이터를 쓰는지 비교하는 데 쓴다(OnlineMatch.ConfigHash).
         /// </summary>
-        public static string Fingerprint(object value)
+        public static string Fingerprint(object value) => ContentAssets.HashOf(Encoding.UTF8.GetBytes(Canonical(value)));
+
+        /// <summary>값 객체를 속성 이름 순으로 정렬한 JSON 으로 쓴다. 내용이 같으면 글자도 같다.</summary>
+        internal static string Canonical(object value)
         {
             var settings = new JsonSerializerSettings
             {
@@ -117,9 +119,7 @@ namespace MiniChess.Protocol
                 ReferenceLoopHandling = ReferenceLoopHandling.Error,
             };
 
-            byte[] bytes = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(value, settings));
-            using (SHA256 sha = SHA256.Create())
-                return string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2")));
+            return JsonConvert.SerializeObject(value, settings);
         }
 
         /// <summary>봉투를 문자열에 바로 쓴다. 본문을 JSON 트리(JObject)로 만든 뒤 다시 쓰지 않아 상태 갱신마다 드는 시간과 할당이 줄고, 결과 문자열은 같다.</summary>
