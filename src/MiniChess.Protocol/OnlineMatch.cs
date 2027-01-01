@@ -72,20 +72,26 @@ namespace MiniChess.Protocol
             return list;
         }
 
-        public static GameConfig CreateConfig(long? seed = null)
+        /// <summary>이 빌드에 든 것을 모두 켠 설정.</summary>
+        public static GameConfig CreateConfig(long? seed = null) => CreateConfig(null, seed);
+
+        /// <summary>경기 설정. content 에 켜진 캐릭터와 스펠만 넣는다. null 이면 전부.</summary>
+        public static GameConfig CreateConfig(ContentRelease content, long? seed = null)
         {
             return new GameConfig
             {
                 Rules = PrototypeTestPreset.CreateRules(),
                 Map = PrototypeTestPreset.CreateTestMap(),
-                Characters = PrototypeTestPreset.CreateCharacters(),
+                Characters = PrototypeTestPreset.CreateCharacters().Where(character => content == null || content.Characters.Contains(character.Id)).ToList(),
+                SpellIds = content?.Spells,
                 Skills = PrototypeTestPreset.CreateSkills(),
                 Seed = seed,
             };
         }
 
         /// <summary>
-        /// 경기 설정의 지문. 스킬 정의에는 람다가 있어 그대로 비교할 수 없으므로, 스킬을 만드는 재료인 수치(SkillTuning)를 대신 넣는다.
+        /// 경기 설정의 지문. 켜고 끈 콘텐츠(ContentRelease)는 넣지 않는다. 그것은 서버가 경기마다 알려 준다.
+        /// 스킬 정의에는 람다가 있어 그대로 비교할 수 없으므로, 스킬을 만드는 재료인 수치(SkillTuning)를 대신 넣는다.
         /// 수치가 아닌 코드(규칙 로직)가 바뀐 경우는 ProtocolInfo.Version 으로 막는다.
         /// </summary>
         public static string ConfigHash()
@@ -99,11 +105,14 @@ namespace MiniChess.Protocol
             });
         }
 
-        /// <summary>서버의 경기.</summary>
-        public static GameController Create(long seed)
+        /// <summary>서버의 경기. content 에 켜진 캐릭터와 스펠만 쓴다.</summary>
+        public static GameController Create(ContentRelease content, long seed)
         {
-            return GameController.Create(CreateConfig(seed));
+            return GameController.Create(CreateConfig(content, seed));
         }
+
+        /// <summary>이 빌드에 든 것을 모두 켠 경기.</summary>
+        public static GameController Create(long seed) => Create(null, seed);
 
         /// <summary>클라이언트의 경기: 서버가 보낸 스냅샷으로 다시 만든다(표시/조회 전용).</summary>
         public static GameController Restore(GameConfig config, GameSnapshot snapshot)

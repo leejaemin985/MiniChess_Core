@@ -82,7 +82,8 @@ namespace MiniChess.Core.State
         public PlayerState CurrentPlayer => GetPlayer(CurrentTeam);
 
         /// <summary>유닛 없이 Lineup 단계로 만든다. 외부에서는 GameController.Create 를 쓴다.</summary>
-        internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, long seed = 0)
+        internal GameState(GameRuleData rules, MapData map, SkillCatalog skills = null, CharacterCatalog characters = null, long seed = 0,
+            IReadOnlyCollection<string> spellIds = null)
         {
             Seed = seed;
             Random = new SeededRandomSource(seed);
@@ -90,7 +91,7 @@ namespace MiniChess.Core.State
             Board = new Board(map);
             Skills = skills ?? SkillCatalog.Empty;
             Characters = characters ?? CharacterCatalog.Empty;
-            Spells = SpellCatalog.Create(rules.Spell);
+            Spells = SpellCatalog.Create(rules.Spell, spellIds);
             Capture = CreateCapture(Board, rules.Capture);
 
             _players = new Dictionary<Team, PlayerState>

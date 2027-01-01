@@ -29,7 +29,7 @@ namespace MiniChess.Core.Snapshots
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
 
             var characters = new CharacterCatalog(config.Characters ?? Array.Empty<CharacterDefinition>());
-            var state = new GameState(config.Rules, config.Map, config.Skills, characters);
+            var state = new GameState(config.Rules, config.Map, config.Skills, characters, spellIds: config.SpellIds);
             if (state.Board.Width != snapshot.BoardWidth || state.Board.Height != snapshot.BoardHeight)
                 throw new ArgumentException($"맵 크기가 스냅샷과 다름: {state.Board.Width}x{state.Board.Height} != {snapshot.BoardWidth}x{snapshot.BoardHeight}");
 

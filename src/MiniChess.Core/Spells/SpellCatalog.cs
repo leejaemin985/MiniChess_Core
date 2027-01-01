@@ -19,13 +19,13 @@ namespace MiniChess.Core.Spells
             All = spells;
         }
 
-        /// <summary>규칙이 없으면(null) 스펠이 없는 경기다.</summary>
-        public static SpellCatalog Create(SpellRuleData rule)
+        /// <summary>규칙이 없으면(null) 스펠이 없는 경기다. ids 를 주면 그 스펠만 넣는다(모르는 Id 는 무시한다).</summary>
+        public static SpellCatalog Create(SpellRuleData rule, IReadOnlyCollection<string> ids = null)
         {
             if (rule == null)
                 return Empty;
 
-            return new SpellCatalog(new SpellDefinition[]
+            var spells = new SpellDefinition[]
             {
                 new StunSpell(rule.Stun),
                 new EndureSpell(rule.Endure),
@@ -33,7 +33,8 @@ namespace MiniChess.Core.Spells
                 new TeleportSpell(rule.Teleport),
                 new FocusMarkSpell(rule.FocusMark),
                 new PhalanxSpell(rule.Phalanx),
-            });
+            };
+            return new SpellCatalog(ids == null ? spells : spells.Where(spell => ids.Contains(spell.Id)).ToArray());
         }
 
         /// <summary>Id 의 스펠. 없으면 null.</summary>

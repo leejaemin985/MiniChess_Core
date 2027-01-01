@@ -40,7 +40,7 @@ namespace MiniChess.Core.Controller
 
             var characters = new CharacterCatalog(config.Characters ?? Array.Empty<CharacterDefinition>());
             long seed = config.Seed ?? GameRandom.NewSeed();
-            return new GameController(new GameState(config.Rules, config.Map, config.Skills, characters, seed));
+            return new GameController(new GameState(config.Rules, config.Map, config.Skills, characters, seed, config.SpellIds));
         }
 
         /// <summary>

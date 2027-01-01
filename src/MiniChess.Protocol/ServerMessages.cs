@@ -103,6 +103,9 @@ namespace MiniChess.Protocol
     {
         public Team YourTeam { get; set; }
 
+        /// <summary>이 경기가 쓰는 콘텐츠(켜진 캐릭터와 스펠). 경기 중에 서버의 게시가 바뀌어도 그대로다. 이것으로 OnlineMatch.CreateConfig 를 만든다.</summary>
+        public ContentRelease Content { get; set; }
+
         /// <summary>받는 팀 시점으로 거른 경기 상태.</summary>
         public GameSnapshot Snapshot { get; set; }
 
