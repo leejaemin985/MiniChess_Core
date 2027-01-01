@@ -11,7 +11,7 @@
 | 경로 | 내용 |
 |---|---|
 | `src/MiniChess.Core/` | 규칙 엔진. 이 문서의 대부분 |
-| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 켜진 콘텐츠(`ContentRelease`), 명령 실행(`CommandExecutor`), 연결 오류(`Connection/`)와 요청 실패(`Requests/`)의 코드 정의, 계정 HTTP API 의 요청과 답, 실패 코드(`Accounts/`) |
+| `src/MiniChess.Protocol/` | 서버↔클라이언트 메시지, JSON 형식(Newtonsoft.Json), 온라인 경기 설정(`OnlineMatch`), 켜진 콘텐츠와 자원 주소(`ContentRelease`, `ContentAssets`), 명령 실행(`CommandExecutor`), 연결 오류(`Connection/`)와 요청 실패(`Requests/`)의 코드 정의, 계정 HTTP API 의 요청과 답, 실패 코드(`Accounts/`) |
 | `tests/MiniChess.Core.Tests/` | xUnit 테스트(net8.0). Unity 는 컴파일하지 않는다(asmdef 의 `MINICHESS_DOTNET_TESTS_ONLY`) |
 | `GAME_DESIGN.md` | 게임 규칙과 기획 결정(명세 이후 정하거나 바꾼 것, 확정/가정 표시, 수치 조정 기록). 규칙이나 프리셋 값을 바꾸면 같이 고친다 |
 | `MiniChessSpec_v0.7_KO.pdf` | 기획 명세 |
@@ -109,6 +109,7 @@
 - **상태 갱신의 차이**: 전체 스냅샷은 경기 시작과 재입장(`MatchStartedMessage`) 때만 보내고, 상태 갱신은 그 연결로 마지막에 보낸 스냅샷에서 바뀐 부분(`SnapshotChanges`)과 결과의 해시를 보낸다. 서버는 연결마다 `SnapshotSender`, 클라이언트는 `SnapshotReceiver` 를 둔다. 적용한 결과의 해시가 다르면 클라이언트가 `ResyncMessage` 를 보내고, 서버는 전체 스냅샷으로 답한다. 차이는 JSON 트리끼리 비교하므로 스냅샷에 값을 더해도 고칠 곳이 없다.
 - **참가 검사**: `JoinMatchMessage` 와 `EnterGameMessage` 의 `ProtocolVersion` 과 `ConfigHash`(규칙, 맵, 캐릭터, 스킬 수치의 지문)가 서버와 같아야 한다.
 - **켜진 콘텐츠**(`ContentRelease`): 서버가 켜진 캐릭터와 스펠을 정하고, 경기 설정에는 켜진 것만 들어간다(`OnlineMatch.CreateConfig`). 그래서 선택, 봇, 무작위 편성, 편성 검사가 모두 같은 목록을 본다. 로비에는 HTTP(`ProtocolInfo.ContentPath`)로 지금 것을 주고, 경기는 시작할 때의 것을 끝까지 쓰며 `MatchStartedMessage.Content` 로 알린다. `ConfigHash` 에는 들어가지 않는다.
+- **자원**(`ContentRelease.Assets`, `ContentAssets`): 서버는 플랫폼과 호환 번호마다 클라이언트가 지금 써야 할 자원 목록 파일의 주소와 해시(SHA-256)도 켜진 콘텐츠에 실어 알린다. 클라이언트는 자기 것(`FindAssets`)과 해시가 다르면 새로 받고, 맞는 항목이 없으면 앱에 든 자원을 쓴다. 자원은 그림과 모델이라 판정과 무관하고, 경기하는 두 쪽이 달라도 된다.
 - **대기방**(로비 연결, 서버 주소의 경로 `ProtocolInfo.LobbyPath`. 인게임, 방 목록, 계정 API 경로는 이 주소에 대한 상대 경로다): `JoinMatchMessage.Mode` 로 방에 들어간다. 빠른 입장(`Quick`, 들어갈 수 있는 방이 없으면 만든다), 방 만들기(`CreateRoom`), 방 입장(`JoinRoom`, `RoomId`), 방 복귀(`ReturnToRoom`, `RoomId` 와 `RoomToken`), 경기 다시 들어가기(`Rejoin`, 그 계정의 진행 중인 경기로. 방 상태와 경기 배정이 이어서 온다). Id 형식은 `RoomIds`. 방에 있는 동안 방이 바뀔 때마다 `RoomStateMessage`(자리, 준비, 내 방 토큰)가 온다. 두 사람이 모두 `ReadyMessage` 로 준비하면 서버가 `GameAssignedMessage`(세션 Id, 내 좌석 토큰)를 보내고 로비 연결을 닫는다. 서버의 경기 수가 다 찼으면 준비를 마친 순서대로 기다리고, 그 순번이 `RoomStateMessage.SessionQueuePosition` 으로 온다. 방의 자리는 경기 동안 남아 있고, 경기가 끝나면 방 토큰으로 돌아온다.
 - **방 목록**(HTTP): 로비 주소에 대한 상대 경로 `ProtocolInfo.RoomsPath` 를 http(s) 로 GET 하면 `RoomListResponse`(봉투 없는 JSON, `ProtocolJson.DecodeRoomList`)가 온다. 방마다 Id, 인원, 자리 수, 경기 중인지, 들어갈 수 있는지(`CanEnter`, 서버의 입장 조건)만 싣는다. 고른 방에는 로비 연결로 방 입장(`JoinRoom`)을 보낸다. 이 답의 모양도 프로토콜 모양에 들어간다.
 - **계정과 로그인**(HTTP, `Accounts/`): 로그인 수단은 아이디/비밀번호와 게스트 둘이고, 수단마다 경로가 따로 있으며 로그인의 답은 모두 `LoginResponse`(계정 정보와 접속 토큰)다.

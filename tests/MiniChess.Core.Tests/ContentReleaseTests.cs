@@ -84,6 +84,56 @@ namespace MiniChess.Core.Tests
         }
 
         [Fact]
+        public void Assets_AreFoundByPlatformAndCompatibility()
+        {
+            ContentRelease release = ContentRelease.All();
+            Assert.Null(release.FindAssets("Windows", 1));
+
+            release.Assets = new List<ContentAssets> { Assets("Windows", 1), Assets("Windows", 2), Assets("WebGL", 1) };
+
+            Assert.Empty(release.FindProblems());
+            Assert.Same(release.Assets[1], release.FindAssets("Windows", 2));
+            Assert.Null(release.FindAssets("WebGL", 2));
+            ContentRelease received = ProtocolJson.DecodeBody<ContentRelease>(ProtocolJson.EncodeBody(release));
+            Assert.True(ContentAssets.AreSame(release.Assets[2], received.FindAssets("WebGL", 1)));
+        }
+
+        [Fact]
+        public void AssetProblems_AreFound()
+        {
+            ContentAssets noUrl = Assets("Windows", 1);
+            noUrl.CatalogUrl = "WebGL/catalog.json";
+            ContentAssets noHash = Assets("WebGL", 1);
+            noHash.CatalogHash = "abc";
+            ContentRelease release = ContentRelease.All();
+            release.Assets = new List<ContentAssets> { noUrl, noHash, Assets(null, 1), null };
+            Assert.Equal(4, release.FindProblems().Count);
+
+            release.Assets = new List<ContentAssets> { Assets("Windows", 1), Assets("Windows", 1) };
+            Assert.Single(release.FindProblems());
+        }
+
+        [Fact]
+        public void SameAssets_MeansTheSameCatalog()
+        {
+            ContentAssets other = Assets("Windows", 1);
+            other.CatalogHash = ContentAssets.HashOf(new byte[] { 1 });
+
+            Assert.True(ContentAssets.AreSame(null, null));
+            Assert.True(ContentAssets.AreSame(Assets("Windows", 1), Assets("Windows", 1)));
+            Assert.False(ContentAssets.AreSame(Assets("Windows", 1), other));
+            Assert.False(ContentAssets.AreSame(Assets("Windows", 1), null));
+        }
+
+        private static ContentAssets Assets(string platform, int compatibility) => new ContentAssets
+        {
+            Platform = platform,
+            Compatibility = compatibility,
+            CatalogUrl = $"https://assets.test/{platform}/catalog.json",
+            CatalogHash = ContentAssets.HashOf(new byte[0]),
+        };
+
+        [Fact]
         public void SameContent_IgnoresNumberAndOrder()
         {
             ContentRelease release = Without(characters: 1, spells: 1);
