@@ -43,6 +43,8 @@ namespace MiniChess.Core.Common
         public static List<Position> GetPositionsInRange(Board board, Position center, int range, RangeShape shape = RangeShape.Square)
         {
             var positions = new List<Position>();
+            // 판보다 먼 칸은 어차피 없다. 사거리 수치가 커도 판 크기만큼만 훑는다.
+            range = Math.Min(range, Math.Max(board.Width, board.Height));
 
             for (int dx = -range; dx <= range; dx++)
             {
